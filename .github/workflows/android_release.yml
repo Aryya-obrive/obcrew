@@ -1,0 +1,174 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'pubspec.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  detect-version:
+    name: Detect version change
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      version_name: ${{ steps.check.outputs.version_name }}
+      version_code: ${{ steps.check.outputs.version_code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: check
+        run: |
+          NEW=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')
+          BEFORE="${{ github.event.before }}"
+          if [[ "${{ github.event_name }}" == "push" && "$BEFORE" != "0000000000000000000000000000000000000000" ]]; then
+            OLD=$(git show "$BEFORE:pubspec.yaml" | grep -m1 '^version:' | awk '{print $2}')
+          else
+            OLD=""
+          fi
+          echo "version_name=${NEW%%+*}" >> "$GITHUB_OUTPUT"
+          CODE="${NEW##*+}"
+          [[ "$CODE" == "${NEW%%+*}" ]] && CODE=1  # no build number → default 1
+          echo "version_code=$CODE" >> "$GITHUB_OUTPUT"
+          if [[ "$NEW" != "$OLD" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: Build APK & Release
+    needs: detect-version
+    if: needs.detect-version.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        run: |
+          echo "=== Disk before cleanup ==="
+          df -h /
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android/sdk/ndk*
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/.ghcup
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /opt/hostedtoolcache/go
+          sudo rm -rf /opt/hostedtoolcache/PyPy
+          sudo rm -rf /opt/hostedtoolcache/Ruby
+          sudo docker system prune -af --volumes 2>/dev/null || true
+          sudo rm -rf /var/lib/docker 2>/dev/null || true
+          sudo apt-get clean
+          echo "=== Disk after cleanup ==="
+          df -h /
+
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Create .env file
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+          OBPARK_API_BASE_URL: ${{ secrets.OBPARK_API_BASE_URL }}
+        run: |
+          if [ -f .env.example ]; then
+            cp .env.example .env
+          else
+            touch .env
+          fi
+          if [ -n "$MAPS_API_KEY" ]; then
+            sed -i "s|^MAPS_API_KEY=.*|MAPS_API_KEY=$MAPS_API_KEY|" .env
+          fi
+          if [ -n "$OBPARK_API_BASE_URL" ]; then
+            sed -i "s|^OBPARK_API_BASE_URL=.*|OBPARK_API_BASE_URL=$OBPARK_API_BASE_URL|" .env
+          fi
+
+      - name: Optional Release Signing Setup
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            mkdir -p android/app
+            echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android/app/keystore.jks
+            KEYSTORE_ABS_PATH="$(pwd)/android/app/keystore.jks"
+            ALIAS="${KEY_ALIAS:-obcrew}"
+            cat <<EOF > android/key.properties
+          storeFile=$KEYSTORE_ABS_PATH
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$ALIAS
+          keyPassword=$KEYSTORE_PASSWORD
+          EOF
+            echo "Custom release keystore configured."
+          else
+            echo "No custom keystore secret configured; building with standard configuration."
+          fi
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Run Tests
+        run: flutter test
+
+      - name: Run Analyzer
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Build Release APK
+        run: |
+          for i in 1 2 3; do
+            flutter build apk --release --android-skip-build-dependency-validation && exit 0
+            echo "APK build attempt $i failed — retrying in 30s"
+            sleep 30
+          done
+          exit 1
+
+      - name: Prepare Release Artifacts
+        run: |
+          mkdir -p build/release-artifacts
+          cp build/app/outputs/flutter-apk/app-release.apk build/release-artifacts/obcrew-app-v${{ needs.detect-version.outputs.version_name }}.apk
+          cp build/app/outputs/flutter-apk/app-release.apk build/release-artifacts/app-release.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ needs.detect-version.outputs.version_name }}
+          name: Release v${{ needs.detect-version.outputs.version_name }} (build ${{ needs.detect-version.outputs.version_code }})
+          files: |
+            build/release-artifacts/obcrew-app-v${{ needs.detect-version.outputs.version_name }}.apk
+            build/release-artifacts/app-release.apk
+          generate_release_notes: true
