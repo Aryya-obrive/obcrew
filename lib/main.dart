@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'screens/onboarding_kyc/choose_partner_type_screen.dart';
+import 'screens/splash_screen/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,7 +29,12 @@ Future<void> main() async {
 }
 
 class OBCrewApp extends StatelessWidget {
-  const OBCrewApp({super.key});
+  final Widget? home;
+
+  const OBCrewApp({
+    super.key,
+    this.home,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +50,7 @@ class OBCrewApp extends StatelessWidget {
           secondary: const Color(0xFF135452),
         ),
       ),
-      home: const ChoosePartnerTypeScreen(),
+      home: home ?? const SplashScreen(),
     );
   }
 }

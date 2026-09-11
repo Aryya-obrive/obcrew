@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:obcrew_app/core/widgets/obcrew_bottom_nav.dart';
 import 'package:obcrew_app/main.dart';
+import 'package:obcrew_app/screens/onboarding_kyc/choose_partner_type_screen.dart';
 
 void main() {
   testWidgets('Full onboarding flow: Step 1 -> Step 2 -> Step 3 -> Verification -> Home Dashboard',
@@ -16,7 +17,11 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
 
-    await tester.pumpWidget(const ProviderScope(child: OBCrewApp()));
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: OBCrewApp(home: ChoosePartnerTypeScreen()),
+      ),
+    );
 
     // Verify Step 1
     expect(find.textContaining('Choose Your'), findsOneWidget);
