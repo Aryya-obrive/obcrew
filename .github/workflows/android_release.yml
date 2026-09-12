@@ -7,6 +7,7 @@ on:
       - master
     paths:
       - 'pubspec.yaml'
+      - '.github/workflows/android_release.yml'
   workflow_dispatch:
 
 permissions:
@@ -26,10 +27,11 @@ jobs:
           fetch-depth: 0
       - id: check
         run: |
+          git fetch --tags origin || true
           NEW=$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')
           BEFORE="${{ github.event.before }}"
           if [[ "${{ github.event_name }}" == "push" && "$BEFORE" != "0000000000000000000000000000000000000000" ]]; then
-            OLD=$(git show "$BEFORE:pubspec.yaml" | grep -m1 '^version:' | awk '{print $2}')
+            OLD=$(git show "$BEFORE:pubspec.yaml" 2>/dev/null | grep -m1 '^version:' | awk '{print $2}')
           else
             OLD=""
           fi
@@ -37,7 +39,8 @@ jobs:
           CODE="${NEW##*+}"
           [[ "$CODE" == "${NEW%%+*}" ]] && CODE=1  # no build number → default 1
           echo "version_code=$CODE" >> "$GITHUB_OUTPUT"
-          if [[ "$NEW" != "$OLD" ]]; then
+          TAG="v${NEW%%+*}"
+          if [[ "$NEW" != "$OLD" ]] || ! git rev-parse "$TAG" >/dev/null 2>&1; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -155,13 +158,6 @@ jobs:
           mkdir -p build/release-artifacts
           cp build/app/outputs/flutter-apk/app-release.apk build/release-artifacts/obcrew-app-v${{ needs.detect-version.outputs.version_name }}.apk
           cp build/app/outputs/flutter-apk/app-release.apk build/release-artifacts/app-release.apk
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 7
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
