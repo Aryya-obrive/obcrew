@@ -27,7 +27,7 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
   void _showEditProfileModal() {
     final nameController = TextEditingController(text: _displayName);
     final phoneController = TextEditingController(text: '+91 98765 43210');
-    final emailController = TextEditingController(text: 'rajesh.partner@obpark.com');
+    final emailController = TextEditingController(text: 'rajesh.partner@obcrew.com');
 
     showModalBottomSheet(
       context: context,
@@ -240,7 +240,7 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
-            'OBPARK GO',
+            'OBCREW',
             style: TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w900,

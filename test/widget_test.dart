@@ -113,7 +113,7 @@ void main() {
         : (hour >= 12 && hour < 17)
             ? 'Good Afternoon'
             : 'Good Evening';
-    expect(find.text('OBPARK GO'), findsOneWidget);
+    expect(find.text('OBCREW'), findsOneWidget);
     expect(find.text('DRIVER PARTNER'), findsOneWidget);
     expect(find.text('$expectedGreeting, Rajesh 👋'), findsOneWidget);
     expect(find.text("Today's Earnings"), findsOneWidget);
@@ -283,6 +283,6 @@ void main() {
     // Switch back to Home tab
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
-    expect(find.text('OBPARK GO'), findsOneWidget);
+    expect(find.text('OBCREW'), findsOneWidget);
   });
 }

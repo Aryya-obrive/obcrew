@@ -196,7 +196,7 @@ class _JobsScreenState extends State<JobsScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
-            'OBPARK GO',
+            'OBCREW',
             style: TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w900,

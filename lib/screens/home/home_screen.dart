@@ -77,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
-            'OBPARK GO',
+            'OBCREW',
             style: TextStyle(
               color: AppColors.primary,
               fontWeight: FontWeight.w900,
