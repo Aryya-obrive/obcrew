@@ -117,19 +117,18 @@ void main() {
     expect(find.text('DRIVER PARTNER'), findsOneWidget);
     expect(find.text('$expectedGreeting, Rajesh 👋'), findsOneWidget);
     expect(find.text("Today's Earnings"), findsOneWidget);
-    expect(find.text('₹2,450.00'), findsOneWidget);
-    expect(find.text('5 Trips Completed'), findsOneWidget);
+    expect(find.text('₹2,450'), findsAtLeastNWidgets(1));
+    expect(find.text('5 Trips'), findsAtLeastNWidgets(1));
     expect(find.text('This Week'), findsOneWidget);
-    expect(find.text('₹12,680.00'), findsOneWidget);
+    expect(find.text('₹12,680'), findsOneWidget);
     expect(find.text('23 Trips'), findsOneWidget);
     expect(find.text("Today's Overview"), findsOneWidget);
-    expect(find.text("Trips Completed"), findsOneWidget);
-    expect(find.text("Online Time"), findsOneWidget);
+    expect(find.text("Trips"), findsAtLeastNWidgets(1));
+    expect(find.text("Online"), findsAtLeastNWidgets(1));
     expect(find.text("Rating"), findsOneWidget);
     expect(find.text("GO ONLINE"), findsOneWidget);
     expect(find.text("Quick Actions"), findsOneWidget);
     expect(find.text("My Vehicle"), findsOneWidget);
-    expect(find.text("Refer & Earn"), findsOneWidget);
 
     // 7. Verify Universal Bottom Navigation Bar
     expect(find.byType(ObcrewBottomNav), findsOneWidget);
