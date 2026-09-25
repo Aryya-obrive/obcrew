@@ -14,6 +14,11 @@ migrate_working_dir/
 .env
 *.env
 android/key.properties
+android/app/key.properties
+*.jks
+*.keystore
+*.pem
+*keystore_base64*
 
 # IntelliJ related
 *.iml
