@@ -134,10 +134,11 @@ class _SplashScreenState extends State<SplashScreen>
                             const Text(
                               'OBCREW',
                               style: TextStyle(
+                                fontFamily: 'Microgramma',
                                 color: Color(0xFF1A817F),
-                                fontSize: 28,
+                                fontSize: 26,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: 3.5,
+                                letterSpacing: 1.8,
                               ),
                             ),
                           ],
@@ -150,26 +151,28 @@ class _SplashScreenState extends State<SplashScreen>
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
+                            children: const [
+                              Text(
                                 'DRIVE. FIX. MOVE',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
+                                  fontFamily: 'Microgramma',
                                   color: Colors.white,
-                                  fontSize: 17,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.w900,
-                                  letterSpacing: 2.2,
+                                  letterSpacing: 1.6,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              SizedBox(height: 8),
                               Text(
                                 'Powered by AI/AR',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: Color(0xEBFFFFFF),
-                                  fontSize: 13.5,
+                                  fontFamily: 'Michroma',
+                                  color: Colors.white,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w400,
-                                  letterSpacing: 1.0,
+                                  letterSpacing: 1.1,
                                 ),
                               ),
                             ],

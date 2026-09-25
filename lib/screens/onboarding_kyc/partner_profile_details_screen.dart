@@ -252,11 +252,12 @@ class _PartnerProfileDetailsScreenState
               Text(
                 "Let's Get to Know You",
                 style: TextStyle(
-                  fontSize: 27,
-                  fontWeight: FontWeight.w800,
+                  fontFamily: 'Microgramma',
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
-                  height: 1.2,
-                  letterSpacing: -0.5,
+                  height: 1.25,
+                  letterSpacing: 0.5,
                 ),
               ),
               SizedBox(height: 8),

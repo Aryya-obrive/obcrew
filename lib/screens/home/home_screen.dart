@@ -79,20 +79,22 @@ class _HomeScreenState extends State<HomeScreen> {
           const Text(
             'OBCREW',
             style: TextStyle(
+              fontFamily: 'Microgramma',
               color: AppColors.primary,
               fontWeight: FontWeight.w900,
               fontSize: 16,
-              letterSpacing: 0.5,
+              letterSpacing: 1.0,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             isDriver ? 'DRIVER PARTNER' : 'MECHANIC PARTNER',
             style: const TextStyle(
+              fontFamily: 'Microgramma',
               color: AppColors.primaryMedium,
               fontSize: 9.5,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
+              letterSpacing: 1.0,
             ),
           ),
         ],

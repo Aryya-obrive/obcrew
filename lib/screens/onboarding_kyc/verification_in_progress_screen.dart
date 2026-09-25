@@ -225,10 +225,12 @@ class _VerificationInProgressScreenState extends State<VerificationInProgressScr
               Text(
                 'Verification\nIn Progress',
                 style: TextStyle(
-                  fontSize: 26,
+                  fontFamily: 'Microgramma',
+                  fontSize: 22,
                   fontWeight: FontWeight.w900,
                   color: AppColors.primary,
-                  height: 1.15,
+                  height: 1.25,
+                  letterSpacing: 0.5,
                 ),
               ),
               SizedBox(height: 8),
