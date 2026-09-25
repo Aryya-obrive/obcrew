@@ -147,14 +147,14 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontFamily: 'Microgramma',
-                                fontSize: 22,
+                                fontSize: 20,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF137E75),
                                 letterSpacing: 2.0,
                               ),
                             ),
 
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 12),
 
                             // Subtitle
                             Text(
@@ -162,11 +162,11 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontFamily: 'Michroma',
-                                fontSize: 14,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w400,
                                 color: Color(0xFF50847F),
-                                height: 1.45,
-                                letterSpacing: 0.5,
+                                height: 1.5,
+                                letterSpacing: 0.4,
                               ),
                             ),
 

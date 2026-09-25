@@ -253,18 +253,18 @@ class _PartnerProfileDetailsScreenState
                 "Let's Get to Know You",
                 style: TextStyle(
                   fontFamily: 'Microgramma',
-                  fontSize: 22,
+                  fontSize: 19,
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
                   height: 1.25,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0.3,
                 ),
               ),
               SizedBox(height: 8),
               Text(
                 'Tell us a few details to create\nyour partner profile.',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 12.5,
                   color: AppColors.textMuted,
                   height: 1.4,
                   fontWeight: FontWeight.w400,
@@ -276,7 +276,7 @@ class _PartnerProfileDetailsScreenState
         Expanded(
           flex: 4,
           child: SizedBox(
-            height: 110,
+            height: 100,
             child: CustomPaint(
               painter: _ProfileClipboardPainter(),
             ),

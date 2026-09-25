@@ -161,18 +161,18 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
                 'Choose Your\nPartner Type',
                 style: TextStyle(
                   fontFamily: 'Microgramma',
-                  fontSize: 22,
+                  fontSize: 19,
                   fontWeight: FontWeight.w900,
                   color: AppColors.textPrimary,
                   height: 1.25,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0.3,
                 ),
               ),
-              SizedBox(height: 10),
+              SizedBox(height: 8),
               Text(
                 'Select the option that best describes you.\nYou can only choose one.',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 12.5,
                   color: AppColors.textMuted,
                   height: 1.4,
                   fontWeight: FontWeight.w400,
@@ -184,9 +184,9 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
 
         // Header Artwork (Skyline + Location Pin + Car)
         Expanded(
-          flex: 5,
+          flex: 4,
           child: SizedBox(
-            height: 120,
+            height: 100,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -214,7 +214,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
                     child: const Icon(
                       Icons.location_on,
                       color: Colors.white,
-                      size: 26,
+                      size: 22,
                     ),
                   ),
                 ),

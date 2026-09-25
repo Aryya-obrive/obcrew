@@ -149,40 +149,45 @@ class _HomeScreenState extends State<HomeScreen> {
               Text(
                 '${_getGreeting()}, ${widget.partnerName.trim().isNotEmpty ? widget.partnerName.trim() : "Partner"} 👋',
                 style: const TextStyle(
-                  fontSize: 15.5,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 3),
               Row(
                 children: [
-                  const Icon(Icons.star_rounded, color: Color(0xFF0D5341), size: 16),
-                  const SizedBox(width: 3),
+                  const Icon(Icons.star_rounded, color: Color(0xFF0D5341), size: 14),
+                  const SizedBox(width: 2),
                   const Text(
                     '4.8',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                   ),
                   const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 6),
-                    child: Text('|', style: TextStyle(color: Color(0xFFD1D5DB))),
+                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    child: Text('·', style: TextStyle(color: Color(0xFFD1D5DB), fontSize: 16)),
                   ),
                   Text(
                     isDriver ? '350 Trips' : '350 Jobs',
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.textSecondary),
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
                   ),
                   const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 6),
-                    child: Text('|', style: TextStyle(color: Color(0xFFD1D5DB))),
+                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    child: Text('·', style: TextStyle(color: Color(0xFFD1D5DB), fontSize: 16)),
                   ),
-                  InkWell(
-                    onTap: () {},
-                    child: const Text(
-                      'View Profile >',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryMedium,
+                  Flexible(
+                    child: InkWell(
+                      onTap: () {},
+                      child: const Text(
+                        'View Profile >',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryMedium,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
@@ -551,7 +556,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required String delta,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -568,8 +573,8 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 30,
+            height: 30,
             decoration: const BoxDecoration(
               color: Color(0xFFE8F5F1),
               shape: BoxShape.circle,
@@ -578,23 +583,23 @@ class _HomeScreenState extends State<HomeScreen> {
               child: customIcon ??
                   Icon(
                     icon,
-                    size: 18,
+                    size: 16,
                     color: AppColors.primaryMedium,
                   ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 7),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 13.5,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
               color: AppColors.textPrimary,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 2),
           Text(
             label,
             style: const TextStyle(
@@ -605,16 +610,17 @@ class _HomeScreenState extends State<HomeScreen> {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Text(
             delta,
             style: const TextStyle(
-              fontSize: 8.5,
+              fontSize: 9,
               fontWeight: FontWeight.w700,
               color: Color(0xFF0D5341),
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -652,7 +658,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             ? 'You are Online\nReady for Requests'
                             : 'Go Online to\nStart Receiving Jobs',
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textPrimary,
                           height: 1.25,
@@ -661,13 +667,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 6),
                       Text(
                         _isOnline
-                            ? 'Searching for nearby bookings in your designated area.'
+                            ? 'Searching for nearby bookings in your area.'
                             : 'You will receive job requests in your nearby area.',
                         style: const TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 11,
                           color: AppColors.textSecondary,
                           height: 1.3,
                         ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

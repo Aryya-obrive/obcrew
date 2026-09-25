@@ -226,18 +226,18 @@ class _VerificationInProgressScreenState extends State<VerificationInProgressScr
                 'Verification\nIn Progress',
                 style: TextStyle(
                   fontFamily: 'Microgramma',
-                  fontSize: 22,
+                  fontSize: 19,
                   fontWeight: FontWeight.w900,
                   color: AppColors.primary,
                   height: 1.25,
-                  letterSpacing: 0.5,
+                  letterSpacing: 0.3,
                 ),
               ),
               SizedBox(height: 8),
               Text(
                 "Your account is under review.\nWe'll notify you once it's approved.",
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 12,
                   color: AppColors.textSecondary,
                   height: 1.35,
                 ),
