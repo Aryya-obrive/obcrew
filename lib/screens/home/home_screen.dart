@@ -22,13 +22,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _getGreeting() {
     final hour = DateTime.now().hour;
-    if (hour >= 5 && hour < 12) {
-      return 'Good Morning';
-    } else if (hour >= 12 && hour < 17) {
-      return 'Good Afternoon';
-    } else {
-      return 'Good Evening';
-    }
+    if (hour >= 5 && hour < 12) return 'Good Morning';
+    if (hour >= 12 && hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
   }
 
   @override
@@ -45,17 +41,17 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildProfileHeader(isDriver),
-            const SizedBox(height: 16),
-            _buildEarningsHeroCard(),
             const SizedBox(height: 14),
+            _buildEarningsHeroCard(),
+            const SizedBox(height: 12),
             _buildMilestoneBannerCard(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             _buildTodayOverviewSection(),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             _buildGoOnlineHeroBanner(isDriver),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             _buildQuickActionsSection(isDriver),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             _buildReferAndEarnCard(isDriver),
             const SizedBox(height: 24),
           ],
@@ -69,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: Colors.white,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary, size: 26),
+        icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary, size: 24),
         onPressed: () {},
       ),
       centerTitle: true,
@@ -82,17 +78,17 @@ class _HomeScreenState extends State<HomeScreen> {
               fontFamily: 'Microgramma',
               color: AppColors.primary,
               fontWeight: FontWeight.w900,
-              fontSize: 16,
+              fontSize: 15,
               letterSpacing: 1.0,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 1),
           Text(
             isDriver ? 'DRIVER PARTNER' : 'MECHANIC PARTNER',
             style: const TextStyle(
               fontFamily: 'Microgramma',
               color: AppColors.primaryMedium,
-              fontSize: 9.5,
+              fontSize: 8.5,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.0,
             ),
@@ -104,15 +100,15 @@ class _HomeScreenState extends State<HomeScreen> {
           alignment: Alignment.center,
           children: [
             IconButton(
-              icon: const Icon(Icons.notifications_none_rounded, color: AppColors.textPrimary, size: 26),
+              icon: const Icon(Icons.notifications_none_rounded, color: AppColors.textPrimary, size: 24),
               onPressed: () {},
             ),
             Positioned(
               top: 12,
               right: 12,
               child: Container(
-                width: 8,
-                height: 8,
+                width: 7,
+                height: 7,
                 decoration: const BoxDecoration(
                   color: Color(0xFFFF3B30),
                   shape: BoxShape.circle,
@@ -126,69 +122,49 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ── Profile Header ────────────────────────────────────────────────────────
   Widget _buildProfileHeader(bool isDriver) {
+    final name = widget.partnerName.trim().isNotEmpty ? widget.partnerName.trim() : 'Partner';
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
+        // Avatar
         Container(
-          width: 48,
-          height: 48,
+          width: 42,
+          height: 42,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(color: const Color(0xFFD4EBE4), width: 2),
             color: AppColors.primary,
           ),
-          child: const ClipOval(
-            child: Icon(Icons.person, color: Colors.white, size: 30),
-          ),
+          child: const Icon(Icons.person, color: Colors.white, size: 24),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 10),
+        // Name + subtitle
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '${_getGreeting()}, ${widget.partnerName.trim().isNotEmpty ? widget.partnerName.trim() : "Partner"} 👋',
+                '${_getGreeting()}, $name 👋',
                 style: const TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.bold,
                   color: AppColors.textPrimary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Row(
                 children: [
-                  const Icon(Icons.star_rounded, color: Color(0xFF0D5341), size: 14),
+                  const Icon(Icons.star_rounded, color: Color(0xFF0D5341), size: 13),
                   const SizedBox(width: 2),
-                  const Text(
-                    '4.8',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4),
-                    child: Text('·', style: TextStyle(color: Color(0xFFD1D5DB), fontSize: 16)),
-                  ),
                   Text(
-                    isDriver ? '350 Trips' : '350 Jobs',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4),
-                    child: Text('·', style: TextStyle(color: Color(0xFFD1D5DB), fontSize: 16)),
-                  ),
-                  Flexible(
-                    child: InkWell(
-                      onTap: () {},
-                      child: const Text(
-                        'View Profile >',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryMedium,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    '4.8  ·  ${isDriver ? '350 Trips' : '350 Jobs'}',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                 ],
@@ -196,45 +172,39 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        InkWell(
+        // Online toggle pill
+        GestureDetector(
           onTap: () => setState(() => _isOnline = !_isOnline),
-          borderRadius: BorderRadius.circular(20),
-          child: Container(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: _isOnline ? const Color(0xFFE8F5F1) : Colors.white,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              border: Border.all(
+                color: _isOnline ? AppColors.primaryMedium : const Color(0xFFE5E7EB),
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 8,
-                  height: 8,
+                  width: 7,
+                  height: 7,
                   decoration: BoxDecoration(
                     color: _isOnline ? const Color(0xFF10B981) : const Color(0xFF9CA3AF),
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 5),
                 Text(
                   _isOnline ? 'Online' : 'Offline',
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.bold,
-                    color: _isOnline ? AppColors.textPrimary : AppColors.textMuted,
+                    color: _isOnline ? AppColors.primaryMedium : AppColors.textMuted,
                   ),
                 ),
-                const SizedBox(width: 2),
-                const Icon(Icons.keyboard_arrow_down_rounded, size: 16, color: AppColors.textMuted),
               ],
             ),
           ),
@@ -243,30 +213,31 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ── Earnings Hero Card ────────────────────────────────────────────────────
   Widget _buildEarningsHeroCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF00392F), Color(0xFF0A4B3C)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF00392F).withValues(alpha: 0.25),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
+            color: const Color(0xFF00392F).withValues(alpha: 0.2),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          // Today's earnings
           Expanded(
-            flex: 12,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -274,201 +245,120 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     const Text(
                       "Today's Earnings",
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
                     ),
-                    const SizedBox(width: 6),
-                    InkWell(
+                    const SizedBox(width: 5),
+                    GestureDetector(
                       onTap: () => setState(() => _hideEarnings = !_hideEarnings),
                       child: Icon(
                         _hideEarnings ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                         color: Colors.white70,
-                        size: 15,
+                        size: 13,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _hideEarnings ? '••••••' : '₹2,450.00',
+                  _hideEarnings ? '₹ ••••••' : '₹2,450',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 24,
+                    fontSize: 22,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 0.3,
                   ),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  '5 Trips Completed',
-                  style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 11.5,
-                  ),
-                ),
+                const SizedBox(height: 2),
+                const Text('5 Trips', style: TextStyle(color: Colors.white54, fontSize: 11)),
               ],
             ),
           ),
+          // Divider
           Container(
-            height: 48,
+            height: 44,
             width: 1,
             color: Colors.white.withValues(alpha: 0.15),
             margin: const EdgeInsets.symmetric(horizontal: 12),
           ),
+          // This Week
           Expanded(
-            flex: 10,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'This Week',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                const Text('This Week', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 4),
                 Text(
-                  _hideEarnings ? '••••••' : '₹12,680.00',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  _hideEarnings ? '₹ ••••••' : '₹12,680',
+                  style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: 4),
-                const Text(
-                  '23 Trips',
-                  style: TextStyle(
-                    color: Colors.white60,
-                    fontSize: 11.5,
-                  ),
-                ),
+                const SizedBox(height: 2),
+                const Text('23 Trips', style: TextStyle(color: Colors.white54, fontSize: 11)),
               ],
             ),
           ),
+          // Wallet icon
           Container(
-            width: 40,
-            height: 40,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(9),
             ),
-            child: const Icon(
-              Icons.account_balance_wallet_rounded,
-              color: Colors.white,
-              size: 20,
-            ),
+            child: const Icon(Icons.account_balance_wallet_rounded, color: Colors.white, size: 18),
           ),
         ],
       ),
     );
   }
 
+  // ── Milestone Banner ──────────────────────────────────────────────────────
   Widget _buildMilestoneBannerCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE8F5F1),
-              shape: BoxShape.circle,
-            ),
-            child: const Center(
-              child: Icon(Icons.emoji_events_rounded, color: Color(0xFF0D5341), size: 24),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  "Great going! You're on a roll.",
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'Complete 5 more trips to earn ₹250 extra bonus.',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+          const Icon(Icons.emoji_events_rounded, color: Color(0xFF0D5341), size: 22),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Complete 5 more trips to earn ₹250 bonus',
+              style: TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  Text(
-                    'Progress  ',
-                    style: TextStyle(fontSize: 10.5, color: AppColors.textMuted),
-                  ),
-                  Text(
-                    '15 / 20',
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
+          const SizedBox(width: 10),
+          // Progress
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: Container(
+              width: 56,
+              height: 5,
+              color: const Color(0xFFD4EBE4),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: 0.75,
+                child: Container(color: AppColors.primaryMedium),
               ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: Container(
-                  width: 60,
-                  height: 6,
-                  color: const Color(0xFFD4EBE4),
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: 0.75,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryMedium,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          const Text(
+            '15/20',
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
           ),
         ],
       ),
     );
   }
 
+  // ── Today's Overview (2×2 grid) ───────────────────────────────────────────
   Widget _buildTodayOverviewSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -478,70 +368,32 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             const Text(
               "Today's Overview",
-              style: TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
             ),
-            InkWell(
+            GestureDetector(
               onTap: () {},
               child: const Text(
                 'View All >',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryMedium,
-                ),
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.primaryMedium),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
+        // 2 × 2 grid — uniform card sizes, no cramping
         Row(
           children: [
-            Expanded(
-              child: _buildMetricCard(
-                icon: Icons.work_outline_rounded,
-                value: '5',
-                label: 'Trips Completed',
-                delta: '↗ 20% vs yesterday',
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildMetricCard(
-                icon: Icons.access_time_rounded,
-                value: '7h 15m',
-                label: 'Online Time',
-                delta: '↗ 15% vs yesterday',
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildMetricCard(
-                customIcon: const Text(
-                  '₹',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryMedium,
-                  ),
-                ),
-                value: '₹2,450',
-                label: 'Earnings',
-                delta: '↗ 18% vs yesterday',
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _buildMetricCard(
-                icon: Icons.star_rounded,
-                value: '4.8',
-                label: 'Rating',
-                delta: '↗ 0.2 vs yesterday',
-              ),
-            ),
+            Expanded(child: _buildMetricCard(icon: Icons.work_outline_rounded, value: '5', label: 'Trips', delta: '+20%')),
+            const SizedBox(width: 10),
+            Expanded(child: _buildMetricCard(icon: Icons.access_time_rounded, value: '7h 15m', label: 'Online', delta: '+15%')),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(child: _buildMetricCard(icon: Icons.currency_rupee_rounded, value: '₹2,450', label: 'Earnings', delta: '+18%')),
+            const SizedBox(width: 10),
+            Expanded(child: _buildMetricCard(icon: Icons.star_rounded, value: '4.8 ★', label: 'Rating', delta: '+0.2')),
           ],
         ),
       ],
@@ -549,14 +401,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildMetricCard({
-    IconData? icon,
-    Widget? customIcon,
+    required IconData icon,
     required String value,
     required String label,
     required String delta,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -569,212 +420,155 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Row(
         children: [
           Container(
-            width: 30,
-            height: 30,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE8F5F1),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: customIcon ??
-                  Icon(
-                    icon,
-                    size: 16,
-                    color: AppColors.primaryMedium,
-                  ),
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(color: Color(0xFFE8F5F1), shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: AppColors.primaryMedium),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  maxLines: 1,
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 7),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8F5F1),
+              borderRadius: BorderRadius.circular(20),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 9.5,
-              color: AppColors.textMuted,
+            child: Text(
+              delta,
+              style: const TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0D5341),
+              ),
             ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 5),
-          Text(
-            delta,
-            style: const TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF0D5341),
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
           ),
         ],
       ),
     );
   }
 
+  // ── Go Online Banner ──────────────────────────────────────────────────────
   Widget _buildGoOnlineHeroBanner(bool isDriver) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE5E7EB)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 18, right: 18, top: 16, bottom: 8),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             child: Row(
               children: [
+                // Status icon
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: _isOnline ? const Color(0xFFE8F5F1) : const Color(0xFFF3F4F6),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    isDriver ? Icons.directions_car_filled_rounded : Icons.handyman_rounded,
+                    size: 24,
+                    color: _isOnline ? AppColors.primaryMedium : const Color(0xFF9CA3AF),
+                  ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
-                  flex: 6,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _isOnline
-                            ? 'You are Online\nReady for Requests'
-                            : 'Go Online to\nStart Receiving Jobs',
-                        style: const TextStyle(
-                          fontSize: 15,
+                        _isOnline ? 'You are Online' : 'You are Offline',
+                        style: TextStyle(
+                          fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
-                          height: 1.25,
+                          color: _isOnline ? AppColors.primaryMedium : AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 2),
                       Text(
                         _isOnline
-                            ? 'Searching for nearby bookings in your area.'
-                            : 'You will receive job requests in your nearby area.',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
-                          height: 1.3,
-                        ),
-                        maxLines: 2,
+                            ? 'Searching for nearby requests...'
+                            : 'Go online to start receiving jobs.',
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 5,
-                  child: SizedBox(
-                    height: 80,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // City silhouette
-                        Positioned(
-                          bottom: 12,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(width: 14, height: 35, color: const Color(0xFFE2EFE9)),
-                              const SizedBox(width: 3),
-                              Container(width: 18, height: 48, color: const Color(0xFFE2EFE9)),
-                              const SizedBox(width: 3),
-                              Container(width: 22, height: 30, color: const Color(0xFFE2EFE9)),
-                              const SizedBox(width: 3),
-                              Container(width: 16, height: 42, color: const Color(0xFFE2EFE9)),
-                            ],
-                          ),
-                        ),
-                        // Car or Wrench illustration
-                        Positioned(
-                          bottom: 4,
-                          left: 0,
-                          child: Icon(
-                            isDriver ? Icons.directions_car_filled_rounded : Icons.handyman_rounded,
-                            size: 44,
-                            color: const Color(0xFF374151),
-                          ),
-                        ),
-                        // Green Pin
-                        Positioned(
-                          top: 4,
-                          right: 6,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryMedium,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primaryMedium.withValues(alpha: 0.35),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(Icons.location_on_rounded, color: Colors.white, size: 16),
-                          ),
-                        ),
-                      ],
-                    ),
+                // Location pill
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F5F1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(Icons.location_on_rounded, size: 12, color: AppColors.primaryMedium),
+                      SizedBox(width: 3),
+                      Text('Ahmedabad', style: TextStyle(fontSize: 10.5, color: AppColors.primaryMedium, fontWeight: FontWeight.w600)),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14, top: 4),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
             child: SizedBox(
               width: double.infinity,
-              height: 48,
+              height: 44,
               child: ElevatedButton(
                 onPressed: () => setState(() => _isOnline = !_isOnline),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _isOnline ? const Color(0xFF0A4B3C) : AppColors.primary,
+                  backgroundColor: _isOnline ? const Color(0xFF374151) : AppColors.primary,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    Icon(_isOnline ? Icons.power_settings_new_rounded : Icons.power_settings_new_rounded, size: 16),
+                    const SizedBox(width: 8),
                     Text(
-                      _isOnline ? 'ONLINE • RECEIVING JOBS' : 'GO ONLINE',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.2),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.power_settings_new_rounded, size: 18),
+                      _isOnline ? 'GO OFFLINE' : 'GO ONLINE',
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                     ),
                   ],
                 ),
@@ -786,61 +580,42 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ── Quick Actions ─────────────────────────────────────────────────────────
   Widget _buildQuickActionsSection(bool isDriver) {
+    final actions = [
+      (icon: isDriver ? Icons.directions_car_outlined : Icons.handyman_outlined, label: isDriver ? 'My Vehicle' : 'My Tools'),
+      (icon: Icons.crop_free_rounded, label: 'Service Area'),
+      (icon: Icons.bar_chart_rounded, label: 'Earnings'),
+      (icon: Icons.card_giftcard_outlined, label: 'Incentives'),
+      (icon: Icons.support_agent_outlined, label: 'Help'),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
           'Quick Actions',
-          style: TextStyle(
-            fontSize: 15.5,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildActionItem(
-              icon: isDriver ? Icons.directions_car_outlined : Icons.handyman_outlined,
-              label: isDriver ? 'My Vehicle' : 'My Tools',
-            ),
-            _buildActionItem(
-              icon: Icons.crop_free_rounded,
-              label: 'Service Areas',
-            ),
-            _buildActionItem(
-              icon: Icons.bar_chart_rounded,
-              label: 'Earnings',
-            ),
-            _buildActionItem(
-              icon: Icons.card_giftcard_outlined,
-              label: 'Incentives',
-            ),
-            _buildActionItem(
-              icon: Icons.support_agent_outlined,
-              label: 'Help Center',
-            ),
-          ],
+          children: actions.map((a) => _buildActionItem(icon: a.icon, label: a.label)).toList(),
         ),
       ],
     );
   }
 
-  Widget _buildActionItem({
-    required IconData icon,
-    required String label,
-  }) {
+  Widget _buildActionItem({required IconData icon, required String label}) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 54,
-          height: 54,
+          width: 50,
+          height: 50,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFE5E7EB)),
             boxShadow: [
               BoxShadow(
@@ -850,89 +625,49 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          child: Center(
-            child: Icon(
-              icon,
-              color: AppColors.primaryMedium,
-              size: 24,
-            ),
-          ),
+          child: Icon(icon, color: AppColors.primaryMedium, size: 22),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 5),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-          ),
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+          maxLines: 1,
+          textAlign: TextAlign.center,
         ),
       ],
     );
   }
 
+  // ── Refer & Earn ──────────────────────────────────────────────────────────
   Widget _buildReferAndEarnCard(bool isDriver) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFFEBF5F1),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFD4EBE4)),
       ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(
-              color: Color(0xFFD4EBE4),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.people_alt_rounded, color: AppColors.primaryMedium, size: 24),
-          ),
-          const SizedBox(width: 12),
+          const Icon(Icons.people_alt_rounded, color: AppColors.primaryMedium, size: 22),
+          const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Refer & Earn',
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  isDriver
-                      ? 'Refer other drivers and earn up to ₹1,000'
-                      : 'Refer other mechanics and earn up to ₹1,000',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
+            child: Text(
+              isDriver
+                  ? 'Refer drivers & earn up to ₹1,000'
+                  : 'Refer mechanics & earn up to ₹1,000',
+              style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          InkWell(
+          const SizedBox(width: 8),
+          GestureDetector(
             onTap: () {},
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: const [
-                Text(
-                  'REFER NOW',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryMedium,
-                  ),
-                ),
-                SizedBox(width: 2),
-                Icon(Icons.chevron_right_rounded, size: 16, color: AppColors.primaryMedium),
-              ],
+            child: const Text(
+              'REFER NOW >',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryMedium),
             ),
           ),
         ],
