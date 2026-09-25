@@ -109,77 +109,72 @@ class _SplashScreenState extends State<SplashScreen>
                 },
               ),
 
-              // Animated content layer
-              FadeTransition(
-                opacity: _fadeAnimation,
-                child: ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: SafeArea(
+              // Middle Icon & Brand Name (True Center)
+              Center(
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: ScaleTransition(
+                    scale: _scaleAnimation,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Spacer(flex: 4),
-
-                        // Center Logo & Brand Name
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/images/obcrew_icon.svg',
-                              width: 140,
-                              height: 140,
-                              fit: BoxFit.contain,
-                            ),
-                            const SizedBox(height: 16),
-                            const Text(
-                              'OBCREW',
-                              style: TextStyle(
-                                fontFamily: 'Microgramma',
-                                color: Color(0xFF1A817F),
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 1.8,
-                              ),
-                            ),
-                          ],
+                        SvgPicture.asset(
+                          'assets/images/obcrew_icon.svg',
+                          width: 175,
+                          fit: BoxFit.contain,
                         ),
-
-                        const Spacer(flex: 5),
-
-                        // Bottom Taglines over teal waves
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: const [
-                              Text(
-                                'DRIVE. FIX. MOVE',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 1.6,
-                                ),
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Powered by AI/AR',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontFamily: 'Michroma',
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
-                                  letterSpacing: 1.1,
-                                ),
-                              ),
-                            ],
+                        const SizedBox(height: 14),
+                        const Text(
+                          'OBCREW',
+                          style: TextStyle(
+                            fontFamily: 'Microgramma',
+                            color: Color(0xFF1A817F),
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.8,
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
 
-                        const SizedBox(height: 40),
+              // Bottom Slogan & Subtitle
+              Positioned(
+                left: 20,
+                right: 20,
+                bottom: 48,
+                child: SafeArea(
+                  top: false,
+                  child: FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'DRIVE. FIX. MOVE',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Microgramma',
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.6,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'Powered by AI/AR',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Michroma',
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
                       ],
                     ),
                   ),
