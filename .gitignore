@@ -39,6 +39,7 @@ android/app/key.properties
 .pub-cache/
 .pub/
 /build/
+/android/build/
 /coverage/
 
 # Symbolication related
