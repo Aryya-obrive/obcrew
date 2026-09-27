@@ -88,13 +88,13 @@ class ObcrewBottomNav extends StatelessWidget {
             Icon(
               isSelected ? activeIcon : icon,
               color: color,
-              size: 24,
+              size: 22,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: color,
               ),
@@ -113,38 +113,38 @@ class ObcrewBottomNav extends StatelessWidget {
       onTap: () => onTap(index),
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 26,
-              height: 26,
+              width: 24,
+              height: 24,
               decoration: BoxDecoration(
                 color: isSelected ? AppColors.primaryMedium : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isSelected ? AppColors.primaryMedium : const Color(0xFF8E9BAE),
-                  width: 1.6,
+                  width: 1.5,
                 ),
               ),
               alignment: Alignment.center,
               child: Text(
                 '₹',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: isSelected ? Colors.white : const Color(0xFF8E9BAE),
                   height: 1.1,
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 3),
             Text(
               'Earnings',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 10,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: color,
               ),

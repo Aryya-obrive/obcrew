@@ -19,10 +19,14 @@ class ProfileTabScreen extends StatefulWidget {
 
 class _ProfileTabScreenState extends State<ProfileTabScreen> {
   String get _displayName {
-    final name = widget.partnerName.trim();
-    if (name.isEmpty) return 'Rajesh Patel';
-    if (name.toLowerCase().contains('patel')) return name;
-    return '$name Patel';
+    final raw = widget.partnerName.trim();
+    if (raw.isEmpty) return 'Partner';
+    final cleaned = raw.replaceAll(RegExp(r'\bpatel\b', caseSensitive: false), '').trim();
+    if (cleaned.isEmpty) return 'Partner';
+    return cleaned.split(RegExp(r'\s+')).map((word) {
+      if (word.isEmpty) return '';
+      return '${word[0].toUpperCase()}${word.substring(1)}';
+    }).join(' ');
   }
 
   void _showEditProfileModal() {
@@ -392,11 +396,20 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${isDriver ? 'Driver' : 'Mechanic'} Partner ID: $partnerId',
+                      '${isDriver ? 'Driver' : 'Mechanic'} Partner',
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 11.5,
                         color: Colors.white70,
                         fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      'ID: $partnerId',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.white60,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ],
@@ -504,53 +517,52 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
   }
 
   Widget _buildMetricsRow() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 24) / 4;
-
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildMetricCard(
-              width: cardWidth,
-              icon: Icons.account_balance_wallet_rounded,
-              value: '₹2,450.00',
-              label: 'Wallet Balance',
-              actionText: 'Withdraw',
-              onTap: () {},
-            ),
-            _buildMetricCard(
-              width: cardWidth,
-              icon: Icons.bar_chart_rounded,
-              value: '28',
-              label: 'Total Trips',
-              actionText: 'View Trips',
-              onTap: () {},
-            ),
-            _buildMetricCard(
-              width: cardWidth,
-              icon: Icons.star_rounded,
-              value: '4.8',
-              label: 'Ratings',
-              actionText: 'View Reviews',
-              onTap: () {},
-            ),
-            _buildMetricCard(
-              width: cardWidth,
-              icon: Icons.verified_user_rounded,
-              value: '100%',
-              label: 'Completion',
-              actionText: 'View Stats',
-              onTap: () {},
-            ),
-          ],
-        );
-      },
+    return Row(
+      children: [
+        Expanded(
+          child: _buildMetricCard(
+            icon: Icons.account_balance_wallet_rounded,
+            value: '₹2,450',
+            label: 'Wallet\nBalance',
+            actionText: 'Withdraw',
+            onTap: () {},
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: _buildMetricCard(
+            icon: Icons.bar_chart_rounded,
+            value: '28',
+            label: 'Total\nTrips',
+            actionText: 'View Trips',
+            onTap: () {},
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: _buildMetricCard(
+            icon: Icons.star_rounded,
+            value: '4.8',
+            label: 'Ratings\n& Reviews',
+            actionText: 'Reviews',
+            onTap: () {},
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: _buildMetricCard(
+            icon: Icons.verified_user_rounded,
+            value: '100%',
+            label: 'Trip\nCompletion',
+            actionText: 'Stats',
+            onTap: () {},
+          ),
+        ),
+      ],
     );
   }
 
   Widget _buildMetricCard({
-    required double width,
     required IconData icon,
     required String value,
     required String label,
@@ -558,8 +570,8 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
     required VoidCallback onTap,
   }) {
     return Container(
-      width: width,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+      height: 122,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -573,46 +585,48 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
         ],
       ),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Container(
-            width: 30,
-            height: 30,
+            width: 28,
+            height: 28,
             decoration: const BoxDecoration(
               color: Color(0xFFE8F5F1),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: const Color(0xFF0D5341), size: 16),
+            child: Icon(icon, color: const Color(0xFF0D5341), size: 15),
           ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w900,
-              color: AppColors.textPrimary,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
-          const SizedBox(height: 2),
           Text(
             label,
             textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
             style: const TextStyle(
-              fontSize: 9.5,
+              fontSize: 8.5,
               color: Color(0xFF6B7280),
               fontWeight: FontWeight.w500,
+              height: 1.15,
             ),
           ),
-          const SizedBox(height: 4),
           InkWell(
             onTap: onTap,
             child: Text(
               actionText,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 9.5,
+                fontSize: 9,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF0D5341),
               ),

@@ -251,8 +251,9 @@ void main() {
     // Switch to Profile tab
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Rajesh Patel'), findsOneWidget);
-    expect(find.text('Driver Partner ID: OBPDRV12856'), findsOneWidget);
+    expect(find.text('Rajesh'), findsWidgets);
+    expect(find.text('Driver Partner'), findsWidgets);
+    expect(find.text('ID: OBPDRV12856'), findsOneWidget);
     expect(find.text('Edit Profile'), findsOneWidget);
     expect(find.text('Gold'), findsOneWidget);
     expect(find.text('2+ Years'), findsOneWidget);

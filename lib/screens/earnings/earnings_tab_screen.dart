@@ -619,21 +619,26 @@ class _EarningsTabScreenState extends State<EarningsTabScreen> {
         children: [
           // Column 1: Wallet Balance & Withdraw Button
           Expanded(
-            flex: 4,
+            flex: 7,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
                   'Wallet Balance',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
                 ),
                 const SizedBox(height: 4),
-                const Text(
-                  '₹2,450.00',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '₹2,450',
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -641,7 +646,7 @@ class _EarningsTabScreenState extends State<EarningsTabScreen> {
                   onTap: _showWithdrawModal,
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -651,7 +656,7 @@ class _EarningsTabScreenState extends State<EarningsTabScreen> {
                       style: TextStyle(
                         color: Color(0xFF00392F),
                         fontWeight: FontWeight.w800,
-                        fontSize: 11.5,
+                        fontSize: 11,
                       ),
                     ),
                   ),
@@ -660,57 +665,71 @@ class _EarningsTabScreenState extends State<EarningsTabScreen> {
             ),
           ),
 
+          const SizedBox(width: 8),
+
           // Column 2: Today's Earnings
           Expanded(
-            flex: 3,
+            flex: 6,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
                 Text(
                   "Today's Earnings",
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
                 ),
                 SizedBox(height: 4),
-                Text(
-                  '₹1,250.00',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '₹1,250',
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 SizedBox(height: 4),
                 Text(
                   '5 Trips',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
                 ),
               ],
             ),
           ),
 
+          const SizedBox(width: 8),
+
           // Column 3: This Week
           Expanded(
-            flex: 3,
+            flex: 6,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
                 Text(
                   'This Week',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
                 ),
                 SizedBox(height: 4),
-                Text(
-                  '₹12,680.00',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w800,
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '₹12,680',
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 SizedBox(height: 4),
                 Text(
                   '23 Trips',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
                 ),
               ],
             ),

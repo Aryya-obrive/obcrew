@@ -548,8 +548,8 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
         children: [
           // Icon Circle Badge
           Container(
-            width: 44,
-            height: 44,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: doc.isUploaded
                   ? AppColors.checkmarkGreen.withValues(alpha: 0.12)
@@ -558,89 +558,100 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
             ),
             child: Icon(
               doc.icon,
-              size: 22,
+              size: 18,
               color: doc.isUploaded
                   ? AppColors.checkmarkGreen
                   : AppColors.iconColor,
             ),
           ),
 
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
 
-          // Title, Required Tag & Subtitle
+          // Title & Subtitle / Status (Full Document Title Visible on One Line)
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
+                Text(
+                  doc.title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                ),
+                const SizedBox(height: 3),
                 Row(
                   children: [
-                    Flexible(
-                      child: Text(
-                        doc.title,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                    if (!doc.isUploaded) ...[
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1.5,
                         ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE8F6EE),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: const Text(
+                          'Required',
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryMedium,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                    ],
+                    Expanded(
+                      child: Text(
+                        doc.isUploaded && doc.uploadedFileName != null
+                            ? '✓ ${doc.uploadedFileName}'
+                            : doc.subtitle,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: doc.isUploaded
+                              ? AppColors.checkmarkGreen
+                              : AppColors.textMuted,
+                          fontWeight: doc.isUploaded
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE8F6EE),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: const Text(
-                        'Required',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.primaryMedium,
-                        ),
-                      ),
-                    ),
                   ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  doc.isUploaded && doc.uploadedFileName != null
-                      ? '✓ ${doc.uploadedFileName}'
-                      : doc.subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: doc.isUploaded
-                        ? AppColors.checkmarkGreen
-                        : AppColors.textMuted,
-                    fontWeight: doc.isUploaded
-                        ? FontWeight.w600
-                        : FontWeight.w400,
-                  ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
 
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
 
           // Upload Action Button
           InkWell(
             onTap: () => _triggerDummyUpload(doc),
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+            borderRadius: BorderRadius.circular(6),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: doc.isUploaded
+                    ? AppColors.checkmarkGreen.withValues(alpha: 0.1)
+                    : const Color(0xFFE8F6EE),
+                borderRadius: BorderRadius.circular(6),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     doc.isUploaded ? 'UPLOADED' : 'UPLOAD',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 10,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.3,
                       color: doc.isUploaded
@@ -651,7 +662,7 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
                   const SizedBox(width: 2),
                   Icon(
                     doc.isUploaded ? Icons.check : Icons.chevron_right,
-                    size: 16,
+                    size: 13,
                     color: doc.isUploaded
                         ? AppColors.checkmarkGreen
                         : AppColors.primaryMedium,
