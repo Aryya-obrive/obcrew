@@ -11,8 +11,7 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
-.env
-*.env
+
 android/key.properties
 android/app/key.properties
 *.jks
