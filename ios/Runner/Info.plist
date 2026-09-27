@@ -66,5 +66,19 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+
+	<!-- Location Permissions -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>OBCREW needs access to your location to find nearby trips and service requests.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>OBCREW needs access to your location to provide live navigation and tracking during active jobs.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>OBCREW needs background location access to provide continuous navigation and tracking during active jobs.</string>
+
+	<!-- Camera & Photo Library Permissions (KYC Verification) -->
+	<key>NSCameraUsageDescription</key>
+	<string>OBCREW requires camera access so you can take clear photos of your KYC documents and vehicle.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>OBCREW requires photo library access to upload document images for partner verification.</string>
 </dict>
 </plist>
