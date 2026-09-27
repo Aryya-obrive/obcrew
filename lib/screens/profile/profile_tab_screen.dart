@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/entities/partner_type.dart';
 
@@ -734,6 +735,16 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
         title: 'Safety Center',
       ),
       _MenuItemData(
+        icon: Icons.privacy_tip_outlined,
+        title: 'Privacy Policy',
+        onTap: () async {
+          final uri = Uri.parse('https://obrive.com/privacy-policy');
+          if (await canLaunchUrl(uri)) {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          }
+        },
+      ),
+      _MenuItemData(
         icon: Icons.settings_outlined,
         title: 'Settings',
       ),
@@ -760,7 +771,7 @@ class _ProfileTabScreenState extends State<ProfileTabScreen> {
         itemBuilder: (context, index) {
           final item = menuItems[index];
           return InkWell(
-            onTap: () {
+            onTap: item.onTap ?? () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Opening ${item.title}...')),
               );
@@ -865,12 +876,14 @@ class _MenuItemData {
   final String title;
   final String? trailingText;
   final bool hasVerifiedCheck;
+  final VoidCallback? onTap;
 
   _MenuItemData({
     required this.icon,
     required this.title,
     this.trailingText,
     this.hasVerifiedCheck = false,
+    this.onTap,
   });
 }
 
