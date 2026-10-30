@@ -1,3 +1,3 @@
 # OBCREW-APP
 
-Partner Application for Drivers and Mechanics (OBCREW).
+Partner Application for Drivers and Mechanics (OBCREW)
