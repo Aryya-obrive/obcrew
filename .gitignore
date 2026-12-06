@@ -54,3 +54,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local docs, PDFs & engineering reports
+*.pdf
+report.md
+Backend work
+Backend work.md
