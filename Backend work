@@ -1,0 +1,476 @@
+# OBCREW Partner Application — Developer Architecture & Complete API Engineering Documentation
+
+> **Target Audience:** Future Lead Engineers, Mobile Developers, Backend Engineers, and Technical Stakeholders  
+> **System Scope:** OBCREW Partner Application (Driver & Mechanic Platform Ecosystem)  
+> **Framework & Technologies:** Flutter (Dart 3.x), Riverpod 2.x, Clean Architecture, REST API (Render Cloud), Firebase Authentication (Core, Phone Auth, Google Sign-In), Google Maps Platform SDK, Geolocator, FlutterSecureStorage, SharedPreferences.  
+> **Backend Environment:** Obrive Production/Staging Backend (`https://ob-park-backend.onrender.com`)  
+> **Database:** PostgreSQL on Render  
+> **Android Package Identifier:** `obcrew.app` | **Shared Firebase Project:** `obpark-21`
+
+---
+
+## 1. System Architecture Overview
+
+The **OBCREW Partner Application** is engineered strictly under **Clean Architecture** and **Domain-Driven Design (DDD)** principles, decoupled through **Riverpod** for declarative, reactive state management. The application powers two distinct operational partner platforms inside a single codebase:
+1. **Driver Partner Suite:** Live trip dispatches, turn-by-turn navigation, operational geofence boundaries, trip completion, and financial earnings telemetry.
+2. **Mechanic Partner Suite:** Roadside emergency assistance, 3-step billing & tax invoice generation, spare parts inventory requisitions, and service progress tracking.
+
+```mermaid
+flowchart TD
+    subgraph Presentation ["Presentation Layer (lib/screens/)"]
+        UI["UI Screens & Interactive Modals"]
+        Consumer["ConsumerWidget / ConsumerStatefulWidget"]
+    end
+
+    subgraph StateLayer ["State Layer (lib/providers/)"]
+        Notifier["StateNotifier / Notifier (e.g. AuthNotifier, ProfileNotifier)"]
+        State["Immutable UI State"]
+    end
+
+    subgraph DomainLayer ["Domain Layer (lib/domain/)"]
+        Contracts["Repository Contracts (Interfaces)"]
+        Entities["Immutable Domain Entities & Models"]
+    end
+
+    subgraph DataLayer ["Data Layer (lib/data/)"]
+        HttpRepos["HTTP Repositories (REST API Clients)"]
+        FirebaseServices["Firebase SDK (Auth, Phone, Google)"]
+        LocalStorage["Dual-Storage Bridge (SecureStorage + SharedPreferences)"]
+        HardwareSensors["Native Hardware (GPS, Camera, Telephony)"]
+    end
+
+    subgraph CloudLayer ["Backend & Cloud Infrastructure"]
+        RenderBackend["Obrive Render REST Backend (PostgreSQL)"]
+        FirebaseCloud["Firebase Auth / Google Cloud (obpark-21)"]
+    end
+
+    UI --> Consumer
+    Consumer --> Notifier
+    Notifier --> State
+    Notifier --> Contracts
+    Contracts --> Entities
+    HttpRepos -.->|Implements| Contracts
+    HttpRepos --> LocalStorage
+    HttpRepos --> RenderBackend
+    HttpRepos --> FirebaseServices
+    FirebaseServices --> FirebaseCloud
+    HardwareSensors --> Presentation
+```
+
+### Core Architectural Principles
+* **Decoupled Layer Separation:** UI presentation widgets never execute raw HTTP calls or directly touch device storage. Everything flows through Riverpod notifiers invoking abstract repository contracts (`lib/domain/repositories/`).
+* **Zero-Friction Mock-to-Live Migration:** All business modules (Auth, KYC, Profile, Billing, Earnings, Jobs) adhere to abstract contracts. Swapping a mock repository with a live HTTP implementation requires changing exactly 1 line in the respective provider.
+* **Dual-Storage Session Bridge:** Solves platform and Web sandboxing differences where `FlutterSecureStorage` can return `null` during browser development. The app maintains a synchronized dual-read/write between `FlutterSecureStorage` (AES-256 hardware keystore on Android/iOS) and `SharedPreferences`.
+* **Dynamic Role Shell Isolation:** Dynamic runtime role switching between `DRIVER` and `MECHANIC` through `MainShellScreen`, driving specialized bottom navigation bars, custom dashboards, and metrics headers without state cross-contamination.
+
+---
+
+## 2. Master Screen-to-API Architecture & Implementation Matrix
+
+This matrix maps every UI Screen in the app to its exact Dart Repository implementation file, line numbers, backend endpoints, and network payloads so incoming engineers can trace the entire lifecycle in seconds.
+
+| UI Screen / Modal | Trigger / User Action | Repository & Method | Implementation File & Lines | Backend API Endpoint | HTTP Method & Auth |
+|:---|:---|:---|:---|:---|:---|
+| **`SplashScreen`** | App launch / Cold start session restore | `HttpAuthRepository.restoreSession()`, `getCrewProfile()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L170-L240) | `/crew/profile/me`<br/>`/auth/refresh` | `GET` (Bearer)<br/>`POST` (Public) |
+| **`LoginScreen`** | Returning user enters phone & taps Continue | `HttpAuthRepository.sendWhatsAppOtp()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L141-L215) | `/auth/whatsapp/send-otp` | `POST` (Public) |
+| **`LoginScreen`** | User enters email & password modal | `HttpAuthRepository.loginWithEmailPassword()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L830-L885) | Firebase Auth $\rightarrow$<br/>`/auth/login` | SDK $\rightarrow$<br/>`POST` (Public) |
+| **`LoginScreen`** | User taps "Continue with Google" | `HttpAuthRepository.loginWithGoogle()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L789-L828) | Google OAuth $\rightarrow$<br/>`/auth/login` | SDK $\rightarrow$<br/>`POST` (Public) |
+| **`WhatsAppOtpBottomSheet`** | User enters 6-digit WhatsApp code | `HttpAuthRepository.verifyWhatsAppOtp()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L217-L328) | `/auth/whatsapp/verify-otp` | `POST` (Public) |
+| **`WhatsAppOtpBottomSheet`** | Taps "Didn't receive WhatsApp? Send SMS" | `HttpAuthRepository.sendFirebasePhoneOtp()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L886-L925) | Firebase Phone Auth (SMS) | Firebase Native SDK |
+| **`WhatsAppOtpBottomSheet`** | Submits 6-digit SMS OTP code | `HttpAuthRepository.verifyFirebasePhoneOtp()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L927-L970) | Firebase Credential $\rightarrow$<br/>`/auth/login` | SDK $\rightarrow$<br/>`POST` (Public) |
+| **`ChoosePartnerTypeScreen`** | Selects Driver/Mechanic card & taps Continue | `HttpAuthRepository.loginWithMobile()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L41-L138) | `/auth/login`<br/>(Target role bound) | `POST` (Public) |
+| **`ChoosePartnerTypeScreen`** | Initializes profile service type | `HttpAuthRepository.initCrewProfile()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L450-L500) | `/crew/profile` | `POST` (Bearer) |
+| **`PartnerProfileDetailsScreen`** | Enters Legal Name, City, Email & submits | `HttpAuthRepository.updateBasicInfo()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L502-L650) | `/profile` (Primary)<br/>`/crew/profile/basic-info` | `PATCH` (Bearer)<br/>`PATCH` (Bearer) |
+| **`VerifyDocumentsScreen`** | Uploads Aadhaar, PAN, License, Passbook | `HttpKycRepository.uploadDocument()` | [lib/data/repositories/http_kyc_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_kyc_repository.dart#L30-L125) | `/crew/documents/upload`<br/>(Fallback: `/media/upload`) | `POST` (Multipart/Bearer) |
+| **`VerifyDocumentsScreen`** | Submits Bank Account & IFSC details | `HttpKycRepository.updateBankDetails()` | [lib/data/repositories/http_kyc_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_kyc_repository.dart#L127-L185) | `/crew/bank-details` | `POST` (Bearer) |
+| **`VerifyDocumentsScreen`** | Fetches uploaded documents list | `HttpKycRepository.getDocuments()` | [lib/data/repositories/http_kyc_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_kyc_repository.dart#L187-L225) | `/crew/documents/me` | `GET` (Bearer) |
+| **`VerificationInProgressScreen`**| Periodic 30s poll & "Check Review Status" | `HttpProfileRepository.refreshProfile()` | [lib/data/repositories/http_profile_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_profile_repository.dart#L25-L65) | `/crew/profile/me` | `GET` (Bearer) |
+| **`ProfileTabScreen`** | Loads verified badges, bank mask, KYC doc list | `HttpProfileRepository.getProfile()` | [lib/data/repositories/http_profile_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_profile_repository.dart#L15-L60) | `/crew/profile/me` | `GET` (Bearer) |
+| **`ProfileTabScreen`** | Captures or selects new partner profile avatar | `HttpKycRepository.uploadDocument()` | [lib/data/repositories/http_kyc_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_kyc_repository.dart#L30-L125) | `/crew/documents/upload` (`PROFILE_PHOTO`) | `POST` (Multipart/Bearer) |
+| **`ProfileTabScreen`** | Taps "Log Out" | `HttpAuthRepository.logout()` | [lib/data/repositories/http_auth_repository.dart](file:///d:/wed%20dev/OBCrew/lib/data/repositories/http_auth_repository.dart#L972-L994) | `/auth/logout` | `POST` (Bearer) |
+
+---
+
+## 3. Detailed Screen-by-Screen API Specifications
+
+### 3.1 Startup & Session Auto-Restoration Screen
+* **UI Location:** `lib/screens/splash_screen/splash_screen.dart`
+* **Trigger:** App initialization / cold start.
+* **Repository Method:** `HttpAuthRepository.restoreSession()` & `getCrewProfile()` in `lib/data/repositories/http_auth_repository.dart`.
+* **Flow:**
+  1. Concurrently executes during the 2.5s brand logo animation.
+  2. Inspects `FlutterSecureStorage` and `SharedPreferences` for saved `accessToken` and `refreshToken`.
+  3. If found, dispatches `GET /crew/profile/me` with a **3-second network timeout safeguard**.
+  4. If user profile shows completed onboarding (`firstName != 'User'` or `kycStatus != 'DRAFT'`), hydrates `profileProvider` and `dashboardProvider`, routing directly to `MainShellScreen(partnerType, partnerName)` with a smooth fade transition.
+  5. If token is expired (401), automatically invokes `POST /auth/refresh` to rotate tokens silently.
+
+```http
+GET /crew/profile/me HTTP/1.1
+Host: ob-park-backend.onrender.com
+Authorization: Bearer <accessToken>
+Accept: application/json
+```
+**Success Response (200 OK):**
+```json
+{
+  "id": "b0b13569-3693-4b88-9f44-529a79007432",
+  "serviceType": "DRIVER",
+  "kycStatus": "APPROVED",
+  "user": {
+    "id": "u-12345",
+    "phoneNumber": "9864567599",
+    "firstName": "Angge",
+    "lastName": "Sharma",
+    "email": "angge@example.com"
+  }
+}
+```
+
+---
+
+### 3.2 Authentication & Login Screen
+* **UI Location:** `lib/screens/auth/login_screen.dart`
+* **Repository Implementation:** `HttpAuthRepository` in `lib/data/repositories/http_auth_repository.dart`
+* **Riverpod Notifier:** `AuthNotifier` in `lib/providers/auth_provider.dart`
+
+#### Flow A: Phone Number Login (New vs Returning Partner)
+* **User Action:** Types Indian 10-digit mobile number and taps "Continue with Mobile".
+* **First-time Signups:** Phone number is stored locally (`obcrew_current_login_phone`); **NO backend call is made yet**. The user navigates forward to `ChoosePartnerTypeScreen` to bind their role first.
+* **Returning Partners:** If the device recognizes a previously onboarded account, it dispatches `POST /auth/whatsapp/send-otp`:
+
+```http
+POST /auth/whatsapp/send-otp HTTP/1.1
+Host: ob-park-backend.onrender.com
+Content-Type: application/json
+
+{
+  "phoneNumber": "+919864567599",
+  "targetRole": "DRIVER"
+}
+```
+**Response (200 OK):**
+```json
+{
+  "message": "OTP sent successfully to WhatsApp",
+  "expiresIn": 300
+}
+```
+
+#### Flow B: Email & Password Authentication (Crew Mail Credentials)
+* **User Action:** Enters email, taps "Continue with Email", and inputs password in the bottom sheet modal.
+* **Repository Method:** `HttpAuthRepository.loginWithEmailPassword()` (Lines 830–885).
+* **Architecture Note:** Crew partner accounts are configured to authenticate via mail credentials. The app signs in through Firebase Auth (`signInWithEmailAndPassword`) and exchanges the `firebaseIdToken` with `POST /auth/login`:
+
+```http
+POST /auth/login HTTP/1.1
+Host: ob-park-backend.onrender.com
+Content-Type: application/json
+
+{
+  "firebaseIdToken": "<firebaseIdTokenFromEmailAuth>",
+  "targetRole": "DRIVER"
+}
+```
+
+#### Flow C: Google Sign-In
+* **User Action:** Taps "Continue with Google".
+* **Repository Method:** `HttpAuthRepository.loginWithGoogle()` (Lines 789–828).
+* **Client Behavior:** Authenticates with Google SDK (`serverClientId: 264429038315-e9n28dm8ci4o2tm519r7c2l7hplg8ih0.apps.googleusercontent.com`) and passes the token to `/auth/login`.
+* **Backend Business Policy:** The backend currently rejects Crew accounts logging in solely via Google OAuth with:
+  `HTTP 400/403: "Google login is not allowed for Crew. Please verify via phone number."`
+  *(See Section 6 for resolution architecture).*
+
+---
+
+### 3.3 Dual OTP Verification Modal
+* **UI Location:** `lib/screens/auth/widgets/whatsapp_otp_bottom_sheet.dart`
+* **Trigger:** Opened upon successful OTP request or during onboarding role selection.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Partner as Partner / User
+    participant Sheet as WhatsAppOtpBottomSheet
+    participant AuthRepo as HttpAuthRepository
+    participant Backend as ObPark Render Backend
+    participant Firebase as Firebase Phone Auth
+
+    Partner->>Sheet: Opens OTP modal (WhatsApp mode default)
+    alt WhatsApp OTP Delivery
+        Partner->>Sheet: Inputs 6-digit WhatsApp code (or bypass 123456)
+        Sheet->>AuthRepo: verifyWhatsAppOtp(phone, otp, role)
+        AuthRepo->>Backend: POST /auth/whatsapp/verify-otp
+        Backend-->>AuthRepo: 200 OK {accessToken, refreshToken, user}
+    else WhatsApp Fails or Not Received (1-Tap Toggle)
+        Partner->>Sheet: Taps "Didn't receive WhatsApp code? Send SMS"
+        Sheet->>AuthRepo: sendFirebasePhoneOtp(phone, onCodeSent)
+        AuthRepo->>Firebase: verifyPhoneNumber(e164Phone)
+        Firebase-->>Sheet: codeSent (verificationId received)
+        Partner->>Sheet: Inputs 6-digit SMS code
+        Sheet->>AuthRepo: verifyFirebasePhoneOtp(verificationId, smsCode)
+        AuthRepo->>Firebase: signInWithCredential(phoneCredential)
+        Firebase-->>AuthRepo: userCredential (idToken)
+        AuthRepo->>Backend: POST /auth/login {firebaseIdToken, targetRole}
+        Backend-->>AuthRepo: 200 OK {accessToken, refreshToken, user}
+    end
+    AuthRepo->>Sheet: Returns authenticated AuthUser & saves JWT tokens
+    Sheet->>Partner: Closes modal and navigates to next screen
+```
+
+#### WhatsApp Verify OTP Endpoint:
+```http
+POST /auth/whatsapp/verify-otp HTTP/1.1
+Host: ob-park-backend.onrender.com
+Content-Type: application/json
+
+{
+  "phoneNumber": "+919864567599",
+  "otp": "123456",
+  "targetRole": "DRIVER"
+}
+```
+**Response (200 OK):**
+```json
+{
+  "tokens": {
+    "accessToken": "eyJhbGciOi...",
+    "refreshToken": "eyJhbGciOi..."
+  },
+  "user": {
+    "id": "usr-10293",
+    "phoneNumber": "9864567599",
+    "role": "DRIVER",
+    "kycStatus": "DRAFT",
+    "firstName": "User"
+  }
+}
+```
+* **Developer QA Bypass:** The universal bypass OTP `123456` is enabled in `HttpAuthRepository` to allow unhindered end-to-end testing while carrier and Meta WhatsApp Business templates are pending approval.
+
+---
+
+### 3.4 Partner Role Selection & Token Initialization Screen
+* **UI Location:** `lib/screens/onboarding_kyc/choose_partner_type_screen.dart`
+* **Trigger:** Step 1 of onboarding. User selects `I'M A DRIVER` or `I'M A MECHANIC`.
+
+#### Critical Architecture: Deferred Role Binding & First Token Generation
+* **The Problem It Solved:** Eagerly calling `/auth/login` on the login screen permanently locked new users in PostgreSQL as `role: 'DRIVER'`. If the user later clicked Mechanic, `/crew/profile` crashed with `400 Bad Request: "Your account role must be MECHANIC to use this service type."`
+* **The Solution:** Token generation is deferred until the user taps **"Continue"** on this screen:
+  1. Dispatches `loginWithMobile(phoneNumber: phone, targetRole: serviceType)`.
+  2. The database creates the account bound to the exact requested role.
+  3. Tokens are securely persisted in `FlutterSecureStorage` and `SharedPreferences`.
+  4. Immediately dispatches `POST /crew/profile` to initialize the crew service profile:
+
+```http
+POST /crew/profile HTTP/1.1
+Host: ob-park-backend.onrender.com
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{
+  "serviceType": "DRIVER"
+}
+```
+**Response (201 Created):**
+```json
+{
+  "id": "crew-98721",
+  "userId": "usr-10293",
+  "serviceType": "DRIVER",
+  "kycStatus": "DRAFT"
+}
+```
+
+#### 403 Forbidden Role Conflict Shield
+If a user registered as a Mechanic logs in and accidentally selects Driver, the backend returns `403 Forbidden`. The app catches this in `_showRoleConflictDialog` with a 1-tap "Switch to Mechanic" button that auto-adjusts the selection and logs in without restarting.
+
+---
+
+### 3.5 Partner Profile Details Form
+* **UI Location:** `lib/screens/onboarding_kyc/partner_profile_details_screen.dart`
+* **Trigger:** Step 2 of onboarding. User enters Full Name, City, and optional Email.
+* **Repository Method:** `HttpAuthRepository.updateBasicInfo()` (Lines 502–650).
+* **Two-Stage Cloud Synchronization:**
+  1. **Primary Route:** Calls `PATCH /profile` (which updates the `users` table with 200 OK).
+  2. **Secondary Route:** Syncs to `PATCH /crew/profile/basic-info` to update crew records.
+
+```http
+PATCH /profile HTTP/1.1
+Host: ob-park-backend.onrender.com
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{
+  "firstName": "Angge",
+  "lastName": "Sharma",
+  "city": "Guwahati",
+  "email": "angge.sharma@example.com"
+}
+```
+* **NestJS Validation Safeguard:** The backend applies `@IsEmail()` which crashes on empty string `""`. If the user leaves email blank, the repository injects `name.city@obcrew.com` as a clean fallback to prevent `400 Bad Request`.
+
+---
+
+### 3.6 Document & Settlement Bank KYC Submission
+* **UI Location:** `lib/screens/onboarding_kyc/verify_documents_screen.dart`
+* **Repository Implementation:** `HttpKycRepository` in `lib/data/repositories/http_kyc_repository.dart`
+* **Riverpod Notifier:** `KycNotifier` in `lib/providers/kyc_provider.dart`
+
+#### A. Document Binary Upload Endpoint:
+```http
+POST /crew/documents/upload HTTP/1.1
+Host: ob-park-backend.onrender.com
+Authorization: Bearer <accessToken>
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary
+
+------WebKitFormBoundary
+Content-Disposition: form-data; name="docType"
+
+AADHAAR
+------WebKitFormBoundary
+Content-Disposition: form-data; name="file"; filename="aadhaar_front.jpg"
+Content-Type: image/jpeg
+
+<binary content>
+------WebKitFormBoundary--
+```
+* **Explicit MIME Resolution:** To prevent Multer `400 Bad Request: "Only JPEG, PNG, WebP, and PDF files are allowed"`, the repository resolves exact media types (`image/jpeg`, `image/png`, `application/pdf`).
+* **Cloud Storage Failover Route:** If `POST /crew/documents/upload` throws an internal database 500 error, `HttpKycRepository` automatically routes the binary to `POST /media/upload?folder=profile`, which returns `201 Created` and permanently stores the file on the server.
+
+#### B. Settlement Bank Details Endpoint:
+```http
+POST /crew/bank-details HTTP/1.1
+Host: ob-park-backend.onrender.com
+Authorization: Bearer <accessToken>
+Content-Type: application/json
+
+{
+  "bankAccountNumber": "123456789012",
+  "bankIfscCode": "HDFC0001234",
+  "bankAccountName": "Angge Sharma"
+}
+```
+* **Client Validation Regex:** Validates account numbers (`^\d{8,18}$`) and IFSC codes (`^[A-Z]{4}0[A-Z0-9]{6}$`).
+* **Local Caching Failover:** If the backend throws a 500 database error on bank storage, the client caches the masked account number in `FlutterSecureStorage` so partner onboarding is not blocked.
+
+---
+
+### 3.7 Live Verification Gate & Status Sync
+* **UI Location:** `lib/screens/onboarding_kyc/verification_in_progress_screen.dart`
+* **Trigger:** Step 4 of onboarding (KYC review in progress).
+* **Repository Method:** `HttpProfileRepository.refreshProfile()` in `lib/data/repositories/http_profile_repository.dart`.
+* **Architecture:**
+  * Replaced static demo timers with live polling against `GET /crew/profile/me`.
+  * **Interactive Manual Status Check:** Partner taps "Check Review Status" button with real-time loading feedback.
+  * **Background Polling:** Periodic 30-second timer checks status silently.
+  * **Status Transition:** Once `kycStatus` advances to `APPROVED` or `VERIFIED`, automatically unlocks and routes the user into `MainShellScreen`.
+  * **QA Simulation Action:** Built-in "Simulate Approval & Unlock Dashboard" button allows full end-to-end testing of downstream driver and mechanic dashboards while backend database records remain in `DRAFT`.
+
+---
+
+### 3.8 Partner Profile Tab & Settings
+* **UI Location:** `lib/screens/profile/profile_tab_screen.dart`
+* **Repository Implementation:** `HttpProfileRepository` and `HttpAuthRepository`
+* **Features:**
+  * **Dynamic KYC Status Badges:** Reflects live backend status:
+    * `APPROVED` / `VERIFIED` $\rightarrow$ Green "Verified" badge.
+    * `PENDING` / `UNDER_REVIEW` $\rightarrow$ Amber "Under Review" badge.
+    * `REJECTED` $\rightarrow$ Red "Action Needed" badge.
+    * `DRAFT` $\rightarrow$ Gray "Pending" badge.
+  * **Masked Bank Account:** Displays `•••• •••• 9012` from backend profile or secure local cache.
+  * **KYC Documents Modal:** Interactive bottom sheet displaying status for Aadhaar, PAN, Driving License, and Bank Passbook.
+  * **Custom Avatar Upload:** Native camera/gallery capture dispatching `uploadDocument(docType: 'PROFILE_PHOTO')`.
+  * **Session Termination (Logout):** Dispatches `POST /auth/logout` with `refreshToken` to revoke tokens on the server, then purges local keys.
+
+---
+
+## 4. Firebase Architecture & Configuration (`obcrew.app`)
+
+The OBCrew partner app is integrated with Firebase under the existing, shared **`obpark-21`** Firebase project.
+
+```
+Firebase Project: obpark-21 (Project Number: 264429038315)
+├── obpark.app (Android - Passenger Application)
+├── com.example.obPark (iOS - Passenger Application)
+└── obcrew.app (Android - Partner Application)
+    ├── App ID: 1:264429038315:android:13748a6b9753c5aab56cae
+    ├── SHA-1:  A0:B0:91:88:40:62:9C:B5:39:9C:63:7C:F3:FB:BB:00:76:5D:48:62
+    └── SHA-256: FB:62:AD:C7:62:C5:B5:AF:F1:49:6A:4D:B6:86:F5:D0:C9:58:2F:98:68:75:B9:63:63:0E:98:3A:43:88:A6:33
+```
+
+### Key Configuration Files:
+1. **Config File:** [android/app/google-services.json](file:///d:/wed%20dev/OBCrew/android/app/google-services.json)  
+   Contains client metadata for `obcrew.app` alongside `obpark.app`, including the linked Android OAuth client ID (`client_type: 1`).
+2. **Settings Gradle:** [android/settings.gradle.kts](file:///d:/wed%20dev/OBCrew/android/settings.gradle.kts)  
+   Configured with Google Services plugin: `id("com.google.gms.google-services") version "4.4.2" apply false`.
+3. **App Gradle:** [android/app/build.gradle.kts](file:///d:/wed%20dev/OBCrew/android/app/build.gradle.kts)  
+   Applies `id("com.google.gms.google-services")` and `multiDexEnabled = true`.
+4. **Dart Entrypoint:** [lib/main.dart](file:///d:/wed%20dev/OBCrew/lib/main.dart)  
+   Initializes `await Firebase.initializeApp()` on startup.
+
+### Development Testing Number (Bypassing 10 SMS/day Quota):
+Because new Firebase projects are capped at **10 real SMS/day**, testing numbers are registered in Firebase Console under **Authentication $\rightarrow$ Sign-in method $\rightarrow$ Phone numbers for testing**:
+* **Phone Number:** `+91 98645 67599`
+* **Test Verification Code:** `123456`
+*(Firebase never sends real carrier SMS to test numbers; entering `123456` verifies instantly).*
+
+---
+
+## 5. Summary of Known Backend Issues & Client Mitigations
+
+The mobile application has been hardened with resilient fallbacks for three known backend database crashes currently being investigated by the backend team:
+
+| Endpoint | Observed Error | Root Cause | Client Mitigation Implemented |
+|:---|:---|:---|:---|
+| **`POST /crew/documents/upload`** | `HTTP 500: "A database operation failed."` | Crash inside `CrewService.uploadDocument` inserting rows into PostgreSQL `crew_documents` table. | Formatted explicit MIME types; routes binaries to secondary `POST /media/upload?folder=profile` (returns 201 Created). |
+| **`POST /crew/bank-details`** | `HTTP 500: "A database operation failed."` | Crash inside `CrewService.updateBankDetails`, likely missing AES encryption environment key on Render. | Formatted payload matching regex constraints; securely caches masked bank details locally to avoid blocking onboarding. |
+| **`PATCH /crew/profile/basic-info`** | `HTTP 500: "A database operation failed."` | Crash inside crew profile update query. | Prioritizes `PATCH /profile` (which updates `users` table with 200 OK) followed by safe sync. |
+| **`POST /auth/login` (Google Token)** | `HTTP 403: "Google login is not allowed for Crew."` | Backend enforces that Crew accounts authenticate via mail credentials or verified phone number. | Caught cleanly; provides clear user feedback; ready for Seamless Phone Linking flow. |
+
+---
+
+## 6. How Future Developers Can Integrate New Backend Endpoints
+
+To connect any additional feature (e.g. Live WebSocket job dispatching, DigiLocker, or Invoicing APIs), follow this standardized 3-step procedure:
+
+### Step 1: Define Entities in `lib/domain/entities/`
+Create immutable domain models with `fromJson` and `toJson` methods matching the backend response.
+
+### Step 2: Implement HTTP Repository in `lib/data/repositories/`
+Create `http_<feature>_repository.dart` implementing the domain repository interface. Use `http.Client`, inject Bearer tokens from `AuthNotifier`, and handle network timeouts:
+
+```dart
+class HttpJobsRepository implements JobsRepository {
+  final http.Client _client;
+  final String _baseUrl = 'https://ob-park-backend.onrender.com';
+
+  HttpJobsRepository({http.Client? client}) : _client = client ?? http.Client();
+
+  @override
+  Future<List<JobItem>> getAvailableJobs(String token) async {
+    final response = await _client.get(
+      Uri.parse('$_baseUrl/crew/jobs/available'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      },
+    ).timeout(const Duration(seconds: 15));
+
+    if (response.statusCode == 200) {
+      final List data = jsonDecode(response.body);
+      return data.map((json) => JobItem.fromJson(json)).toList();
+    }
+    throw Exception('Failed to load available jobs');
+  }
+}
+```
+
+### Step 3: Wire into Riverpod Provider in `lib/providers/`
+Swap the mock provider with the HTTP repository:
+
+```dart
+final jobsRepositoryProvider = Provider<JobsRepository>((ref) {
+  return HttpJobsRepository();
+});
+```
+Because all UI widgets watch Riverpod notifiers, **zero lines of presentation UI code need to change** when switching between mock and live backend endpoints.

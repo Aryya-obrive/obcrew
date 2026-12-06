@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../onboarding_kyc/choose_partner_type_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../auth/login_screen.dart';
 
 class OnboardingSlideData {
   final String imagePath;
@@ -54,8 +55,14 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
     super.dispose();
   }
 
-  void _navigateToNext() {
-    final destination = widget.nextScreen ?? const ChoosePartnerTypeScreen();
+  void _navigateToNext() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('obcrew_has_seen_onboarding', true);
+    } catch (_) {}
+
+    if (!mounted) return;
+    final destination = widget.nextScreen ?? const LoginScreen();
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) => destination,
@@ -149,7 +156,7 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                                 fontFamily: 'Microgramma',
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900,
-                                color: Color(0xFF137E75),
+                                color: Color(0xFF1A817F),
                                 letterSpacing: 2.0,
                               ),
                             ),
@@ -233,7 +240,7 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isActive
-                      ? const Color(0xFF00392F)
+                      ? const Color(0xFF1A817F)
                       : const Color(0xFFA5E3DB),
                 ),
               );
@@ -254,7 +261,7 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                   fontFamily: 'Microgramma',
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF00392F),
+                  color: Color(0xFF1A817F),
                   letterSpacing: 1.5,
                 ),
               ),
@@ -271,11 +278,11 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
       width: double.infinity,
       height: 56,
       decoration: BoxDecoration(
-        color: const Color(0xFF074139),
+        color: const Color(0xFF1A817F),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF074139).withValues(alpha: 0.25),
+            color: const Color(0xFF1A817F).withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),

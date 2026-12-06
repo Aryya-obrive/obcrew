@@ -1,0 +1,555 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/theme/app_colors.dart';
+import '../../domain/entities/service_area_models.dart';
+import '../../providers/notification_provider.dart';
+import '../../providers/service_area_provider.dart';
+import '../notifications/notifications_screen.dart';
+import 'widgets/city_selector_bottom_sheet.dart';
+import 'widgets/coverage_category_card.dart';
+import 'widgets/service_area_map_card.dart';
+
+class ServiceAreaScreen extends ConsumerWidget {
+  const ServiceAreaScreen({super.key});
+
+  void _showCitySelector(
+    BuildContext context,
+    WidgetRef ref,
+    List<ServiceCity> cities,
+    ServiceCity? currentCity,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => CitySelectorBottomSheet(
+        cities: cities,
+        currentCity: currentCity,
+        onSelectCity: (selected) {
+          ref.read(serviceAreaProvider.notifier).selectCity(selected.id);
+        },
+      ),
+    );
+  }
+
+  void _showExpandAreaDialog(BuildContext context, WidgetRef ref) {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Expand Operational Area',
+          style: TextStyle(
+            fontFamily: 'Microgramma',
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF1A817F),
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Suggest a neighborhood, town, or transit hub where you would like OBCrew to expand dispatch coverage:',
+              style: TextStyle(
+                fontFamily: 'Michroma',
+                fontSize: 10,
+                color: Color(0xFF64748B),
+                height: 1.35,
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: controller,
+              style: const TextStyle(
+                fontFamily: 'Michroma',
+                fontSize: 12,
+                color: Color(0xFF1E293B),
+              ),
+              decoration: InputDecoration(
+                hintText: 'e.g. Sarjapur Road, Bangalore',
+                hintStyle: const TextStyle(
+                  fontFamily: 'Michroma',
+                  fontSize: 11,
+                  color: Color(0xFF94A3B8),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                filled: true,
+                fillColor: const Color(0xFFF8FAFC),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.5),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(
+                fontFamily: 'Michroma',
+                color: Color(0xFF64748B),
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final loc = controller.text.trim();
+              if (loc.isNotEmpty) {
+                ref
+                    .read(serviceAreaProvider.notifier)
+                    .requestExpansion(locationName: loc);
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Expansion request for "$loc" received!'),
+                    backgroundColor: const Color(0xFF1A817F),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF1A817F),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text(
+              'Submit',
+              style: TextStyle(
+                fontFamily: 'Microgramma',
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(serviceAreaProvider);
+    final unreadCount = ref.watch(unreadNotificationCountProvider);
+    final details = state.details;
+    final city = state.selectedCity ??
+        const ServiceCity(
+          id: 'blr',
+          name: 'Bangalore',
+          state: 'Karnataka',
+          isActive: true,
+          latitude: 12.9716,
+          longitude: 77.5946,
+        );
+
+    return Scaffold(
+      backgroundColor: AppColors.scaffoldCanvas,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Color(0xFF1F2937),
+            size: 20,
+          ),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        centerTitle: true,
+        title: const Text(
+          'Service Area',
+          style: TextStyle(
+            fontFamily: 'Microgramma',
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF1A817F),
+            letterSpacing: 0.5,
+          ),
+        ),
+        actions: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(
+                  Icons.notifications_none_rounded,
+                  color: Color(0xFF1F2937),
+                  size: 24,
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen(),
+                    ),
+                  );
+                },
+              ),
+              if (unreadCount > 0)
+                Positioned(
+                  top: 10,
+                  right: 12,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEF4444),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── 1. City Selector Dropdown Card ──────────────────────────────
+            InkWell(
+              onTap: () => _showCitySelector(
+                context,
+                ref,
+                state.supportedCities,
+                city,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFCBD5E1),
+                    width: 1.1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_rounded,
+                      color: Color(0xFF1A817F),
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        city.displayName,
+                        style: const TextStyle(
+                          fontFamily: 'Michroma',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1A817F),
+                        ),
+                      ),
+                    ),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Color(0xFF475569),
+                      size: 22,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // ── 2. Prominent Interactive Service Area Map Card ──────────────
+            ServiceAreaMapCard(city: city),
+            const SizedBox(height: 16),
+
+            // ── 3. Currently Active in Your Area Status Card ─────────────────
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FAF7),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: const Color(0xFFBBE5D8),
+                  width: 1.1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF1A817F),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.star_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          details?.activeStatusTitle ??
+                              'Currently Active in Your Area',
+                          style: const TextStyle(
+                            fontFamily: 'Microgramma',
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1A817F),
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          details?.activeStatusSubtitle ??
+                              'You can accept trips in this region.',
+                          style: const TextStyle(
+                            fontFamily: 'Michroma',
+                            fontSize: 9,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+
+            // ── 4. "Service Coverage" Section Title ─────────────────────────
+            const Text(
+              'Service Coverage',
+              style: TextStyle(
+                fontFamily: 'Microgramma',
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF1A817F),
+                letterSpacing: 0.2,
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // ── 5. Five Category Cards Row ──────────────────────────────────
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                children: (details?.categories ??
+                        const [
+                          CoverageCategoryItem(
+                            id: 'city',
+                            label: 'City Area',
+                            icon: Icons.directions_car_filled_rounded,
+                          ),
+                          CoverageCategoryItem(
+                            id: 'airport',
+                            label: 'Airport Zones',
+                            icon: Icons.share_location_rounded,
+                          ),
+                          CoverageCategoryItem(
+                            id: 'malls',
+                            label: 'Shopping malls',
+                            icon: Icons.signal_cellular_alt_rounded,
+                          ),
+                          CoverageCategoryItem(
+                            id: 'hospitals',
+                            label: 'Hospitals',
+                            icon: Icons.card_giftcard_rounded,
+                          ),
+                          CoverageCategoryItem(
+                            id: 'railway',
+                            label: 'Railway Stations',
+                            icon: Icons.headset_mic_rounded,
+                          ),
+                        ])
+                    .map(
+                      (cat) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: CoverageCategoryCard(category: cat),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // ── 6. Two "Coverage Hours" Cards ───────────────────────────────
+            ...(details?.coverageHours ??
+                    const [
+                      CoverageHoursSlot(
+                        id: 'h1',
+                        title: 'Coverage Hours',
+                        timeRange: '8:00 AM - 11:00 AM',
+                      ),
+                      CoverageHoursSlot(
+                        id: 'h2',
+                        title: 'Coverage Hours',
+                        timeRange: '5:00 PM - 11:00 PM',
+                      ),
+                    ])
+                .map(
+              (slot) => Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFE2EFEA),
+                    width: 1.1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE6F5F1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.work_outline_rounded,
+                        color: Color(0xFF1A817F),
+                        size: 18,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            slot.title,
+                            style: const TextStyle(
+                              fontFamily: 'Microgramma',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1A817F),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            slot.formattedDisplay,
+                            style: const TextStyle(
+                              fontFamily: 'Michroma',
+                              fontSize: 9,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+
+            // ── 7. "Expand your area" Action Card ───────────────────────────
+            InkWell(
+              onTap: () => _showExpandAreaDialog(context, ref),
+              borderRadius: BorderRadius.circular(16),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF4FBF8),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: const Color(0xFFD3EFE5),
+                    width: 1.1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE6F5F1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.headset_mic_rounded,
+                        color: Color(0xFF1A817F),
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Expand your area',
+                            style: TextStyle(
+                              fontFamily: 'Microgramma',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1A817F),
+                            ),
+                          ),
+                          SizedBox(height: 3),
+                          Text(
+                            'Help us grow in more locations.',
+                            style: TextStyle(
+                              fontFamily: 'Michroma',
+                              fontSize: 9,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Color(0xFF1A817F),
+                      size: 24,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 28),
+          ],
+        ),
+      ),
+    );
+  }
+}

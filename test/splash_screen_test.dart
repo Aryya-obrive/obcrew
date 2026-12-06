@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obcrew_app/screens/splash_screen/splash_screen.dart';
@@ -8,9 +9,11 @@ void main() {
     testWidgets('renders all brand elements matching OBPark reference design',
         (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: SplashScreen(
-            duration: Duration(seconds: 10), // long duration so it doesn't auto-navigate
+        const ProviderScope(
+          child: MaterialApp(
+            home: SplashScreen(
+              duration: Duration(seconds: 10), // long duration so it doesn't auto-navigate
+            ),
           ),
         ),
       );
@@ -47,10 +50,12 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SplashScreen(
-            duration: const Duration(milliseconds: 500),
-            nextScreen: mockNextScreen,
+        ProviderScope(
+          child: MaterialApp(
+            home: SplashScreen(
+              duration: const Duration(milliseconds: 500),
+              nextScreen: mockNextScreen,
+            ),
           ),
         ),
       );
@@ -74,10 +79,12 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: SplashScreen(
-            duration: const Duration(seconds: 10),
-            nextScreen: mockNextScreen,
+        ProviderScope(
+          child: MaterialApp(
+            home: SplashScreen(
+              duration: const Duration(seconds: 10),
+              nextScreen: mockNextScreen,
+            ),
           ),
         ),
       );

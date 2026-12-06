@@ -1,86 +1,233 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/widgets/obcrew_bottom_nav.dart';
-import '../../domain/entities/partner_type.dart';
-import '../home/main_shell_screen.dart';
 
-class VerificationInProgressScreen extends StatefulWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/widgets/onboarding_kyc_header.dart';
+import '../../domain/entities/partner_type.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/kyc_provider.dart';
+import '../home/main_shell_screen.dart';
+import 'verify_documents_screen.dart';
+
+class VerificationInProgressScreen extends ConsumerStatefulWidget {
   final PartnerType partnerType;
   final String partnerName;
+  final bool enableSimulation;
 
   const VerificationInProgressScreen({
     super.key,
     this.partnerType = PartnerType.driver,
     this.partnerName = 'Rajesh',
+    this.enableSimulation = false,
   });
 
   @override
-  State<VerificationInProgressScreen> createState() => _VerificationInProgressScreenState();
+  ConsumerState<VerificationInProgressScreen> createState() =>
+      _VerificationInProgressScreenState();
 }
 
-class _VerificationInProgressScreenState extends State<VerificationInProgressScreen> {
-  int _activeStep = 2; // 1: Submitted, 2: Under Review, 3: In Progress, 4: Approved
-  final bool _docVerified = true;
-  bool _bgCheckInProgress = true;
-  bool _bgCheckDone = false;
-  bool _accountApprovalInProgress = false;
-  bool _accountApprovalDone = false;
-  bool _redirecting = false;
-
+class _VerificationInProgressScreenState
+    extends ConsumerState<VerificationInProgressScreen> {
+  int _activeStep =
+      2; // 1: Submitted, 2: Under Review, 3: In Progress, 4: Approved
   final List<Timer> _timers = [];
+  bool _isChecking = false;
+  String _kycStatus = 'UNDER_REVIEW';
+  Timer? _pollingTimer;
 
   @override
   void initState() {
     super.initState();
-    _startSequentialReviewSimulation();
+    if (widget.enableSimulation) {
+      _startSequentialReviewSimulation();
+    } else {
+      _checkLiveKycStatus();
+      _startPeriodicPolling();
+    }
+  }
+
+  void _startPeriodicPolling() {
+    _pollingTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted && _activeStep < 4) {
+        _checkLiveKycStatus();
+      }
+    });
+  }
+
+  Future<void> _checkLiveKycStatus({bool showFeedback = false}) async {
+    if (_isChecking) return;
+    setState(() {
+      _isChecking = true;
+    });
+
+    try {
+      final user =
+          await ref.read(authNotifierProvider.notifier).getCrewProfile();
+      final kycData = await ref.read(kycRepositoryProvider).getKycProfile();
+
+      final rawStatus =
+          (user?.kycStatus ?? kycData?['kycStatus'] ?? _kycStatus)
+              .toString()
+              .toUpperCase();
+      _kycStatus = rawStatus;
+
+      if (!mounted) return;
+
+      if (rawStatus == 'APPROVED' || rawStatus == 'VERIFIED') {
+        setState(() {
+          _activeStep = 4;
+          _isChecking = false;
+        });
+        if (showFeedback) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Account Approved! Opening dashboard...'),
+              backgroundColor: Color(0xFF1A817F),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        await Future.delayed(const Duration(milliseconds: 700));
+        await _navigateToHomeScreen();
+        return;
+      } else if (rawStatus == 'REJECTED' || rawStatus == 'ACTION_REQUIRED') {
+        setState(() {
+          _isChecking = false;
+        });
+        final reason = kycData?['rejectionReason']?.toString().trim();
+        if (showFeedback) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                (reason != null && reason.isNotEmpty)
+                    ? 'KYC Rejected: $reason'
+                    : 'Some KYC documents need re-upload.',
+              ),
+              backgroundColor: const Color(0xFFDC2626),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => VerifyDocumentsScreen(
+              partnerType: widget.partnerType,
+              partnerName: widget.partnerName,
+            ),
+          ),
+        );
+        return;
+      } else if (rawStatus == 'IN_PROGRESS') {
+        setState(() {
+          _activeStep = 3;
+          _isChecking = false;
+        });
+        if (showFeedback) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Status: Background check in progress.'),
+              backgroundColor: Color(0xFF1A817F),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      } else {
+        setState(() {
+          _activeStep = 2;
+          _isChecking = false;
+        });
+        if (showFeedback) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Status: Under Review. We\'ll notify you once approved.',
+              ),
+              backgroundColor: Color(0xFF1A817F),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isChecking = false;
+        });
+        if (showFeedback) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Unable to reach server. Please check your internet connection.',
+              ),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+    }
   }
 
   void _startSequentialReviewSimulation() {
-    // Stage 1: Document verification already ticked / verified
-    // Stage 2: Background Check starts spinning and completes at 1500ms
+    // Stage 1: Document verification already active
+    // Stage 2: Background Check advances at 1400ms
     _timers.add(
       Timer(const Duration(milliseconds: 1400), () {
         if (!mounted) return;
         setState(() {
-          _bgCheckInProgress = false;
-          _bgCheckDone = true;
           _activeStep = 3;
-          _accountApprovalInProgress = true;
         });
       }),
     );
 
-    // Stage 3: Account Approval completes at 2800ms
+    // Stage 3: Account Approval advances at 2800ms
     _timers.add(
       Timer(const Duration(milliseconds: 2800), () {
         if (!mounted) return;
         setState(() {
-          _accountApprovalInProgress = false;
-          _accountApprovalDone = true;
           _activeStep = 4;
-          _redirecting = true;
         });
       }),
     );
 
-    // Stage 4: Smooth auto-redirect to Home Screen at 3800ms
+    // Stage 4: Smooth auto-redirect to Home Dashboard at 4000ms
     _timers.add(
-      Timer(const Duration(milliseconds: 3800), () {
+      Timer(const Duration(milliseconds: 4000), () {
         if (!mounted) return;
         _navigateToHomeScreen();
       }),
     );
   }
 
-  void _navigateToHomeScreen() {
+  Future<void> _navigateToHomeScreen() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(
+        'obcrew_onboarding_completed',
+      ); // Clear legacy global key
+      final currentPhone = prefs.getString('obcrew_current_login_phone') ?? '';
+
+      if (currentPhone.isNotEmpty) {
+        await prefs.setBool('obcrew_onboarding_completed_$currentPhone', true);
+        await prefs.remove('obcrew_kyc_under_review_$currentPhone');
+        await prefs.remove('obcrew_at_verify_documents_$currentPhone');
+        await prefs.setString(
+          'obcrew_role_$currentPhone',
+          widget.partnerType == PartnerType.mechanic ? 'MECHANIC' : 'DRIVER',
+        );
+        await prefs.setString('obcrew_name_$currentPhone', widget.partnerName);
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => MainShellScreen(
-          partnerType: widget.partnerType,
           partnerName: widget.partnerName,
-          initialIndex: 0,
+          partnerType: widget.partnerType,
         ),
       ),
     );
@@ -88,6 +235,7 @@ class _VerificationInProgressScreenState extends State<VerificationInProgressScr
 
   @override
   void dispose() {
+    _pollingTimer?.cancel();
     for (final timer in _timers) {
       timer.cancel();
     }
@@ -96,737 +244,166 @@ class _VerificationInProgressScreenState extends State<VerificationInProgressScr
 
   @override
   Widget build(BuildContext context) {
-    final isDriver = widget.partnerType == PartnerType.driver;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7FAF8),
-      appBar: _buildAppBar(),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeaderGraphicSection(isDriver),
-            const SizedBox(height: 16),
-            _buildUnderReviewCard(),
-            const SizedBox(height: 14),
-            _buildNeedHelpCard(),
-            const SizedBox(height: 14),
-            _buildPromoUnlockCard(),
-            const SizedBox(height: 20),
-            if (_redirecting)
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5F1),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFD4EBE4)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: const [
-                      SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.primaryMedium,
-                        ),
-                      ),
-                      SizedBox(width: 10),
-                      Text(
-                        'Verification complete! Loading dashboard...',
-                        style: TextStyle(
-                          color: AppColors.primaryMedium,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            const SizedBox(height: 16),
-          ],
-        ),
-      ),
-      bottomNavigationBar: ObcrewBottomNav(
-        currentIndex: 0,
-        onTap: (index) {
-          // Allow immediate tab navigation if user taps
-          for (final t in _timers) {
-            t.cancel();
-          }
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => MainShellScreen(
-                partnerType: widget.partnerType,
-                partnerName: widget.partnerName,
-                initialIndex: index,
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
       backgroundColor: Colors.white,
-      elevation: 0,
-      title: const Text(
-        'Welcome to OBCREW 👋',
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.bold,
-          fontSize: 16,
-        ),
-      ),
-      actions: [
-        Stack(
-          alignment: Alignment.center,
+      body: SafeArea(
+        child: Stack(
           children: [
-            IconButton(
-              icon: const Icon(Icons.notifications_none_rounded, color: AppColors.textPrimary, size: 24),
-              onPressed: () {},
+            // Bottom City Watermark
+            const Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 120,
+              child: KycCityWatermark(showCarAndPin: true),
             ),
-            Positioned(
-              top: 14,
-              right: 14,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFF3B30),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(width: 4),
-      ],
-    );
-  }
 
-  Widget _buildHeaderGraphicSection(bool isDriver) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          flex: 6,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              Text(
-                'Verification\nIn Progress',
-                style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.primary,
-                  height: 1.25,
-                  letterSpacing: 0.3,
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                "Your account is under review.\nWe'll notify you once it's approved.",
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.textSecondary,
-                  height: 1.35,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          flex: 5,
-          child: SizedBox(
-            height: 130,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Skyline silhouette
-                Positioned(
-                  bottom: 24,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(width: 14, height: 40, color: const Color(0xFFE2EFE9)),
-                      const SizedBox(width: 3),
-                      Container(width: 18, height: 55, color: const Color(0xFFE2EFE9)),
-                      const SizedBox(width: 3),
-                      Container(width: 22, height: 35, color: const Color(0xFFE2EFE9)),
-                      const SizedBox(width: 3),
-                      Container(width: 16, height: 48, color: const Color(0xFFE2EFE9)),
-                    ],
-                  ),
-                ),
-                // Pedestal
-                Positioned(
-                  bottom: 8,
-                  child: Container(
-                    width: 120,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD4EBE4),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-                // Green Shield
-                Positioned(
-                  top: 10,
-                  child: Container(
-                    width: 64,
-                    height: 74,
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryMedium,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(32),
-                        bottom: Radius.circular(24),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryMedium.withValues(alpha: 0.3),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.person, color: Colors.white, size: 36),
-                    ),
-                  ),
-                ),
-                // Car or Tool in foreground
-                Positioned(
-                  bottom: 12,
-                  left: 8,
-                  child: Icon(
-                    isDriver ? Icons.directions_car_filled_rounded : Icons.handyman_rounded,
-                    color: const Color(0xFF4B5563),
-                    size: 34,
-                  ),
-                ),
-                // Magnifying glass
-                Positioned(
-                  bottom: 16,
-                  right: 12,
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.search_rounded,
-                      size: 20,
-                      color: AppColors.primaryMedium,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildUnderReviewCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE8F5F1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Icon(Icons.access_time_rounded, color: AppColors.primaryMedium, size: 24),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Column(
+            // Scrollable Content
+            SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    'Under Review',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
+                children: [
+                  const SizedBox(height: 8),
+
+                  // Header with "Welcome to OBCREW 👋", Title & 3D Car Graphic
+                  const KycHeaderSection(
+                    badgeText: 'Welcome to OBCREW 👋',
+                    title: 'Verification\nIn Progress',
+                    subtitle:
+                        "Your account is under review.\nWe'll notify you once it's approved.",
                   ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Estimated time: 24–48 hours',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primaryMedium,
-                    ),
-                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Main Status Card ("Under Review")
+                  _buildMainStatusCard(),
+
+                  const SizedBox(height: 20),
+
+                  // Action Button: Check Review Status
+                  _buildActionButtons(),
+
+                  const SizedBox(height: 16),
+
+                  // Support Card ("Need help with a trip? Contact Support")
+                  _buildContactSupportCard(),
+
+                  const SizedBox(height: 36),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          _buildHorizontalStepper(),
-          const SizedBox(height: 18),
-          const Divider(color: Color(0xFFF3F4F6), height: 1),
-          const SizedBox(height: 14),
-          const Text(
-            'What happens next?',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
             ),
-          ),
-          const SizedBox(height: 14),
-          _buildChecklistItem(
-            icon: Icons.find_in_page_outlined,
-            title: 'Document Verification',
-            subtitle: 'Our team is verifying your documents and information.',
-            isComplete: _docVerified,
-            isInProgress: false,
-          ),
-          const SizedBox(height: 14),
-          _buildChecklistItem(
-            icon: Icons.person_outline_rounded,
-            title: 'Background Check',
-            subtitle: "We'll run a quick background verification to ensure trust and safety.",
-            isComplete: _bgCheckDone,
-            isInProgress: _bgCheckInProgress,
-          ),
-          const SizedBox(height: 14),
-          _buildChecklistItem(
-            icon: Icons.verified_user_outlined,
-            title: 'Account Approval',
-            subtitle: 'Once approved, you can start receiving jobs and earning.',
-            isComplete: _accountApprovalDone,
-            isInProgress: _accountApprovalInProgress,
-          ),
-        ],
+          ],
+        ),
+      ),
       ),
     );
   }
 
-  Widget _buildHorizontalStepper() {
+  Widget _buildActionButtons() {
     return Column(
       children: [
-        Row(
-          children: [
-            _buildStepCircle(stepNum: 1, isCompleted: true, isActive: false),
-            Expanded(child: _buildConnectingLine(isPassed: true)),
-            _buildStepCircle(
-              stepNum: 2,
-              isCompleted: _activeStep > 2,
-              isActive: _activeStep == 2,
-            ),
-            Expanded(child: _buildConnectingLine(isPassed: _activeStep >= 3)),
-            _buildStepCircle(
-              stepNum: 3,
-              isCompleted: _activeStep > 3,
-              isActive: _activeStep == 3,
-            ),
-            Expanded(child: _buildConnectingLine(isPassed: _activeStep >= 4)),
-            _buildStepCircle(
-              stepNum: 4,
-              isCompleted: _activeStep >= 4,
-              isActive: false,
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _buildStepLabel(
-                title: 'Submitted',
-                subtitle: 'Today, 10:30 AM',
-                isHighlight: true,
+        // Check Review Status Button
+        SizedBox(
+          width: double.infinity,
+          height: 48,
+          child: OutlinedButton(
+            onPressed:
+                _isChecking ? null : () => _checkLiveKycStatus(showFeedback: true),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: Color(0xFF1A817F), width: 1.4),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
-            Expanded(
-              child: _buildStepLabel(
-                title: 'Under Review',
-                subtitle: '',
-                isHighlight: _activeStep >= 2,
-              ),
-            ),
-            Expanded(
-              child: _buildStepLabel(
-                title: 'Verification\nIn Progress',
-                subtitle: '',
-                isHighlight: _activeStep >= 3,
-              ),
-            ),
-            Expanded(
-              child: _buildStepLabel(
-                title: _activeStep >= 4 ? 'Approved' : 'Approval\nPending',
-                subtitle: '',
-                isHighlight: _activeStep >= 4,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildStepCircle({
-    required int stepNum,
-    required bool isCompleted,
-    required bool isActive,
-  }) {
-    if (isCompleted) {
-      return Container(
-        width: 26,
-        height: 26,
-        decoration: const BoxDecoration(
-          color: AppColors.primaryMedium,
-          shape: BoxShape.circle,
-        ),
-        child: const Center(
-          child: Icon(Icons.check, size: 16, color: Colors.white),
-        ),
-      );
-    }
-
-    if (isActive) {
-      return Container(
-        width: 26,
-        height: 26,
-        decoration: BoxDecoration(
-          color: AppColors.primaryMedium,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primaryMedium.withValues(alpha: 0.35),
-              blurRadius: 6,
-            ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            '$stepNum',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12.5,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        color: const Color(0xFFF3F4F6),
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFD1D5DB)),
-      ),
-      child: Center(
-        child: Text(
-          '$stepNum',
-          style: const TextStyle(
-            color: Color(0xFF9CA3AF),
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildConnectingLine({required bool isPassed}) {
-    return Container(
-      height: 2.5,
-      color: isPassed ? AppColors.primaryMedium : const Color(0xFFE5E7EB),
-    );
-  }
-
-  Widget _buildStepLabel({
-    required String title,
-    required String subtitle,
-    required bool isHighlight,
-  }) {
-    return Column(
-      children: [
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 10.5,
-            fontWeight: isHighlight ? FontWeight.bold : FontWeight.w500,
-            color: isHighlight ? AppColors.primaryMedium : const Color(0xFF6B7280),
-            height: 1.2,
-          ),
-        ),
-        if (subtitle.isNotEmpty) ...[
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 9.5,
-              color: AppColors.primaryMedium,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildChecklistItem({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool isComplete,
-    required bool isInProgress,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: const BoxDecoration(
-            color: Color(0xFFE8F5F1),
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Icon(icon, color: AppColors.primaryMedium, size: 20),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppColors.textSecondary,
-                  height: 1.3,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 10),
-        _buildStatusIndicator(isComplete: isComplete, isInProgress: isInProgress),
-      ],
-    );
-  }
-
-  Widget _buildStatusIndicator({
-    required bool isComplete,
-    required bool isInProgress,
-  }) {
-    if (isComplete) {
-      return Container(
-        width: 24,
-        height: 24,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          border: Border.all(color: const Color(0xFF10B981), width: 1.8),
-        ),
-        child: const Center(
-          child: Icon(Icons.check, size: 15, color: Color(0xFF10B981)),
-        ),
-      );
-    }
-
-    if (isInProgress) {
-      return const SizedBox(
-        width: 22,
-        height: 22,
-        child: CircularProgressIndicator(
-          strokeWidth: 2.2,
-          color: AppColors.primaryMedium,
-        ),
-      );
-    }
-
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        color: Colors.transparent,
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFD1D5DB), width: 1.5),
-      ),
-      child: const Center(
-        child: Icon(Icons.access_time_rounded, size: 13, color: Color(0xFF9CA3AF)),
-      ),
-    );
-  }
-
-  Widget _buildNeedHelpCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE8F5F1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.headset_mic_outlined, color: AppColors.primaryMedium, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  'Need Help?',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_isChecking)
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Color(0xFF1A817F),
+                    ),
+                  )
+                else
+                  const Icon(
+                    Icons.refresh_rounded,
+                    color: Color(0xFF1A817F),
+                    size: 18,
                   ),
-                ),
-                SizedBox(height: 2),
+                const SizedBox(width: 8),
                 Text(
-                  'Our support team is here for you.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.textSecondary,
+                  _isChecking ? 'Checking Status...' : 'Check Review Status',
+                  style: const TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A817F),
+                    letterSpacing: 0.3,
                   ),
                 ),
               ],
             ),
           ),
-          OutlinedButton(
-            onPressed: () {},
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF0D5341)),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              minimumSize: const Size(0, 34),
-            ),
-            child: const Text(
-              'CONTACT SUPPORT',
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF0D5341),
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  Widget _buildPromoUnlockCard() {
+  // Main Status Card matching the exact reference layout
+  Widget _buildMainStatusCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF003328), Color(0xFF054436)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1A817F).withValues(alpha: 0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Top Row: Clock Badge + "Under Review" & Estimated Time
           Row(
             children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Icon(Icons.emoji_events_rounded, color: Color(0xFF6EE7B7), size: 30),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
+              const UnderReviewClockBadge(size: 54),
+              const SizedBox(width: 14),
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
-                      'Complete verification and',
+                      'Under Review',
                       style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        fontFamily: 'Microgramma',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF1A817F),
+                        letterSpacing: 0.4,
                       ),
                     ),
-                    SizedBox(height: 2),
+                    SizedBox(height: 4),
                     Text(
-                      'unlock unlimited opportunities.',
+                      'Estimated time: 24 - 48 hours',
                       style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6EE7B7),
+                        fontFamily: 'Michroma',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF1A817F),
                       ),
                     ),
                   ],
@@ -834,45 +411,490 @@ class _VerificationInProgressScreenState extends State<VerificationInProgressScr
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildPromoBadge(Icons.work_outline_rounded, 'Get More Jobs'),
-              _buildPromoBadge(Icons.star_outline_rounded, 'Build Reputation'),
-              _buildPromoBadge(Icons.account_balance_wallet_outlined, 'Earn More'),
-            ],
+
+          const SizedBox(height: 20),
+
+          // Horizontal 4-Stage Mini Stepper
+          _buildMiniStepper(),
+
+          const SizedBox(height: 20),
+
+          // Divider Line
+          const Divider(color: Color(0xFFE8F3EE), thickness: 1),
+
+          const SizedBox(height: 14),
+
+          // "What happens next?"
+          const Text(
+            'What happens next?',
+            style: TextStyle(
+              fontFamily: 'Microgramma',
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF1A817F),
+              letterSpacing: 0.3,
+            ),
+          ),
+
+          const SizedBox(height: 14),
+
+          // Checklist Step 1: Document Verification
+          _buildChecklistItem(
+            title: 'Document Verification',
+            description:
+                'Our team is verifying your documents and information.',
+            icon: Icons.fact_check_outlined,
+            isComplete: true,
+          ),
+
+          const SizedBox(height: 14),
+
+          // Checklist Step 2: Background Check
+          _buildChecklistItem(
+            title: 'Background Check',
+            description: "We'll run a quick background verification to ensure trust and safety.",
+            icon: Icons.person,
+            isComplete: _activeStep >= 3,
+          ),
+
+          const SizedBox(height: 14),
+
+          // Checklist Step 3: Account Approval
+          _buildChecklistItem(
+            title: 'Account Approval',
+            description:
+                'Once approved, you can start receiving jobs and earning.',
+            icon: Icons.verified_rounded,
+            isComplete: _activeStep >= 4,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildPromoBadge(IconData icon, String label) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+  // Horizontal 4-Stage Mini Stepper
+  Widget _buildMiniStepper() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
-            shape: BoxShape.circle,
-          ),
-          child: Center(
-            child: Icon(icon, color: Colors.white, size: 20),
-          ),
+        _buildMiniStepItem(
+          stepNumber: 1,
+          line1: 'Submitted',
+          line2: 'Today, 10:30 AM',
+          isSubtext: true,
+          isDone: true,
+          isActive: false,
+          isFirst: true,
+          isLast: false,
         ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 11,
-            color: Colors.white,
-            fontWeight: FontWeight.w500,
-          ),
+        _buildMiniStepItem(
+          stepNumber: 2,
+          line1: 'Under Review',
+          line2: null,
+          isSubtext: false,
+          isDone: _activeStep > 2,
+          isActive: _activeStep == 2,
+          isFirst: false,
+          isLast: false,
+        ),
+        _buildMiniStepItem(
+          stepNumber: 3,
+          line1: 'Verification',
+          line2: 'In Progress',
+          isSubtext: false,
+          isDone: _activeStep > 3,
+          isActive: _activeStep == 3,
+          isFirst: false,
+          isLast: false,
+        ),
+        _buildMiniStepItem(
+          stepNumber: 4,
+          line1: 'Approval',
+          line2: 'Pending',
+          isSubtext: false,
+          isDone: _activeStep > 4,
+          isActive: _activeStep == 4,
+          isFirst: false,
+          isLast: true,
         ),
       ],
     );
   }
+
+  Widget _buildMiniStepItem({
+    required int stepNumber,
+    required String line1,
+    required String? line2,
+    required bool isSubtext,
+    required bool isDone,
+    required bool isActive,
+    required bool isFirst,
+    required bool isLast,
+  }) {
+    // Left half-line connects to the previous step (active when _activeStep >= stepNumber)
+    final bool leftLineActive = _activeStep >= stepNumber;
+    // Right half-line connects to the next step (active when _activeStep >= stepNumber + 1)
+    final bool rightLineActive = _activeStep >= (stepNumber + 1);
+
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 1.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header: connecting track behind circular badge
+            SizedBox(
+              height: 22,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Full-width connecting track behind the badge
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 1.5,
+                          color: isFirst
+                              ? Colors.transparent
+                              : (leftLineActive
+                                    ? const Color(0xFF1A817F)
+                                    : const Color(0xFFE5E7EB)),
+                        ),
+                      ),
+                      Expanded(
+                        child: Container(
+                          height: 1.5,
+                          color: isLast
+                              ? Colors.transparent
+                              : (rightLineActive
+                                    ? const Color(0xFF1A817F)
+                                    : const Color(0xFFE5E7EB)),
+                        ),
+                      ),
+                    ],
+                  ),
+                  // Solid circular step badge
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (isDone || isActive)
+                          ? const Color(0xFF1A817F)
+                          : Colors.white,
+                      border: Border.all(
+                        color: (isDone || isActive)
+                            ? const Color(0xFF1A817F)
+                            : const Color(0xFFD1D5DB),
+                        width: 1.2,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: isDone
+                        ? const Icon(Icons.check, size: 12, color: Colors.white)
+                        : Text(
+                            '$stepNumber',
+                            style: TextStyle(
+                              fontFamily: 'Michroma',
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w700,
+                              color: isActive
+                                  ? Colors.white
+                                  : const Color(0xFF9CA3AF),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            // Line 1: Primary Label (e.g. Submitted, Under Review, Verification, Approval)
+            SizedBox(
+              height: 13,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 1.0),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.center,
+                  child: Text(
+                    line1,
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Michroma',
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w600,
+                      color: (isDone || isActive)
+                          ? const Color(0xFF1A817F)
+                          : const Color(0xFF7E9E97),
+                      letterSpacing: 0.1,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            // Line 2: Subtitle or Status Suffix (e.g. Today, 10:30 AM, In Progress, Pending)
+            SizedBox(
+              height: 12,
+              child: (line2 != null && line2.isNotEmpty)
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 1.0),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.center,
+                        child: Text(
+                          line2,
+                          maxLines: 1,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Michroma',
+                            fontSize: isSubtext ? 7.5 : 8.5,
+                            fontWeight: isSubtext
+                                ? FontWeight.w500
+                                : FontWeight.w600,
+                            color: isSubtext
+                                ? const Color(0xFF28B79B)
+                                : ((isDone || isActive)
+                                      ? const Color(0xFF1A817F)
+                                      : const Color(0xFF7E9E97)),
+                            letterSpacing: 0.1,
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Single Checklist Row Item
+  Widget _buildChecklistItem({
+    required String title,
+    required String description,
+    required IconData icon,
+    required bool isComplete,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Left Icon in soft mint circular container matching Figma reference
+        Container(
+          width: 42,
+          height: 42,
+          decoration: const BoxDecoration(
+            color: Color(0xFFE0F4EE),
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 22, color: const Color(0xFF1A817F)),
+        ),
+        const SizedBox(width: 14),
+        // Title & Description
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontFamily: 'Microgramma',
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1A817F),
+                  letterSpacing: 0.3,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                description,
+                style: const TextStyle(
+                  fontFamily: 'Michroma',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w400,
+                  color: Color(0xFF7E9E97),
+                  height: 1.35,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        // Right Checkmark Icon
+        Icon(
+          isComplete
+              ? Icons.check_circle_outline
+              : Icons.radio_button_unchecked,
+          size: 22,
+          color: isComplete ? const Color(0xFF1A817F) : const Color(0xFFCBD5E1),
+        ),
+      ],
+    );
+  }
+
+  // Support Card at the bottom ("Need help with a trip? Contact Support")
+  Widget _buildContactSupportCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF2FAF7),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFD4EBE4), width: 1.0),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: const BoxDecoration(
+              color: Color(0xFFD8F2EA),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.headset_mic_outlined,
+              color: Color(0xFF1A817F),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Need help with a trip?',
+                  style: TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A817F),
+                  ),
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Our support team is here to help you.',
+                  style: TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF7E9E97),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text(
+                    'Connecting to OBCREW Partner Support...',
+                  ),
+                  backgroundColor: const Color(0xFF1A817F),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+            },
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: Color(0xFF8CD8C9), width: 1.0),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              minimumSize: Size.zero,
+            ),
+            child: const Text(
+              'Contact Support',
+              style: TextStyle(
+                fontFamily: 'Michroma',
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1A817F),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Modern dual-tier clock badge matching the exact Figma reference:
+/// - Outer mint circular container (#DDF5EE)
+/// - Inner solid dark teal disc (#137D71)
+/// - Crisp rounded white clock hands (minute hand at 12:00, hour hand at 4:00) with center pivot
+class UnderReviewClockBadge extends StatelessWidget {
+  final double size;
+
+  const UnderReviewClockBadge({super.key, this.size = 54});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: const BoxDecoration(
+        color: Color(0xFFDDF5EE),
+        shape: BoxShape.circle,
+      ),
+      alignment: Alignment.center,
+      child: Container(
+        width: size * 0.70, // 38px on 54px badge
+        height: size * 0.70,
+        decoration: const BoxDecoration(
+          color: Color(0xFF1A817F),
+          shape: BoxShape.circle,
+        ),
+        child: CustomPaint(painter: _ClockHandsPainter()),
+      ),
+    );
+  }
+}
+
+class _ClockHandsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+
+    final handPaint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    // Minute hand pointing straight up (12:00)
+    canvas.drawLine(
+      center,
+      Offset(center.dx, center.dy - (radius * 0.65)),
+      handPaint,
+    );
+
+    // Hour hand pointing to ~4:00 (approx 30° below 3:00 horizontal)
+    // cos(30°) ≈ 0.866, sin(30°) = 0.5
+    final hourLen = radius * 0.52;
+    canvas.drawLine(
+      center,
+      Offset(center.dx + (hourLen * 0.866), center.dy + (hourLen * 0.5)),
+      handPaint,
+    );
+
+    // Center pivot dot
+    final dotPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, 1.8, dotPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

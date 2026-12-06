@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/utils/location_permission_helper.dart';
 import '../../core/widgets/obcrew_bottom_nav.dart';
+import '../../domain/entities/booking_models.dart';
 import '../../domain/entities/partner_type.dart';
-import '../my_trips/my_trips_screen.dart';
+import '../../providers/booking_provider.dart';
+import '../../providers/socket_provider.dart';
 import '../earnings/earnings_tab_screen.dart';
 import '../jobs/jobs_screen.dart';
+import '../jobs/widgets/incoming_job_offer_dialog.dart';
+import '../mechanic/billing/mechanic_billing_screen.dart';
+import '../mechanic/home/mechanic_home_screen.dart';
+import '../mechanic/jobs/mechanic_jobs_screen.dart';
+import '../my_trips/my_trips_screen.dart';
 import '../profile/profile_tab_screen.dart';
 import 'home_screen.dart';
 
-class MainShellScreen extends StatefulWidget {
+class MainShellScreen extends ConsumerStatefulWidget {
   final PartnerType partnerType;
   final String partnerName;
   final int initialIndex;
@@ -15,29 +24,152 @@ class MainShellScreen extends StatefulWidget {
   const MainShellScreen({
     super.key,
     this.partnerType = PartnerType.driver,
-    this.partnerName = 'Rajesh',
+    this.partnerName = 'Nikhil',
     this.initialIndex = 0,
   });
 
   @override
-  State<MainShellScreen> createState() => _MainShellScreenState();
+  ConsumerState<MainShellScreen> createState() => _MainShellScreenState();
 }
 
-class _MainShellScreenState extends State<MainShellScreen> {
+class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   late int _currentIndex;
+  String? _lastPopupBookingId;
+
+  void _showIncomingJobPopup(BookingItem booking) {
+    if (_lastPopupBookingId == booking.id || !mounted) return;
+    _lastPopupBookingId = booking.id;
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierLabel: 'Incoming Job Offer',
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      transitionDuration: const Duration(milliseconds: 320),
+      pageBuilder: (ctx, _, _) => IncomingJobOfferDialog(
+        booking: booking,
+        onViewMap: () {
+          if (mounted) setState(() => _currentIndex = 1);
+        },
+        onAccepted: () {
+          if (mounted) setState(() => _currentIndex = 1);
+        },
+      ),
+      transitionBuilder: (ctx, anim, _, child) {
+        final curved = CurvedAnimation(
+          parent: anim,
+          curve: Curves.easeOutBack,
+        );
+        return FadeTransition(
+          opacity: anim,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.14),
+              end: Offset.zero,
+            ).animate(curved),
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.92, end: 1.0).animate(curved),
+              child: child,
+            ),
+          ),
+        );
+      },
+    ).whenComplete(() {
+      if (_lastPopupBookingId == booking.id) {
+        _lastPopupBookingId = null;
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      LocationPermissionHelper.ensureLocationReady(
+        context,
+        ref,
+        showDialogOnDenied: false,
+      );
+      final current = ref.read(activeBookingProvider).booking;
+      if (current != null &&
+          (current.status == BookingStatus.accepted ||
+              current.status == BookingStatus.arrived ||
+              current.status == BookingStatus.inProgress) &&
+          _currentIndex == 0) {
+        setState(() => _currentIndex = 1);
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final screens = [
-      HomeScreen(
+    // Keep backend job-offer & obpark-maps GPS sockets active across all tabs.
+    ref.watch(crewSocketCoordinatorProvider);
+
+    ref.listen<ActiveBookingState>(activeBookingProvider, (previous, next) {
+      final prevId = previous?.booking?.id;
+      final nextBooking = next.booking;
+      if (nextBooking == null) return;
+
+      // If an in-flight accepted/arrived/in-progress job is restored on startup
+      // (e.g. after returning from Google Maps if Android killed the app),
+      // switch straight to the Jobs tab so the partner doesn't lose their trip.
+      if (prevId == null &&
+          (nextBooking.status == BookingStatus.accepted ||
+              nextBooking.status == BookingStatus.arrived ||
+              nextBooking.status == BookingStatus.inProgress) &&
+          _currentIndex == 0 &&
+          mounted) {
+        setState(() => _currentIndex = 1);
+        return;
+      }
+
+      if (nextBooking.id != prevId &&
+          nextBooking.canAccept &&
+          _currentIndex != 1 &&
+          mounted) {
+        _showIncomingJobPopup(nextBooking);
+      }
+    });
+
+    final isMechanic = widget.partnerType == PartnerType.mechanic;
+
+    final screens = isMechanic ? _buildMechanicScreens() : _buildDriverScreens();
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentIndex.clamp(0, screens.length - 1),
+        children: screens,
+      ),
+      bottomNavigationBar: ObcrewBottomNav(
+        currentIndex: _currentIndex.clamp(0, screens.length - 1),
         partnerType: widget.partnerType,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+      ),
+    );
+  }
+
+  // ── Driver: 5 Tabs ────────────────────────────────────────────────────────
+  List<Widget> _buildDriverScreens() {
+    return [
+      HomeScreen(
+        partnerType: PartnerType.driver,
         partnerName: widget.partnerName,
+        onViewProfile: () {
+          setState(() {
+            _currentIndex = 4;
+          });
+        },
+        onNavigateToTab: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
       ),
       JobsScreen(partnerType: widget.partnerType),
       MyTripsScreen(
@@ -48,22 +180,53 @@ class _MainShellScreenState extends State<MainShellScreen> {
       ProfileTabScreen(
         partnerType: widget.partnerType,
         partnerName: widget.partnerName,
-      ),
-    ];
-
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: screens,
-      ),
-      bottomNavigationBar: ObcrewBottomNav(
-        currentIndex: _currentIndex,
-        onTap: (index) {
+        onBack: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+        },
+        onNavigateToTab: (index) {
           setState(() {
             _currentIndex = index;
           });
         },
       ),
-    );
+    ];
+  }
+
+  // ── Mechanic: 5 Tabs ──────────────────────────────────────────────────────
+  List<Widget> _buildMechanicScreens() {
+    return [
+      MechanicHomeScreen(
+        partnerName: widget.partnerName,
+        onViewProfile: () {
+          setState(() {
+            _currentIndex = 4; // Profile is Tab 4 for Mechanic
+          });
+        },
+        onNavigateToTab: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+      ),
+      const MechanicJobsScreen(),
+      const MechanicBillingScreen(),
+      EarningsTabScreen(partnerType: PartnerType.mechanic),
+      ProfileTabScreen(
+        partnerType: PartnerType.mechanic,
+        partnerName: widget.partnerName,
+        onBack: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+        },
+        onNavigateToTab: (index) {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+      ),
+    ];
   }
 }

@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/widgets/onboarding_kyc_header.dart';
 import '../../domain/entities/kyc_document.dart';
 import '../../domain/entities/partner_type.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/kyc_provider.dart';
+import '../../providers/profile_provider.dart';
+import '../auth/login_screen.dart';
+import '../home/main_shell_screen.dart';
 import 'verification_in_progress_screen.dart';
+import 'widgets/bank_details_bottom_sheet.dart';
 
-class VerifyDocumentsScreen extends StatefulWidget {
+class VerifyDocumentsScreen extends ConsumerStatefulWidget {
   final PartnerType partnerType;
   final String partnerName;
 
@@ -15,256 +24,187 @@ class VerifyDocumentsScreen extends StatefulWidget {
   });
 
   @override
-  State<VerifyDocumentsScreen> createState() => _VerifyDocumentsScreenState();
+  ConsumerState<VerifyDocumentsScreen> createState() =>
+      _VerifyDocumentsScreenState();
 }
 
-class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
-  late List<KycDocument> _documents;
-
+class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
   @override
   void initState() {
     super.initState();
-    _documents = _initDocumentList();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authUser = ref.read(authNotifierProvider).user;
+      final kyc = authUser?.kycStatus.trim().toUpperCase() ?? '';
+      if (kyc == 'APPROVED' || kyc == 'VERIFIED') {
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => MainShellScreen(
+              partnerType: widget.partnerType,
+              partnerName: widget.partnerName,
+            ),
+          ),
+        );
+        return;
+      }
+      ref.read(kycNotifierProvider.notifier).initialize(widget.partnerType);
+    });
   }
 
-  List<KycDocument> _initDocumentList() {
-    final isMechanic = widget.partnerType == PartnerType.mechanic;
+  void _triggerUploadModal(KycDocument doc) {
+    if (doc.id == 'bank') {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (ctx) =>
+            BankDetailsBottomSheet(defaultAccountName: widget.partnerName),
+      );
+      return;
+    }
 
-    return [
-      const KycDocument(
-        id: 'aadhaar',
-        title: 'Aadhaar Card',
-        subtitle: 'Upload front and back side',
-        icon: Icons.badge_outlined,
-      ),
-      KycDocument(
-        id: 'license',
-        title: isMechanic ? 'Trade / Skill License' : 'Driving License',
-        subtitle: isMechanic
-            ? 'Upload valid trade or vocational certificate'
-            : 'Upload valid driving license',
-        icon: isMechanic ? Icons.handyman_outlined : Icons.drive_eta_outlined,
-      ),
-      KycDocument(
-        id: 'rc_or_cert',
-        title: isMechanic ? 'Workshop / Cert Document' : 'Vehicle RC',
-        subtitle: isMechanic
-            ? 'Upload garage registration or certification'
-            : 'Upload vehicle registration certificate',
-        icon: Icons.description_outlined,
-      ),
-      KycDocument(
-        id: 'insurance',
-        title: isMechanic ? 'Commercial Insurance' : 'Vehicle Insurance',
-        subtitle: 'Upload valid insurance document',
-        icon: Icons.verified_user_outlined,
-      ),
-      const KycDocument(
-        id: 'bank',
-        title: 'Bank Account',
-        subtitle: 'Upload cancelled cheque / passbook',
-        icon: Icons.account_balance_outlined,
-      ),
-      const KycDocument(
-        id: 'photo',
-        title: 'Profile Photo',
-        subtitle: 'Upload a clear profile photo',
-        icon: Icons.person_outline,
-      ),
-    ];
-  }
-
-  void _triggerDummyUpload(KycDocument doc) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (ctx) {
+      builder: (context) {
         return SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Upload ${doc.title}',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
+                Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD4EBE4),
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close, size: 20),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                doc.subtitle,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textMuted,
                 ),
-              ),
-              const SizedBox(height: 20),
-              _buildUploadOption(
-                icon: Icons.camera_alt_outlined,
-                title: 'Take Photo',
-                subtitle: 'Capture with phone camera',
-                onTap: () => _completeUpload(doc, 'camera_photo.jpg', ctx),
-              ),
-              const SizedBox(height: 12),
-              _buildUploadOption(
-                icon: Icons.photo_library_outlined,
-                title: 'Choose from Gallery',
-                subtitle: 'Select an image from device',
-                onTap: () => _completeUpload(doc, 'gallery_image.png', ctx),
-              ),
-              const SizedBox(height: 12),
-              _buildUploadOption(
-                icon: Icons.upload_file_outlined,
-                title: 'Upload PDF Document',
-                subtitle: 'Browse files on device (max 5MB)',
-                onTap: () => _completeUpload(doc, '${doc.id}_document.pdf', ctx),
-              ),
-              const SizedBox(height: 12),
-            ],
+                const SizedBox(height: 18),
+                Text(
+                  'Upload ${doc.title}',
+                  style: const TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A817F),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  doc.subtitle,
+                  style: const TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 11,
+                    color: Color(0xFF7E9E97),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                _buildUploadOption(
+                  icon: Icons.camera_alt_outlined,
+                  title: 'Take Photo',
+                  subtitle: 'Use camera to capture document',
+                  onTap: () => _handleUploadOption(doc, fromCamera: true),
+                ),
+                const SizedBox(height: 12),
+                _buildUploadOption(
+                  icon: Icons.photo_library_outlined,
+                  title: 'Choose from Gallery',
+                  subtitle: 'Select existing image or PDF',
+                  onTap: () => _handleUploadOption(doc, fromCamera: false),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
           ),
-        ),
-      );
-    },
-  );
-}
-
-  Widget _buildUploadOption({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade200),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                color: AppColors.iconBadgeBg,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: AppColors.iconColor, size: 20),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right,
-              color: AppColors.textLight,
-              size: 20,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _completeUpload(KycDocument doc, String fileName, BuildContext bottomSheetCtx) {
-    Navigator.pop(bottomSheetCtx);
-
-    setState(() {
-      final index = _documents.indexWhere((d) => d.id == doc.id);
-      if (index != -1) {
-        _documents[index] = doc.copyWith(
-          isUploaded: true,
-          uploadedFileName: fileName,
         );
-      }
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('${doc.title} uploaded successfully!'),
-        backgroundColor: AppColors.primaryMedium,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      ),
+      },
     );
   }
 
-  void _submitForVerification() {
-    final pendingDocs = _documents.where((d) => d.isRequired && !d.isUploaded).toList();
+  Future<void> _handleUploadOption(
+    KycDocument doc, {
+    required bool fromCamera,
+  }) async {
+    Navigator.pop(context);
+    final success = await ref
+        .read(kycNotifierProvider.notifier)
+        .pickAndUploadDocument(doc, fromCamera: fromCamera);
 
-    if (pendingDocs.isNotEmpty) {
+    if (doc.id == 'photo' && success) {
+      final updatedDoc = ref
+          .read(kycNotifierProvider)
+          .documents
+          .firstWhere((d) => d.id == 'photo');
+      if (updatedDoc.localFilePath != null) {
+        ref
+            .read(profileProvider.notifier)
+            .updateAvatar(updatedDoc.localFilePath!);
+      }
+    }
+  }
+
+  Future<void> _submitVerification() async {
+    final kycState = ref.read(kycNotifierProvider);
+    final missingDocs = kycState.documents
+        .where((d) => d.isRequired && !d.isUploaded)
+        .toList();
+
+    if (missingDocs.isNotEmpty) {
       showDialog(
         context: context,
-        builder: (ctx) {
+        builder: (context) {
           return AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-            title: const Row(
-              children: [
-                Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 28),
-                SizedBox(width: 10),
-                Text('Missing Documents', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ],
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            title: const Text(
+              'Missing Documents',
+              style: TextStyle(
+                fontFamily: 'Microgramma',
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1A817F),
+              ),
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'All documents are mandatory for partner KYC. Please upload the following to proceed:',
-                  style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                  'Please upload all required documents to proceed with partner activation:',
+                  style: TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 11,
+                    color: Color(0xFF4B5563),
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: 12),
-                ...pendingDocs.map(
+                ...missingDocs.map(
                   (d) => Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(vertical: 2),
                     child: Row(
                       children: [
-                        const Icon(Icons.circle, size: 6, color: Colors.redAccent),
+                        const Icon(
+                          Icons.error_outline,
+                          size: 15,
+                          color: Color(0xFFE57373),
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           d.title,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontFamily: 'Michroma',
+                            fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            color: Color(0xFF1F2937),
                           ),
                         ),
                       ],
@@ -275,8 +215,15 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK', style: TextStyle(color: AppColors.primaryMedium, fontWeight: FontWeight.bold)),
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'OK',
+                  style: TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1A817F),
+                  ),
+                ),
               ),
             ],
           );
@@ -285,85 +232,203 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
       return;
     }
 
-    // All documents are uploaded! Proceed to Verification In Progress screen
-    Navigator.pushReplacement(
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final currentPhone = prefs.getString('obcrew_current_login_phone') ?? '';
+      if (currentPhone.isNotEmpty) {
+        await prefs.setBool('obcrew_kyc_under_review_$currentPhone', true);
+        await prefs.remove('obcrew_at_verify_documents_$currentPhone');
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+
+    // Proceed to Step 4: Verification In Progress (clear back stack so user cannot go back)
+    Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(
-        builder: (_) => VerificationInProgressScreen(
+        builder: (context) => VerificationInProgressScreen(
           partnerType: widget.partnerType,
           partnerName: widget.partnerName,
         ),
       ),
+      (route) => false,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final kycState = ref.watch(kycNotifierProvider);
+
+    ref.listen<KycState>(kycNotifierProvider, (previous, next) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              next.errorMessage!,
+              style: const TextStyle(fontFamily: 'Michroma', fontSize: 11),
+            ),
+            backgroundColor: const Color(0xFFDC2626),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      } else if (next.successMessage != null &&
+          next.successMessage != previous?.successMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              next.successMessage!,
+              style: const TextStyle(fontFamily: 'Michroma', fontSize: 11),
+            ),
+            backgroundColor: const Color(0xFF1A817F),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    });
+
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Top App Bar
-            _buildTopAppBar(context),
-
-            // Step Indicator: Step 1 Done, Step 2 Done, Step 3 Active (Corrected: 3 not 4th)
-            const _StepProgressIndicator(currentStep: 3, totalSteps: 4),
-
-            // Main Scrollable Area
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 12),
-
-                    // Header with Title & Phone KYC Artwork
-                    _buildHeader(),
-
-                    const SizedBox(height: 20),
-
-                    // Security Encryption Notice
-                    _buildSecurityBanner(),
-
-                    const SizedBox(height: 24),
-
-                    // Section Title
-                    const Text(
-                      'Required Documents',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // List of Mandatory Documents
-                    ..._documents.map((doc) => _buildDocumentItem(doc)),
-
-                    const SizedBox(height: 18),
-
-                    // Turnaround Notice (Amber Card)
-                    _buildTurnaroundNotice(),
-
-                    const SizedBox(height: 24),
-
-                    // Submit Action Button
-                    _buildSubmitButton(),
-
-                    const SizedBox(height: 16),
-
-                    // Trust Badge Footer
-                    _buildTrustBadge(),
-
-                    const SizedBox(height: 30),
-                  ],
-                ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Color(0xFF1A817F),
+            size: 20,
+          ),
+          onPressed: () => Navigator.maybePop(context),
+        ),
+        actions: [
+          TextButton.icon(
+            onPressed: () async {
+              await ref.read(authNotifierProvider.notifier).logout();
+              if (context.mounted) {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  (route) => false,
+                );
+              }
+            },
+            icon: const Icon(
+              Icons.logout_rounded,
+              size: 16,
+              color: Color(0xFFEF4444),
+            ),
+            label: const Text(
+              'Sign Out',
+              style: TextStyle(
+                fontFamily: 'Michroma',
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFFEF4444),
               ),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // Bottom City Watermark
+            const Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: 120,
+              child: KycCityWatermark(showCarAndPin: true),
+            ),
+
+            // Scrollable Content
+            Column(
+              children: [
+                const SizedBox(height: 8),
+
+                // 4-Step Progress Indicator (Steps 1, 2, 3 completed)
+                const KycStepProgressIndicator(
+                  currentStep: 3,
+                  totalSteps: 4,
+                  completedSteps: {1, 2, 3},
+                ),
+
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 16),
+
+                        // Header: "Verify Your Documents" + 3D Car Graphic
+                        const KycHeaderSection(
+                          title: 'Verify Your\nDocuments',
+                          subtitle: 'Complete KYC Verification to\nactivate your partner account.',
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Rejection / Action Required Banner (when admin rejects KYC)
+                        if (kycState.hasRejectedDocuments ||
+                            kycState.kycStatus == 'REJECTED' ||
+                            kycState.kycStatus == 'ACTION_REQUIRED') ...[
+                          _buildRejectionBanner(kycState),
+                          const SizedBox(height: 14),
+                        ],
+
+                        // Top Security Banner ("Your document are 100% secure.")
+                        _buildSecurityBanner(),
+
+                        const SizedBox(height: 16),
+
+                        // Rejection / Action Required Banner (when admin rejects KYC)
+                        if (kycState.hasRejectedDocuments ||
+                            kycState.kycStatus == 'REJECTED' ||
+                            kycState.kycStatus == 'ACTION_REQUIRED') ...[
+                          _buildRejectionBanner(kycState),
+                          const SizedBox(height: 14),
+                        ],
+
+                        // Section Heading: "Required Documents"
+                        const Text(
+                          'Required Documents',
+                          style: TextStyle(
+                            fontFamily: 'Microgramma',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFF1A817F),
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+
+                        const SizedBox(height: 14),
+
+                        // Document Cards from KycState
+                        ...kycState.documents.map(
+                          (doc) => _buildDocumentItem(doc),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Time Estimate Notice Banner ("Verification usually take 24 - 48 hours")
+                        _buildTimeEstimateBanner(),
+
+                        const SizedBox(height: 22),
+
+                        // Action Button ("Submit for verification")
+                        _buildSubmitButton(),
+
+                        const SizedBox(height: 36),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -371,148 +436,53 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
     );
   }
 
-  Widget _buildTopAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            onPressed: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              }
-            },
-            icon: const Icon(
-              Icons.arrow_back,
-              color: AppColors.textPrimary,
-              size: 24,
-            ),
-            splashRadius: 20,
-          ),
-          InkWell(
-            onTap: () => _showHelpDialog(context),
-            borderRadius: BorderRadius.circular(20),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.help_outline,
-                    color: AppColors.primaryMedium,
-                    size: 18,
-                  ),
-                  SizedBox(width: 4),
-                  Text(
-                    'Help',
-                    style: TextStyle(
-                      color: AppColors.primaryMedium,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Expanded(
-          flex: 6,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Verify Your\nDocuments',
-                style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 19,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.textPrimary,
-                  height: 1.25,
-                  letterSpacing: 0.3,
-                ),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Complete KYC verification to activate\nyour partner account.',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: AppColors.textMuted,
-                  height: 1.4,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          flex: 4,
-          child: SizedBox(
-            height: 100,
-            child: CustomPaint(
-              painter: _KycHeaderArtworkPainter(),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
+  // Security Banner matching the reference
   Widget _buildSecurityBanner() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.noticeBannerBg,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.cardBorder.withValues(alpha: 0.6),
-          width: 1,
-        ),
+        color: const Color(0xFFF2FAF7),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD4EBE4), width: 1.0),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: AppColors.noticeShieldBg,
+            padding: const EdgeInsets.all(7),
+            decoration: const BoxDecoration(
+              color: Color(0xFFD8F2EA),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.verified_user_outlined,
-              size: 16,
-              color: AppColors.iconColor,
+            child: const Icon(
+              Icons.verified_user_rounded,
+              color: Color(0xFF1A817F),
+              size: 18,
             ),
           ),
-          SizedBox(width: 10),
-          Expanded(
+          const SizedBox(width: 12),
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Your documents are 100% secure',
+                  'Your document are 100% secure.',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontFamily: 'Microgramma',
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: Color(0xFF1A817F),
                   ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   'We use industry-standard encryption to protect your data.',
                   style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textMuted,
-                    height: 1.3,
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF7E9E97),
+                    height: 1.35,
                   ),
                 ),
               ],
@@ -523,110 +493,201 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
     );
   }
 
+  Widget _buildRejectionBanner(KycState kycState) {
+    final rejectedDocs = kycState.documents.where((d) => d.isRejected).toList();
+    final reasonText = (kycState.overallRejectionReason?.isNotEmpty == true)
+        ? kycState.overallRejectionReason!
+        : (rejectedDocs.isNotEmpty
+            ? 'Please re-upload the highlighted document(s): ${rejectedDocs.map((d) => d.title).join(', ')}.'
+            : 'Some KYC details were rejected. Please re-upload your documents.');
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFCA5A5), width: 1.2),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.error_outline_rounded,
+            color: Color(0xFFDC2626),
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'KYC Verification Rejected',
+                  style: TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFFDC2626),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  reasonText,
+                  style: const TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    color: Color(0xFF7F1D1D),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Single Document Card
   Widget _buildDocumentItem(KycDocument doc) {
+    final isUploaded = doc.isUploaded;
+    final isUploading = doc.isUploading;
+    final isRejected = doc.isRejected;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: doc.isUploaded
-              ? AppColors.checkmarkGreen.withValues(alpha: 0.5)
-              : Colors.grey.shade200,
-          width: doc.isUploaded ? 1.4 : 1.0,
+          color: isRejected
+              ? const Color(0xFFEF4444)
+              : (isUploaded
+                    ? const Color(0xFF1A817F)
+                    : (doc.uploadError != null
+                          ? const Color(0xFFFCA5A5)
+                          : const Color(0xFFE2EFEA))),
+          width: (isUploaded || isRejected) ? 1.4 : 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
+            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
             blurRadius: 8,
-            offset: const Offset(0, 3),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Row(
         children: [
-          // Icon Circle Badge
+          // Circular Icon Badge
           Container(
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: doc.isUploaded
-                  ? AppColors.checkmarkGreen.withValues(alpha: 0.12)
-                  : AppColors.iconBadgeBg,
+              color: isRejected || doc.uploadError != null
+                  ? const Color(0xFFFEF2F2)
+                  : (isUploaded
+                        ? const Color(0xFFE8F7F3)
+                        : const Color(0xFFF2F9F6)),
               shape: BoxShape.circle,
             ),
             child: Icon(
-              doc.icon,
-              size: 18,
-              color: doc.isUploaded
-                  ? AppColors.checkmarkGreen
-                  : AppColors.iconColor,
+              isRejected || doc.uploadError != null
+                  ? Icons.warning_amber_rounded
+                  : (isUploaded ? Icons.check_circle_rounded : doc.icon),
+              size: 20,
+              color: isRejected || doc.uploadError != null
+                  ? const Color(0xFFDC2626)
+                  : const Color(0xFF1A817F),
             ),
           ),
 
           const SizedBox(width: 10),
 
-          // Title & Subtitle / Status (Full Document Title Visible on One Line)
+          // Title & Subtitle + "Required" Tag
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  doc.title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.clip,
-                ),
-                const SizedBox(height: 3),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (!doc.isUploaded) ...[
+                    Flexible(
+                      child: Text(
+                        doc.title,
+                        style: const TextStyle(
+                          fontFamily: 'Microgramma',
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF1A817F),
+                          letterSpacing: 0.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    if (doc.isRequired)
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 5,
                           vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8F6EE),
+                          color: const Color(0xFFDCF4EE),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: const Text(
                           'Required',
                           style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.primaryMedium,
+                            fontFamily: 'Michroma',
+                            fontSize: 7.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF1A817F),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 5),
-                    ],
-                    Expanded(
-                      child: Text(
-                        doc.isUploaded && doc.uploadedFileName != null
-                            ? '✓ ${doc.uploadedFileName}'
-                            : doc.subtitle,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: doc.isUploaded
-                              ? AppColors.checkmarkGreen
-                              : AppColors.textMuted,
-                          fontWeight: doc.isUploaded
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
                   ],
                 ),
+                const SizedBox(height: 3),
+                Text(
+                  isRejected
+                      ? (doc.rejectionReason?.isNotEmpty == true
+                            ? 'Rejected: ${doc.rejectionReason}'
+                            : 'Rejected — please re-upload')
+                      : (doc.uploadedFileName != null
+                            ? 'Uploaded: ${doc.uploadedFileName}'
+                            : doc.subtitle),
+                  style: TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    fontWeight: isRejected ? FontWeight.w600 : FontWeight.w400,
+                    color: isRejected
+                        ? const Color(0xFFDC2626)
+                        : (doc.uploadedFileName != null
+                              ? const Color(0xFF1A817F)
+                              : const Color(0xFF8FAEA7)),
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (doc.uploadError != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    doc.uploadError!,
+                    style: const TextStyle(
+                      fontFamily: 'Michroma',
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFFDC2626),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ),
           ),
@@ -634,41 +695,47 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
           const SizedBox(width: 6),
 
           // Upload Action Button
-          InkWell(
-            onTap: () => _triggerDummyUpload(doc),
-            borderRadius: BorderRadius.circular(6),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: doc.isUploaded
-                    ? AppColors.checkmarkGreen.withValues(alpha: 0.1)
-                    : const Color(0xFFE8F6EE),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    doc.isUploaded ? 'UPLOADED' : 'UPLOAD',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
-                      color: doc.isUploaded
-                          ? AppColors.checkmarkGreen
-                          : AppColors.primaryMedium,
+          GestureDetector(
+            onTap: isUploading ? null : () => _triggerUploadModal(doc),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+              child: isUploading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Color(0xFF1A817F),
+                      ),
+                    )
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          isRejected
+                              ? 'Re-upload'
+                              : (isUploaded ? 'UPLOADED' : 'Upload'),
+                          style: TextStyle(
+                            fontFamily: 'Michroma',
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: isRejected
+                                ? const Color(0xFFDC2626)
+                                : const Color(0xFF1A817F),
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          isRejected
+                              ? Icons.refresh_rounded
+                              : (isUploaded ? Icons.done : Icons.chevron_right),
+                          size: 14,
+                          color: isRejected
+                              ? const Color(0xFFDC2626)
+                              : const Color(0xFF1A817F),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: 2),
-                  Icon(
-                    doc.isUploaded ? Icons.check : Icons.chevron_right,
-                    size: 13,
-                    color: doc.isUploaded
-                        ? AppColors.checkmarkGreen
-                        : AppColors.primaryMedium,
-                  ),
-                ],
-              ),
             ),
           ),
         ],
@@ -676,53 +743,54 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
     );
   }
 
-  Widget _buildTurnaroundNotice() {
+  // Time Estimate Notice Banner ("Verification usually take 24 - 48 hours")
+  Widget _buildTimeEstimateBanner() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: const Color(0xFFFDE68A),
-          width: 1,
-        ),
+        color: const Color(0xFFFFF6ED),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFFE0C2), width: 1.0),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: Color(0xFFFEF3C7),
+            padding: const EdgeInsets.all(7),
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFE6D0),
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.access_time_rounded,
-              size: 16,
-              color: Color(0xFFD97706),
+            child: const Icon(
+              Icons.work_outline_rounded,
+              color: Color(0xFFE67E22),
+              size: 18,
             ),
           ),
-          SizedBox(width: 10),
-          Expanded(
+          const SizedBox(width: 12),
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Verification usually takes 24–48 hours',
+                  'Verification usually take 24 - 48 hours',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontFamily: 'Microgramma',
+                    fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF92400E),
+                    color: Color(0xFF1A817F),
                   ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   "You'll be notified once your account is approved.",
                   style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFFB45309),
-                    height: 1.3,
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w400,
+                    color: Color(0xFF8C7A6B),
+                    height: 1.35,
                   ),
                 ),
               ],
@@ -733,344 +801,82 @@ class _VerifyDocumentsScreenState extends State<VerifyDocumentsScreen> {
     );
   }
 
+  // Primary "Submit for verification" Button
   Widget _buildSubmitButton() {
-    final allUploaded = _documents.every((d) => !d.isRequired || d.isUploaded);
-
-    return SizedBox(
+    return Container(
       width: double.infinity,
       height: 52,
-      child: ElevatedButton(
-        onPressed: _submitForVerification,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A817F),
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1A817F).withValues(alpha: 0.28),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'SUBMIT FOR VERIFICATION',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.8,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Icon(
-              allUploaded ? Icons.check_circle_outline : Icons.arrow_forward,
-              size: 18,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTrustBadge() {
-    return const Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(
-          Icons.lock_outline,
-          size: 14,
-          color: AppColors.primaryMedium,
-        ),
-        SizedBox(width: 6),
-        Text(
-          'Secure • Private • Trusted',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: AppColors.primaryMedium,
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showHelpDialog(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Document Verification Help',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                '• Ensure all documents are clear, well-lit, and uncropped.\n'
-                '• Official documents must match the name provided in Step 2.\n'
-                '• Accepted formats: JPG, PNG, or PDF up to 5MB each.\n'
-                '• Our operations team verifies submissions within 24–48 hours.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryMedium,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
-                  child: const Text('Got It'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
-// 4-Step Progress Indicator (Step 3 Active - Corrected 3 not 4th)
-// ---------------------------------------------------------------------------
-class _StepProgressIndicator extends StatelessWidget {
-  final int currentStep;
-  final int totalSteps;
-
-  const _StepProgressIndicator({
-    required this.currentStep,
-    required this.totalSteps,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-      child: Row(
-        children: [
-          for (int i = 1; i <= totalSteps; i++) ...[
-            _buildStepCircle(i),
-            if (i < totalSteps) _buildConnectingLine(i),
-          ],
         ],
       ),
-    );
-  }
-
-  Widget _buildStepCircle(int step) {
-    final isDone = step < currentStep;
-    final isActive = step == currentStep;
-
-    return Container(
-      width: 26,
-      height: 26,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: (isDone || isActive) ? AppColors.stepActive : Colors.white,
-        border: Border.all(
-          color: (isDone || isActive)
-              ? AppColors.stepActive
-              : AppColors.stepInactive,
-          width: 1.5,
-        ),
-      ),
-      alignment: Alignment.center,
-      child: isDone
-          ? const Icon(
-              Icons.check,
-              size: 14,
-              color: Colors.white,
-            )
-          : Text(
-              '$step',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(26),
+          onTap: _submitVerification,
+          child: const Center(
+            child: Text(
+              'Submit for verification',
               style: TextStyle(
-                fontSize: 12,
+                fontFamily: 'Michroma',
+                fontSize: 13.5,
                 fontWeight: FontWeight.w600,
-                color: isActive ? Colors.white : AppColors.stepTextInactive,
+                color: Colors.white,
+                letterSpacing: 0.6,
               ),
             ),
-    );
-  }
-
-  Widget _buildConnectingLine(int step) {
-    final isPassed = step < currentStep;
-
-    return Expanded(
-      child: Container(
-        height: 1.5,
-        color: isPassed ? AppColors.stepActive : AppColors.stepInactive,
+          ),
+        ),
       ),
     );
   }
-}
 
-// ---------------------------------------------------------------------------
-// KYC Header Artwork Painter (Phone + Shield + Car + Skyline)
-// ---------------------------------------------------------------------------
-class _KycHeaderArtworkPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Skyline bars backdrop
-    final skylinePaint = Paint()
-      ..color = const Color(0xFFE8F4EE)
-      ..style = PaintingStyle.fill;
-
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width * 0.05, size.height * 0.35, 14, size.height * 0.65),
-        const Radius.circular(2),
+  Widget _buildUploadOption({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: const BoxDecoration(
+          color: Color(0xFFEBF6F2),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: const Color(0xFF1A817F)),
       ),
-      skylinePaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(size.width * 0.20, size.height * 0.18, 16, size.height * 0.82),
-        const Radius.circular(2),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontFamily: 'Michroma',
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF1A817F),
+        ),
       ),
-      skylinePaint,
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(
+          fontFamily: 'Michroma',
+          fontSize: 10.5,
+          color: Color(0xFF7E9E97),
+        ),
+      ),
+      trailing: const Icon(Icons.chevron_right, color: Color(0xFF7E9E97)),
+      onTap: onTap,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Color(0xFFE2EFEA)),
+      ),
     );
-
-    // Smartphone Mockup Body
-    final phoneX = size.width * 0.40;
-    final phoneY = size.height * 0.05;
-    final phoneW = size.width * 0.50;
-    final phoneH = size.height * 0.88;
-
-    final phonePaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-
-    final phoneBorder = Paint()
-      ..color = AppColors.primaryMedium
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
-
-    final phoneRRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(phoneX, phoneY, phoneW, phoneH),
-      const Radius.circular(12),
-    );
-
-    canvas.drawRRect(phoneRRect, phonePaint);
-    canvas.drawRRect(phoneRRect, phoneBorder);
-
-    // Avatar on phone screen
-    final avatarCenter = Offset(phoneX + phoneW / 2, phoneY + 28);
-    final avatarBg = Paint()
-      ..color = AppColors.iconBadgeBg
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(avatarCenter, 14, avatarBg);
-
-    final avatarIcon = Paint()
-      ..color = AppColors.iconColor
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(Offset(avatarCenter.dx, avatarCenter.dy - 3), 4.5, avatarIcon);
-    final bodyPath = Path();
-    bodyPath.addArc(
-      Rect.fromCircle(center: Offset(avatarCenter.dx, avatarCenter.dy + 8), radius: 8),
-      3.14,
-      3.14,
-    );
-    canvas.drawPath(bodyPath, avatarIcon);
-
-    // Check lines on phone
-    final linePaint = Paint()
-      ..color = AppColors.stepInactive
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeCap = StrokeCap.round;
-
-    for (int i = 0; i < 3; i++) {
-      final y = phoneY + 52.0 + (i * 9);
-      canvas.drawLine(
-        Offset(phoneX + 10, y),
-        Offset(phoneX + phoneW - 14, y),
-        linePaint,
-      );
-    }
-
-    // Shield Emblem on right of phone
-    final shieldCenter = Offset(phoneX + phoneW - 2, phoneY + phoneH * 0.6);
-    final shieldFill = Paint()
-      ..color = AppColors.primaryMedium
-      ..style = PaintingStyle.fill;
-
-    final shieldPath = Path();
-    final sw = 26.0;
-    final sh = 30.0;
-    final sy = shieldCenter.dy - sh / 2;
-
-    shieldPath.moveTo(shieldCenter.dx - sw / 2, sy);
-    shieldPath.lineTo(shieldCenter.dx + sw / 2, sy);
-    shieldPath.quadraticBezierTo(
-      shieldCenter.dx + sw / 2,
-      sy + sh * 0.6,
-      shieldCenter.dx,
-      sy + sh,
-    );
-    shieldPath.quadraticBezierTo(
-      shieldCenter.dx - sw / 2,
-      sy + sh * 0.6,
-      shieldCenter.dx - sw / 2,
-      sy,
-    );
-    shieldPath.close();
-
-    canvas.drawPath(shieldPath, shieldFill);
-
-    // Checkmark inside shield
-    final checkPaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final checkPath = Path();
-    checkPath.moveTo(shieldCenter.dx - 5, shieldCenter.dy - 1);
-    checkPath.lineTo(shieldCenter.dx - 1, shieldCenter.dy + 3);
-    checkPath.lineTo(shieldCenter.dx + 5, shieldCenter.dy - 4);
-    canvas.drawPath(checkPath, checkPaint);
-
-    // Car silhouette in foreground
-    final carX = size.width * 0.10;
-    final carY = size.height - 18;
-    final carPaint = Paint()
-      ..color = AppColors.primaryMedium.withValues(alpha: 0.6)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
-
-    final carPath = Path();
-    carPath.moveTo(carX, carY);
-    carPath.lineTo(carX + 8, carY - 6);
-    carPath.lineTo(carX + 26, carY - 6);
-    carPath.lineTo(carX + 34, carY);
-    carPath.lineTo(carX + 42, carY + 3);
-    carPath.lineTo(carX - 4, carY + 3);
-    carPath.close();
-    canvas.drawPath(carPath, carPaint);
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

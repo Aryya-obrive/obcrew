@@ -1,0 +1,154 @@
+{
+  "project_info": {
+    "project_number": "264429038315",
+    "project_id": "obpark-21",
+    "storage_bucket": "obpark-21.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:264429038315:android:13748a6b9753c5aab56cae",
+        "android_client_info": {
+          "package_name": "obcrew.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "264429038315-5r6lv1p6s9dkrakl9d5plr2dthpduus7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obcrew.app",
+            "certificate_hash": "12635de03b3ccdc86d5aa3440d2b02ec8deaad1f"
+          }
+        },
+        {
+          "client_id": "264429038315-dhefuurfgj3vrks5ltutakcgq3e8dgc8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obcrew.app",
+            "certificate_hash": "a0b0918840629cb5399c637cf3fbbb00765d4862"
+          }
+        },
+        {
+          "client_id": "264429038315-e9n28dm8ci4o2tm519r7c2l7hplg8ih0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDqI0pW5vxCrkBfmISQ7YyXBuXaknLte0Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "264429038315-e9n28dm8ci4o2tm519r7c2l7hplg8ih0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "264429038315-ngqg7dvg4qqeq5tqmlfep2hu8052u9me.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.obPark"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:264429038315:android:fe2521fea70c9febb56cae",
+        "android_client_info": {
+          "package_name": "obpark.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "264429038315-c0hgvmn6i8umsc23ekmli7bcevs6h08n.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obpark.app",
+            "certificate_hash": "9fa559a8a8af605da3505cf4982f7256900810e3"
+          }
+        },
+        {
+          "client_id": "264429038315-drrko6snftl1vubo0o1bgnap93dme4vd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obpark.app",
+            "certificate_hash": "657c800981a96743d4edd259a158b90f0111898a"
+          }
+        },
+        {
+          "client_id": "264429038315-ela6m4smneh53akibk7ojfvn5b4pur0b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obpark.app",
+            "certificate_hash": "5b858c9ae0a6a488e148bd52ffcafb8696f091e5"
+          }
+        },
+        {
+          "client_id": "264429038315-jq964a41ip4psboi7r3m41q4rdffhti3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obpark.app",
+            "certificate_hash": "abe3f34ddbc2c54af6edc607f0368b76c94b526a"
+          }
+        },
+        {
+          "client_id": "264429038315-k5l7303sief39njth4rl1tlnaopgbp8v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obpark.app",
+            "certificate_hash": "8b136cbe236286592aca83a29d1b592828012c7e"
+          }
+        },
+        {
+          "client_id": "264429038315-lo00afo9h8373hubjjs9bpvc9o5a1u9v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obpark.app",
+            "certificate_hash": "a0b0918840629cb5399c637cf3fbbb00765d4862"
+          }
+        },
+        {
+          "client_id": "264429038315-u4k274c96fgmbldhrdsrkgck9kqn2bgd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obpark.app",
+            "certificate_hash": "1d0d4c743541187b481b5ca2463915d87283e529"
+          }
+        },
+        {
+          "client_id": "264429038315-e9n28dm8ci4o2tm519r7c2l7hplg8ih0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDqI0pW5vxCrkBfmISQ7YyXBuXaknLte0Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "264429038315-e9n28dm8ci4o2tm519r7c2l7hplg8ih0.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "264429038315-ngqg7dvg4qqeq5tqmlfep2hu8052u9me.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.obPark"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

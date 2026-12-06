@@ -1,287 +1,258 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
+import '../../domain/entities/earnings_models.dart';
 import '../../domain/entities/partner_type.dart';
+import '../../providers/earnings_provider.dart';
+import '../../providers/notification_provider.dart';
+import '../notifications/notifications_screen.dart';
+import 'widgets/interactive_earnings_chart.dart';
 
-enum TransactionType {
-  credit,
-  debit,
-}
-
-class EarningsTransaction {
-  final String id;
-  final String title;
-  final String timestamp;
-  final double amount;
-  final TransactionType type;
-  final String status; // 'Credited', 'Debited'
-
-  const EarningsTransaction({
-    required this.id,
-    required this.title,
-    required this.timestamp,
-    required this.amount,
-    required this.type,
-    required this.status,
-  });
-}
-
-class EarningsTabScreen extends StatefulWidget {
+class EarningsTabScreen extends ConsumerStatefulWidget {
   final PartnerType partnerType;
-  final VoidCallback? onMenuPressed;
+  final VoidCallback? onBack;
 
   const EarningsTabScreen({
     super.key,
     this.partnerType = PartnerType.driver,
-    this.onMenuPressed,
+    this.onBack,
   });
 
   @override
-  State<EarningsTabScreen> createState() => _EarningsTabScreenState();
+  ConsumerState<EarningsTabScreen> createState() => _EarningsTabScreenState();
 }
 
-class _EarningsTabScreenState extends State<EarningsTabScreen> {
-  int _selectedPeriodIndex = 1; // 0: Daily, 1: Weekly, 2: Monthly, 3: Yearly
-  int _currentWeekOffset = 0;
-
-  final List<EarningsTransaction> _transactions = const [
-    EarningsTransaction(
-      id: 'TXN-9041',
-      title: 'Trip Earnings',
-      timestamp: '16 May 2026, 10:30 AM',
-      amount: 1250.00,
-      type: TransactionType.credit,
-      status: 'Credited',
-    ),
-    EarningsTransaction(
-      id: 'TXN-9040',
-      title: 'Trip Earnings',
-      timestamp: '16 May 2026, 08:15 AM',
-      amount: 1600.00,
-      type: TransactionType.credit,
-      status: 'Credited',
-    ),
-    EarningsTransaction(
-      id: 'TXN-9039',
-      title: 'Withdrawal to Bank',
-      timestamp: '15 May 2026, 06:40 PM',
-      amount: -3000.00,
-      type: TransactionType.debit,
-      status: 'Debited',
-    ),
-    EarningsTransaction(
-      id: 'TXN-9038',
-      title: 'Trip Earnings',
-      timestamp: '15 May 2026, 09:20 AM',
-      amount: 980.00,
-      type: TransactionType.credit,
-      status: 'Credited',
-    ),
-  ];
-
-  String get _weekRangeText {
-    if (_currentWeekOffset == 0) return '11 May – 17 May 2026';
-    if (_currentWeekOffset == -1) return '4 May – 10 May 2026';
-    if (_currentWeekOffset == 1) return '18 May – 24 May 2026';
-    return '11 May – 17 May 2026';
+class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(earningsProvider.notifier).setPartnerType(widget.partnerType);
+    });
   }
 
-  String _formatCurrency(double amount) {
-    final isNegative = amount < 0;
-    final absAmount = amount.abs();
-    final parts = absAmount.toStringAsFixed(2).split('.');
-    final whole = parts[0];
-    final dec = parts[1];
-    final reg = RegExp(r'(\d+?)(?=(\d{3})+(?!\d))');
-    final formattedWhole = whole.replaceAllMapped(reg, (Match m) => '${m[1]},');
-    final prefix = isNegative ? '-₹' : '₹';
-    return '$prefix$formattedWhole.$dec';
+  @override
+  void didUpdateWidget(covariant EarningsTabScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.partnerType != widget.partnerType) {
+      ref.read(earningsProvider.notifier).setPartnerType(widget.partnerType);
+    }
   }
 
-  void _showWithdrawModal() {
-    final amountController = TextEditingController(text: '2450.00');
+  void _showWithdrawModal(
+    BuildContext context,
+    double availableBalance, [
+    String? bankAccountMasked,
+  ]) {
+    final amountController = TextEditingController(
+      text: availableBalance.toInt().toString(),
+    );
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
       backgroundColor: Colors.white,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 20,
+          right: 20,
+          top: 20,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD4EBE4),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Withdraw to Bank',
+                  style: TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A817F),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, color: Color(0xFF64748B), size: 22),
+                  onPressed: () => Navigator.pop(ctx),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF2FAF7),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFD4EBE4)),
+              ),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Withdraw to Bank',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
+                  const Expanded(
+                    child: Text(
+                      'Available for Withdrawal',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontFamily: 'Michroma',
+                        fontSize: 10.5,
+                        color: Color(0xFF7E9E97),
+                      ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: AppColors.textSecondary),
-                    onPressed: () => Navigator.pop(ctx),
+                  const SizedBox(width: 8),
+                  Text(
+                    '₹ ${availableBalance.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontFamily: 'Microgramma',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1A817F),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5F1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFD1EBE2)),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Enter Amount',
+              style: TextStyle(
+                fontFamily: 'Microgramma',
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1A817F),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: amountController,
+              keyboardType: TextInputType.number,
+              style: const TextStyle(
+                fontFamily: 'Microgramma',
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1A817F),
+              ),
+              decoration: InputDecoration(
+                prefixText: '₹ ',
+                prefixStyle: const TextStyle(
+                  fontFamily: 'Microgramma',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1A817F),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
-                    Text(
-                      'Available for Withdrawal',
-                      style: TextStyle(fontSize: 13, color: Color(0xFF0D5341)),
-                    ),
-                    Text(
-                      '₹2,450.00',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF0D5341)),
-                    ),
-                  ],
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: Color(0xFFD4EBE4)),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.5),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text(
-                'Enter Amount',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-              ),
-              const SizedBox(height: 6),
-              TextFormField(
-                controller: amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  prefixText: '₹ ',
-                  prefixStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textPrimary),
-                  filled: true,
-                  fillColor: const Color(0xFFF9FAFB),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFEF3C7),
+                    shape: BoxShape.circle,
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-                  ),
+                  child: const Icon(Icons.account_balance_rounded, color: Color(0xFFD97706), size: 18),
                 ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: ['₹500', '₹1,000', '₹2,000', 'All'].map((chip) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: InkWell(
-                      onTap: () {
-                        setModalState(() {
-                          if (chip == 'All') {
-                            amountController.text = '2450.00';
-                          } else {
-                            amountController.text = chip.replaceAll('₹', '').replaceAll(',', '');
-                          }
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF3F4F6),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: const Color(0xFFE5E7EB)),
-                        ),
-                        child: Text(
-                          chip,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Linked Bank • ${bankAccountMasked ?? '•••• 5678'}',
+                        style: const TextStyle(
+                          fontFamily: 'Microgramma',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1A817F),
                         ),
                       ),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                'Transfer To',
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFCBD5E1)),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFFEF3C7),
-                        shape: BoxShape.circle,
+                      const Text(
+                        'Instant IMPS Transfer',
+                        style: TextStyle(fontFamily: 'Michroma', fontSize: 9, color: Color(0xFF7E9E97)),
                       ),
-                      child: const Icon(Icons.account_balance_rounded, color: Color(0xFFD97706), size: 18),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
-                          Text('HDFC Bank •••• 4821', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5)),
-                          SizedBox(height: 2),
-                          Text('Primary Account • Free Instant Transfer', style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
+              ],
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () async {
+                  final entered = double.tryParse(amountController.text) ?? availableBalance;
+                  Navigator.pop(ctx);
+                  await ref.read(earningsProvider.notifier).withdraw(entered);
+                  if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Withdrawal request of ₹${amountController.text} submitted successfully!'),
-                        backgroundColor: AppColors.primary,
+                        content: Text('Withdrawal request of ₹${entered.toStringAsFixed(2)} submitted!'),
+                        backgroundColor: const Color(0xFF1A817F),
+                        behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF1A817F),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  elevation: 0,
+                ),
+                child: const Text(
+                  'CONFIRM WITHDRAWAL',
+                  style: TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
                   ),
-                  child: const Text('CONFIRM WITHDRAWAL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  void _showTransactionDetails(EarningsTransaction tx) {
+  void _showTransactionDetails(
+    BuildContext context,
+    EarningsTransaction tx, [
+    WalletEarningItem? historyItem,
+  ]) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -289,79 +260,162 @@ class _EarningsTabScreenState extends State<EarningsTabScreen> {
       ),
       backgroundColor: Colors.white,
       builder: (ctx) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFD4EBE4),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  tx.title,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+                Expanded(
+                  child: Text(
+                    tx.title,
+                    style: const TextStyle(
+                      fontFamily: 'Microgramma',
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1A817F),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.textSecondary),
+                  icon: const Icon(Icons.close, color: Color(0xFF64748B), size: 22),
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Center(
-              child: Column(
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Expanded(child: Text('Booking Code', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97)))),
+                const SizedBox(width: 8),
+                Text(tx.id, style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF1A817F))),
+              ],
+            ),
+            if (historyItem?.pickupAddress != null && historyItem!.pickupAddress!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    _formatCurrency(tx.amount),
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      color: tx.type == TransactionType.credit ? const Color(0xFF0D5341) : const Color(0xFFD97706),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: tx.type == TransactionType.credit ? const Color(0xFFE8F5F1) : const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                  const Text('Pickup', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                  const SizedBox(width: 12),
+                  Expanded(
                     child: Text(
-                      tx.status,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold,
-                        color: tx.type == TransactionType.credit ? const Color(0xFF10B981) : const Color(0xFFD97706),
-                      ),
+                      historyItem.pickupAddress!,
+                      textAlign: TextAlign.end,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontFamily: 'Michroma', fontSize: 10, color: Color(0xFF1A817F)),
                     ),
                   ),
                 ],
               ),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Timestamp', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                Text(tx.timestamp, style: const TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF1A817F))),
+              ],
             ),
-            const SizedBox(height: 20),
-            _buildTxRow('Transaction ID', tx.id),
-            const Divider(height: 16),
-            _buildTxRow('Date & Time', tx.timestamp),
-            const Divider(height: 16),
-            _buildTxRow('Payment Mode', tx.type == TransactionType.credit ? 'UPI / Cash Collection' : 'IMPS Bank Transfer'),
-            const Divider(height: 16),
-            _buildTxRow('Processing Fee', '₹0.00 (Waived)'),
+            if (historyItem != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Customer Fare', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                  Text(historyItem.formattedTotalFare, style: const TextStyle(fontFamily: 'Microgramma', fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF334155))),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Platform Fee (15%)', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                  Text('- ${historyItem.formattedPlatformFee}', style: const TextStyle(fontFamily: 'Microgramma', fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFDC2626))),
+                ],
+              ),
+            ],
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Net Payout (85%)', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                Text(tx.formattedAmount, style: const TextStyle(fontFamily: 'Microgramma', fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF16A34A))),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text('Status', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: tx.isDebit
+                        ? const Color(0xFFFEF3C7)
+                        : (tx.status == 'Paid Out' ? const Color(0xFFDCFCE7) : const Color(0xFFE0F2FE)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    tx.status,
+                    style: TextStyle(
+                      fontFamily: 'Microgramma',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: tx.isDebit
+                          ? const Color(0xFFD97706)
+                          : (tx.status == 'Paid Out' ? const Color(0xFF16A34A) : const Color(0xFF0284C7)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 22),
             SizedBox(
               width: double.infinity,
               height: 44,
-              child: OutlinedButton.icon(
+              child: OutlinedButton(
                 onPressed: () {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Receipt downloaded for ${tx.id}')),
+                    SnackBar(
+                      content: Text('Receipt for ${tx.id} downloaded!'),
+                      backgroundColor: const Color(0xFF1A817F),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
                   );
                 },
-                icon: const Icon(Icons.download_rounded, size: 18, color: AppColors.primary),
-                label: const Text('DOWNLOAD RECEIPT', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary)),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.primary),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  side: const BorderSide(color: Color(0xFF1A817F)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                ),
+                child: const Text(
+                  'DOWNLOAD RECEIPT',
+                  style: TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A817F),
+                  ),
                 ),
               ),
             ),
@@ -371,292 +425,174 @@ class _EarningsTabScreenState extends State<EarningsTabScreen> {
     );
   }
 
-  Widget _buildTxRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isDriver = widget.partnerType == PartnerType.driver;
+    final earnings = ref.watch(earningsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FAF8),
-      appBar: _buildAppBar(isDriver),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTitleAndIllustration(),
-            const SizedBox(height: 14),
-            _buildTopBalanceCard(),
-            const SizedBox(height: 14),
-            _buildChartCard(),
-            const SizedBox(height: 18),
-            _buildRecentTransactionsSection(),
-            const SizedBox(height: 14),
-            _buildNextPayoutCard(),
-            const SizedBox(height: 24),
-          ],
+      backgroundColor: AppColors.scaffoldCanvas,
+      appBar: _buildAppBar(),
+      body: RefreshIndicator(
+        color: const Color(0xFF1A817F),
+        onRefresh: () => ref.read(earningsProvider.notifier).refresh(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: BouncingScrollPhysics(),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. Top 3-Column Earnings Hero Card
+              _buildTopHeroCard(earnings),
+              const SizedBox(height: 16),
+
+              // 2. Period Selector & Chart Container Card
+              _buildPeriodAndChartCard(earnings),
+              const SizedBox(height: 20),
+
+              // 3. Recent Transactions List Card
+              _buildRecentTransactionsSection(earnings.transactions, earnings.walletHistory),
+              const SizedBox(height: 28),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(bool isDriver) {
+  // ── AppBar: < Earnings + Bell ─────────────────────────────────────────────
+  PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.transparent,
       elevation: 0,
+      scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary, size: 24),
-        onPressed: widget.onMenuPressed ?? () {},
+        icon: const Icon(
+          Icons.arrow_back_ios_new_rounded,
+          color: Color(0xFF1F2937),
+          size: 20,
+        ),
+        onPressed: () {
+          if (widget.onBack != null) {
+            widget.onBack!();
+          } else if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
+        },
       ),
       centerTitle: true,
-      title: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'OBCREW',
-            style: TextStyle(
-              fontFamily: 'Microgramma',
-              color: AppColors.primary,
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
-              letterSpacing: 1.0,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            isDriver ? 'DRIVER PARTNER' : 'MECHANIC PARTNER',
-            style: const TextStyle(
-              fontFamily: 'Microgramma',
-              color: AppColors.primaryMedium,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-            ),
-          ),
-        ],
+      title: const Text(
+        'Earnings',
+        style: TextStyle(
+          fontFamily: 'Microgramma',
+          color: Color(0xFF1A817F),
+          fontWeight: FontWeight.w900,
+          fontSize: 18,
+          letterSpacing: 0.5,
+        ),
       ),
       actions: [
         Stack(
           alignment: Alignment.center,
           children: [
             IconButton(
-              icon: const Icon(Icons.notifications_none_rounded, color: AppColors.textPrimary, size: 24),
-              onPressed: () {},
+              icon: const Icon(
+                Icons.notifications_none_rounded,
+                color: Color(0xFF1F2937),
+                size: 24,
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                );
+              },
             ),
-            Positioned(
-              top: 14,
-              right: 14,
-              child: Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFF3B30),
-                  shape: BoxShape.circle,
+            if (ref.watch(unreadNotificationCountProvider) > 0)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFEF4444),
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: 6),
       ],
     );
   }
 
-  Widget _buildTitleAndIllustration() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
-              Text(
-                'Earnings',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              SizedBox(height: 3),
-              Text(
-                'Track your earnings and\nmanage your payouts',
-                style: TextStyle(
-                  fontSize: 12.5,
-                  color: Color(0xFF6B7280),
-                  height: 1.3,
-                ),
-              ),
-            ],
-          ),
-        ),
-        // Stylized Wallet & Upward Growth Illustration
-        SizedBox(
-          width: 130,
-          height: 70,
-          child: Stack(
-            alignment: Alignment.centerRight,
-            children: [
-              // City skyline silhouette / backdrop
-              Positioned(
-                bottom: 4,
-                right: 30,
-                child: Container(
-                  width: 70,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5F1).withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-              // Upward trending arrow
-              Positioned(
-                top: 2,
-                right: 10,
-                child: Icon(
-                  Icons.trending_up_rounded,
-                  color: const Color(0xFF34D399).withValues(alpha: 0.8),
-                  size: 38,
-                ),
-              ),
-              // Coins stack
-              Positioned(
-                bottom: 6,
-                left: 14,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 14,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    Container(
-                      width: 14,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF059669),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              // Green Wallet
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: Container(
-                  width: 60,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0D5341),
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 6,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Center(
-                    child: Container(
-                      width: 14,
-                      height: 14,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF6EE7B7),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Text(
-                          '₹',
-                          style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: Color(0xFF00392F)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTopBalanceCard() {
+  // ── 1. Top 3-Column Hero Card ─────────────────────────────────────────────
+  Widget _buildTopHeroCard(EarningsData earnings) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF00392F),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF00392F).withValues(alpha: 0.25),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        gradient: AppColors.primaryBannerGradient,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.primaryCardShadow,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Column 1: Wallet Balance & Withdraw Button
+          // Column 1: Estimated Fare + Withdraw Button
           Expanded(
-            flex: 7,
+            flex: 4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'Wallet Balance',
-                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
+                  'Estimated Fare',
+                  style: TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    color: Color(0xFFD4EBE4),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 4),
-                const FittedBox(
+                const SizedBox(height: 5),
+                FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
                   child: Text(
-                    '₹2,450',
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
+                    earnings.formattedEstimatedFare,
+                    style: const TextStyle(
+                      fontFamily: 'Microgramma',
+                      fontSize: 15,
                       fontWeight: FontWeight.w900,
+                      color: Colors.white,
+                      letterSpacing: 0.2,
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                InkWell(
-                  onTap: _showWithdrawModal,
-                  borderRadius: BorderRadius.circular(20),
+                const SizedBox(height: 8),
+                GestureDetector(
+                  onTap: () => _showWithdrawModal(
+                    context,
+                    earnings.estimatedFare,
+                    earnings.wallet?.bankAccountMasked,
+                  ),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
                       'Withdraw',
                       style: TextStyle(
-                        color: Color(0xFF00392F),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 11,
+                        fontFamily: 'Michroma',
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF1A817F),
                       ),
                     ),
                   ),
@@ -665,71 +601,87 @@ class _EarningsTabScreenState extends State<EarningsTabScreen> {
             ),
           ),
 
-          const SizedBox(width: 8),
+          // Divider 1
+          Container(
+            height: 60,
+            width: 1,
+            color: Colors.white.withValues(alpha: 0.2),
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+          ),
 
-          // Column 2: Today's Earnings
+          // Column 2: Total Earning
           Expanded(
-            flex: 6,
+            flex: 4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  "Today's Earnings",
-                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Total Earning',
+                  style: TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    color: Color(0xFFD4EBE4),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 5),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
                   child: Text(
-                    '₹1,250',
-                    maxLines: 1,
-                    style: TextStyle(
+                    earnings.formattedTotalEarnings,
+                    style: const TextStyle(
+                      fontFamily: 'Microgramma',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
                       color: Colors.white,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.2,
                     ),
                   ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  '5 Trips',
-                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(width: 8),
+          // Divider 2
+          Container(
+            height: 60,
+            width: 1,
+            color: Colors.white.withValues(alpha: 0.2),
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+          ),
 
           // Column 3: This Week
           Expanded(
-            flex: 6,
+            flex: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
                   'This Week',
-                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
+                  style: TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    color: Color(0xFFD4EBE4),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 5),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
                   child: Text(
-                    '₹12,680',
-                    maxLines: 1,
-                    style: TextStyle(
+                    earnings.formattedThisWeekEarnings,
+                    style: const TextStyle(
+                      fontFamily: 'Microgramma',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
                       color: Colors.white,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.2,
                     ),
                   ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  '23 Trips',
-                  style: TextStyle(color: Colors.white70, fontSize: 10.5),
                 ),
               ],
             ),
@@ -739,486 +691,316 @@ class _EarningsTabScreenState extends State<EarningsTabScreen> {
     );
   }
 
-  Widget _buildChartCard() {
-    final periods = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
-
+  // ── 2. Period Selector & Chart Container Card ─────────────────────────────
+  Widget _buildPeriodAndChartCard(EarningsData earnings) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFFE2EFEA),
+          width: 1.2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
           ),
         ],
       ),
       child: Column(
         children: [
-          // Segmented Pill Selectors
+          // Segmented Time Period Selector
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               color: const Color(0xFFF3F4F6),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Row(
-              children: List.generate(periods.length, (index) {
-                final isSelected = _selectedPeriodIndex == index;
+              children: EarningsPeriod.values.map((period) {
+                final isSelected = earnings.selectedPeriod == period;
                 return Expanded(
-                  child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        _selectedPeriodIndex = index;
-                      });
-                    },
-                    borderRadius: BorderRadius.circular(10),
+                  child: GestureDetector(
+                    onTap: () => ref.read(earningsProvider.notifier).setPeriod(period),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFF00392F) : Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
+                        color: isSelected ? const Color(0xFF1A817F) : Colors.transparent,
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Center(
-                        child: Text(
-                          periods[index],
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                            color: isSelected ? Colors.white : const Color(0xFF6B7280),
-                          ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        period.displayName,
+                        style: TextStyle(
+                          fontFamily: 'Michroma',
+                          fontSize: 10.5,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected ? Colors.white : const Color(0xFF64748B),
                         ),
                       ),
                     ),
                   ),
                 );
-              }),
+              }).toList(),
             ),
           ),
-          const SizedBox(height: 12),
 
-          // Date Navigator
+          const SizedBox(height: 16),
+
+          // Date Range Navigation Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                icon: const Icon(Icons.chevron_left_rounded, color: AppColors.textPrimary, size: 22),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  size: 15,
+                  color: Color(0xFF1A817F),
+                ),
                 onPressed: () {
-                  setState(() {
-                    _currentWeekOffset--;
-                  });
+                  ref.read(earningsProvider.notifier).previousPeriod();
                 },
               ),
               Text(
-                _weekRangeText,
+                earnings.selectedDateRange,
                 style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+                  fontFamily: 'Microgramma',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF1A817F),
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.chevron_right_rounded, color: AppColors.textPrimary, size: 22),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
+                icon: const Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 15,
+                  color: Color(0xFF1A817F),
+                ),
                 onPressed: () {
-                  setState(() {
-                    _currentWeekOffset++;
-                  });
+                  ref.read(earningsProvider.notifier).nextPeriod();
                 },
               ),
             ],
           ),
-          const SizedBox(height: 14),
 
-          // 7-Day Bar Chart
-          _buildWeeklyBarChart(),
-          const SizedBox(height: 14),
-          const Divider(height: 1, color: Color(0xFFF3F4F6)),
           const SizedBox(height: 12),
 
-          // Chart Footer Metrics
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: const [
-              _ChartMetricItem(
-                label: 'Total Earnings',
-                value: '₹13,950.00',
-                valueColor: Color(0xFF10B981),
-              ),
-              _ChartMetricItem(
-                label: 'Total Trips',
-                value: '28',
-                valueColor: AppColors.textPrimary,
-              ),
-              _ChartMetricItem(
-                label: 'Avg. per Trip',
-                value: '₹498.21',
-                valueColor: AppColors.textPrimary,
-              ),
-            ],
+          // Interactive Earnings Chart Canvas
+          InteractiveEarningsChart(
+            points: earnings.chartPoints,
+            partnerType: widget.partnerType,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildWeeklyBarChart() {
-    // 7 Days Data: Mon to Sun
-    final days = [
-      {'day': 'Mon', 'date': '11 May', 'val': 1450.0, 'label': '₹1,450'},
-      {'day': 'Tue', 'date': '12 May', 'val': 1800.0, 'label': '₹1,800'},
-      {'day': 'Wed', 'date': '13 May', 'val': 2350.0, 'label': '₹2,350'},
-      {'day': 'Thu', 'date': '14 May', 'val': 2100.0, 'label': '₹2,100'},
-      {'day': 'Fri', 'date': '15 May', 'val': 2550.0, 'label': '₹2,550'},
-      {'day': 'Sat', 'date': '16 May', 'val': 1950.0, 'label': '₹1,950'},
-      {'day': 'Sun', 'date': '17 May', 'val': 1750.0, 'label': '₹1,750'},
-    ];
-
-    const maxChartValue = 3000.0;
-    const chartHeight = 150.0;
-
-    return SizedBox(
-      height: chartHeight + 42,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          // Y-Axis Labels
-          SizedBox(
-            width: 32,
-            height: chartHeight,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text('₹3K', style: TextStyle(fontSize: 8.5, color: Color(0xFF9CA3AF), fontWeight: FontWeight.bold)),
-                Text('₹2.5K', style: TextStyle(fontSize: 8.5, color: Color(0xFF9CA3AF), fontWeight: FontWeight.bold)),
-                Text('₹2K', style: TextStyle(fontSize: 8.5, color: Color(0xFF9CA3AF), fontWeight: FontWeight.bold)),
-                Text('₹1.5K', style: TextStyle(fontSize: 8.5, color: Color(0xFF9CA3AF), fontWeight: FontWeight.bold)),
-                Text('₹1K', style: TextStyle(fontSize: 8.5, color: Color(0xFF9CA3AF), fontWeight: FontWeight.bold)),
-                Text('₹500', style: TextStyle(fontSize: 8.5, color: Color(0xFF9CA3AF), fontWeight: FontWeight.bold)),
-                Text('0', style: TextStyle(fontSize: 8.5, color: Color(0xFF9CA3AF), fontWeight: FontWeight.bold)),
+  // ── 3. Recent Transactions List Card ──────────────────────────────────────
+  Widget _buildRecentTransactionsSection(
+    List<EarningsTransaction> transactions, [
+    List<WalletEarningItem>? walletHistory,
+  ]) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Recent Transactions',
+          style: TextStyle(
+            fontFamily: 'Microgramma',
+            fontSize: 14,
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF1A817F),
+            letterSpacing: 0.2,
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (transactions.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: const Color(0xFFE2EFEA),
+                width: 1.2,
+              ),
+            ),
+            child: const Column(
+              children: [
+                Icon(
+                  Icons.receipt_long_outlined,
+                  size: 38,
+                  color: Color(0xFF7E9E97),
+                ),
+                SizedBox(height: 10),
+                Text(
+                  'No transactions yet',
+                  style: TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1A817F),
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  'Completed trips will automatically credit earnings here',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 9.5,
+                    color: Color(0xFF7E9E97),
+                  ),
+                ),
               ],
             ),
-          ),
-          const SizedBox(width: 4),
+          )
+        else
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: const Color(0xFFE2EFEA),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              children: transactions.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final tx = entry.value;
+                final isLast = idx == transactions.length - 1;
 
-          // 7 Bar Columns
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: days.map((data) {
-                final val = data['val'] as double;
-                final barHeight = (val / maxChartValue) * (chartHeight - 20);
+                WalletEarningItem? matchingHistory;
+                if (walletHistory != null && walletHistory.isNotEmpty) {
+                  try {
+                    matchingHistory = walletHistory.firstWhere(
+                      (h) => h.bookingCode == tx.id,
+                    );
+                  } catch (_) {}
+                }
 
                 return Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Text(
-                      data['label'] as String,
-                      style: const TextStyle(
-                        fontSize: 8.5,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                    InkWell(
+                      onTap: () => _showTransactionDetails(context, tx, matchingHistory),
+                      borderRadius: BorderRadius.vertical(
+                        top: idx == 0 ? const Radius.circular(20) : Radius.zero,
+                        bottom: isLast ? const Radius.circular(20) : Radius.zero,
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Container(
-                      width: 22,
-                      height: barHeight,
-                      decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.vertical(top: Radius.circular(5)),
-                        gradient: LinearGradient(
-                          colors: [
-                            Color(0xFF0D5341),
-                            Color(0xFF34D399),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        child: Row(
+                          children: [
+                            // Badge Icon (Teal Briefcase or Amber Bank)
+                            Container(
+                              width: 38,
+                              height: 38,
+                              decoration: BoxDecoration(
+                                color: tx.isDebit
+                                    ? const Color(0xFFFEF3C7)
+                                    : const Color(0xFFE8F7F3),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                tx.isDebit
+                                    ? Icons.account_balance_rounded
+                                    : Icons.work_outline_rounded,
+                                size: 19,
+                                color: tx.isDebit
+                                    ? const Color(0xFFD97706)
+                                    : const Color(0xFF1A817F),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+
+                            // Title & Timestamp
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    tx.title,
+                                    style: const TextStyle(
+                                      fontFamily: 'Microgramma',
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF1A817F),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    tx.timestamp,
+                                    style: const TextStyle(
+                                      fontFamily: 'Michroma',
+                                      fontSize: 9.5,
+                                      color: Color(0xFF7E9E97),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Amount & Status
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  tx.formattedAmount,
+                                  style: TextStyle(
+                                    fontFamily: 'Microgramma',
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w900,
+                                    color: tx.isDebit
+                                        ? const Color(0xFF1A817F)
+                                        : const Color(0xFF16A34A),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  tx.status,
+                                  style: TextStyle(
+                                    fontFamily: 'Michroma',
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600,
+                                    color: tx.isDebit
+                                        ? const Color(0xFFE67E22)
+                                        : (tx.status == 'Paid Out'
+                                            ? const Color(0xFF16A34A)
+                                            : const Color(0xFF0284C7)),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      data['day'] as String,
-                      style: const TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF4B5563),
+                    if (!isLast)
+                      const Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: Color(0xFFEDF5F1),
                       ),
-                    ),
-                    Text(
-                      data['date'] as String,
-                      style: const TextStyle(
-                        fontSize: 8.5,
-                        color: Color(0xFF9CA3AF),
-                      ),
-                    ),
                   ],
                 );
               }).toList(),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentTransactionsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Recent Transactions',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            InkWell(
-              onTap: () {},
-              borderRadius: BorderRadius.circular(6),
-              child: Row(
-                children: const [
-                  Text(
-                    'View All',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF0D5341),
-                    ),
-                  ),
-                  SizedBox(width: 2),
-                  Icon(Icons.chevron_right, size: 16, color: Color(0xFF0D5341)),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        ..._transactions.map((tx) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _buildTransactionTile(tx),
-            )),
-      ],
-    );
-  }
-
-  Widget _buildTransactionTile(EarningsTransaction tx) {
-    final isCredit = tx.type == TransactionType.credit;
-
-    return InkWell(
-      onTap: () => _showTransactionDetails(tx),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.015),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: isCredit ? const Color(0xFFE8F5F1) : const Color(0xFFFEF3C7),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                isCredit ? Icons.work_outline_rounded : Icons.account_balance_rounded,
-                color: isCredit ? const Color(0xFF0D5341) : const Color(0xFFD97706),
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tx.title,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tx.timestamp,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      color: Color(0xFF6B7280),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  _formatCurrency(tx.amount),
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w800,
-                    color: isCredit ? AppColors.textPrimary : const Color(0xFF111827),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  tx.status,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: isCredit ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 4),
-            const Icon(Icons.chevron_right, size: 18, color: Color(0xFF9CA3AF)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNextPayoutCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF0FDF4),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFDCFCE7)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: const BoxDecoration(
-              color: Color(0xFFDCFCE7),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.event_available_rounded,
-              color: Color(0xFF10B981),
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  'Next Payout',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'Payout will be processed on\n20 May 2026',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: Color(0xFF6B7280),
-                    height: 1.25,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: const [
-              Text(
-                'Estimated Amount',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Color(0xFF6B7280),
-                ),
-              ),
-              SizedBox(height: 2),
-              Text(
-                '₹2,450.00',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF0D5341),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 4),
-          const Icon(
-            Icons.chevron_right,
-            size: 18,
-            color: Color(0xFF10B981),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ChartMetricItem extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color valueColor;
-
-  const _ChartMetricItem({
-    required this.label,
-    required this.value,
-    required this.valueColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 10.5,
-            color: Color(0xFF6B7280),
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-            color: valueColor,
-          ),
-        ),
       ],
     );
   }
 }
-

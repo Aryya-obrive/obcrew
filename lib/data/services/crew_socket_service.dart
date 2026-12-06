@@ -1,0 +1,364 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:socket_io_client/socket_io_client.dart' as io;
+
+import '../../domain/entities/booking_models.dart';
+import '../../domain/entities/location_models.dart';
+
+Map<String, dynamic>? _extractNotificationData(Map<String, dynamic> payload) {
+  final raw = payload['data'] ?? payload['metadata'];
+  if (raw is Map) return Map<String, dynamic>.from(raw);
+  if (raw is String && raw.trim().isNotEmpty) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {}
+  }
+  return null;
+}
+
+/// Parses a `notification:new` / `notification:alert` payload into a [BookingItem] when
+/// `type == 'NEW_JOB_OFFER'`. Returns `null` for other notification types or
+/// malformed payloads without a booking ID.
+BookingItem? parseNewJobOfferNotification(dynamic rawPayload) {
+  if (rawPayload is! Map) return null;
+  final payload = Map<String, dynamic>.from(rawPayload);
+  final type = (payload['type'] as String? ?? '').toUpperCase();
+  if (type != 'NEW_JOB_OFFER') return null;
+
+  final data = _extractNotificationData(payload);
+  if (data == null) return null;
+
+  final bookingId =
+      (data['bookingId'] as String?)?.trim() ??
+      (data['id'] as String?)?.trim() ??
+      '';
+  if (bookingId.isEmpty) return null;
+
+  double? toDouble(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v.toDouble();
+    return double.tryParse(v.toString());
+  }
+
+  int? toInt(dynamic v) {
+    if (v == null) return null;
+    if (v is num) return v.toInt();
+    return int.tryParse(v.toString());
+  }
+
+  return BookingItem(
+    id: bookingId,
+    bookingCode: data['bookingCode'] as String?,
+    status: BookingStatus.dispatched,
+    serviceType: BookingServiceType.fromString(data['serviceType'] as String?),
+    pickupAddress: data['pickupAddress'] as String?,
+    pickupLat: toDouble(data['pickupLat']),
+    pickupLng: toDouble(data['pickupLng']),
+    dropoffAddress: data['dropoffAddress'] as String?,
+    dropoffLat: toDouble(data['dropoffLat']),
+    dropoffLng: toDouble(data['dropoffLng']),
+    distanceKm: toDouble(data['distanceKm']),
+    durationMinutes: toInt(data['durationMinutes']),
+    fare: BookingFare.fromJson(data),
+    createdAt: DateTime.now(),
+  );
+}
+
+class QuoteStatusAlert {
+  final String bookingId;
+  final String status;
+  final String? rejectionReason;
+  final String? quoteId;
+
+  const QuoteStatusAlert({
+    required this.bookingId,
+    required this.status,
+    this.rejectionReason,
+    this.quoteId,
+  });
+}
+
+/// Parses a `notification:alert` (or FCM data) payload for mechanic quote
+/// approval/rejection updates (e.g. `QUOTE_APPROVED`, `QUOTE_REJECTED`).
+QuoteStatusAlert? parseQuoteStatusNotification(dynamic rawPayload) {
+  if (rawPayload is! Map) return null;
+  final payload = Map<String, dynamic>.from(rawPayload);
+  final type = (payload['type'] ?? payload['eventType'] ?? '')
+      .toString()
+      .toUpperCase();
+  if (type == 'NEW_JOB_OFFER') return null;
+
+  final rawData = _extractNotificationData(payload) ?? payload;
+
+  String? resolvedStatus;
+  if (type.contains('QUOTE_APPROVED') ||
+      type == 'REPAIR_QUOTE_APPROVED' ||
+      rawData['status']?.toString().toUpperCase() == 'APPROVED') {
+    resolvedStatus = 'APPROVED';
+  } else if (type.contains('QUOTE_REJECTED') ||
+      type == 'REPAIR_QUOTE_REJECTED' ||
+      rawData['status']?.toString().toUpperCase() == 'REJECTED') {
+    resolvedStatus = 'REJECTED';
+  } else if (type.contains('QUOTE') && rawData['status'] != null) {
+    resolvedStatus = rawData['status'].toString().toUpperCase();
+  }
+
+  if (resolvedStatus == null || resolvedStatus.isEmpty) return null;
+
+  final bookingId = (rawData['bookingId'] ??
+          payload['bookingId'] ??
+          rawData['jobId'] ??
+          '')
+      .toString()
+      .trim();
+  if (bookingId.isEmpty) return null;
+
+  final reason = (rawData['rejectionReason'] ??
+          rawData['rejectReason'] ??
+          rawData['reason'] ??
+          payload['rejectionReason'])
+      ?.toString()
+      .trim();
+
+  return QuoteStatusAlert(
+    bookingId: bookingId,
+    status: resolvedStatus,
+    rejectionReason: (reason != null && reason.isNotEmpty) ? reason : null,
+    quoteId: (rawData['quoteId'] ?? rawData['id'])?.toString(),
+  );
+}
+
+/// Builds the `crew:location_ping` payload expected by `obpark-maps` `/location`.
+Map<String, dynamic> buildLocationPingPayload({
+  required String crewId,
+  required DriverLocation location,
+  String? jobId,
+  DateTime? timestamp,
+}) {
+  return {
+    'crewId': crewId,
+    'latitude': location.latitude,
+    'longitude': location.longitude,
+    'heading': location.heading,
+    'speed': location.speed,
+    if (jobId != null && jobId.isNotEmpty) 'jobId': jobId,
+    'timestamp': (timestamp ?? DateTime.now()).toUtc().toIso8601String(),
+  };
+}
+
+/// Manages the Socket.IO connection to `ob-park-backend` for real-time
+/// `notification:alert` (`NEW_JOB_OFFER`) events.
+class CrewNotificationSocketService {
+  io.Socket? _socket;
+  String? _connectedToken;
+  String? _connectedUserId;
+
+  bool get isConnected => _socket?.connected == true;
+
+  String get _backendBaseUrl {
+    if (dotenv.isInitialized) {
+      final url = dotenv.maybeGet('OBPARK_API_BASE_URL')?.trim();
+      if (url != null && url.isNotEmpty) return url;
+    }
+    return 'https://api.obpark.in';
+  }
+
+  void connect({
+    required String userId,
+    required String accessToken,
+    required void Function(BookingItem offer) onNewJobOffer,
+    void Function(QuoteStatusAlert alert)? onQuoteStatusChanged,
+  }) {
+    if (userId.isEmpty || accessToken.isEmpty) return;
+    if (_socket != null &&
+        _connectedToken == accessToken &&
+        _connectedUserId == userId &&
+        (_socket!.connected || _socket!.active)) {
+      return;
+    }
+
+    disconnect();
+    _connectedToken = accessToken;
+    _connectedUserId = userId;
+
+    final base = _backendBaseUrl.replaceAll(RegExp(r'/+$'), '');
+    final socket = io.io(
+      '$base/notifications',
+      io.OptionBuilder()
+          .setTransports(['websocket'])
+          .setQuery({'userId': userId})
+          .setAuth({'token': accessToken})
+          .setExtraHeaders({'Authorization': 'Bearer $accessToken'})
+          .enableReconnection()
+          .build(),
+    );
+
+    socket.onConnect((_) {
+      debugPrint(
+        '[OBCrew Socket] Connected to /notifications gateway (userId=$userId)',
+      );
+    });
+
+    socket.onConnectError((err) {
+      debugPrint('[OBCrew Socket] Notification connect_error: $err');
+    });
+
+    socket.onDisconnect((reason) {
+      debugPrint('[OBCrew Socket] Notification disconnected: $reason');
+    });
+
+    socket.onReconnect((_) {
+      debugPrint('[OBCrew Socket] Notification reconnected (userId=$userId)');
+    });
+
+    socket.on('notification:error', (err) {
+      debugPrint('[OBCrew Socket] notification:error=$err');
+    });
+
+    socket.onAny((event, data) {
+      debugPrint('[OBCrew Socket] notification event=$event data=$data');
+    });
+
+    void handleNotification(dynamic raw) {
+      final offer = parseNewJobOfferNotification(raw);
+      if (offer != null) {
+        debugPrint('[OBCrew Socket] Received NEW_JOB_OFFER: ${offer.shortId}');
+        onNewJobOffer(offer);
+        return;
+      }
+      final quoteAlert = parseQuoteStatusNotification(raw);
+      if (quoteAlert != null && onQuoteStatusChanged != null) {
+        debugPrint(
+          '[OBCrew Socket] Received quote status ${quoteAlert.status} for ${quoteAlert.bookingId}',
+        );
+        onQuoteStatusChanged(quoteAlert);
+      }
+    }
+
+    socket.on('notification:new', (raw) {
+      debugPrint('[OBCrew Socket] notification:new raw=$raw');
+      handleNotification(raw);
+    });
+
+    socket.on('notification:alert', (raw) {
+      debugPrint('[OBCrew Socket] notification:alert raw=$raw');
+      handleNotification(raw);
+    });
+
+    _socket = socket;
+  }
+
+  void disconnect() {
+    _socket?.dispose();
+    _socket = null;
+    _connectedToken = null;
+    _connectedUserId = null;
+  }
+}
+
+/// Manages the Socket.IO connection to `obpark-maps` `/location` namespace
+/// and emits `crew:location_ping` telemetry for Redis GEO & live job tracking.
+class CrewLocationSocketService {
+  io.Socket? _socket;
+  String? _connectedCrewId;
+
+  bool get isConnected => _socket?.connected == true;
+
+  String get _mapsBaseUrl {
+    if (dotenv.isInitialized) {
+      final url = dotenv.maybeGet('MAPS_SERVICE_URL')?.trim();
+      if (url != null && url.isNotEmpty) return url;
+    }
+    return 'https://maps.obpark.in';
+  }
+
+  void connect({
+    required String crewId,
+    String? accessToken,
+  }) {
+    if (crewId.isEmpty) return;
+    if (_socket != null &&
+        _connectedCrewId == crewId &&
+        (_socket!.connected || _socket!.active)) {
+      return;
+    }
+
+    disconnect();
+    _connectedCrewId = crewId;
+
+    final builder = io.OptionBuilder()
+        .setTransports(['websocket'])
+        .setQuery({'crewId': crewId})
+        .enableReconnection();
+
+    if (accessToken != null &&
+        accessToken.isNotEmpty &&
+        accessToken.split('.').length == 3) {
+      builder.setAuth({'token': accessToken});
+    }
+
+    final socket = io.io('$_mapsBaseUrl/location', builder.build());
+
+    socket.onConnect((_) {
+      debugPrint('[OBCrew Socket] Connected to $_mapsBaseUrl/location (crewId=$crewId)');
+    });
+
+    socket.onConnectError((err) {
+      debugPrint('[OBCrew Socket] Location connect_error: $err');
+    });
+
+    socket.onDisconnect((reason) {
+      debugPrint('[OBCrew Socket] Location disconnected: $reason');
+    });
+
+    socket.on('location:ack', (data) {
+      debugPrint('[OBCrew Socket] location:ack $data');
+    });
+
+    socket.on('crew:offline_ack', (data) {
+      debugPrint('[OBCrew Socket] crew:offline_ack $data');
+    });
+
+    socket.onAny((event, data) {
+      if (event != 'location:ack' && event != 'crew:offline_ack') {
+        debugPrint('[OBCrew Socket] location event=$event data=$data');
+      }
+    });
+
+    _socket = socket;
+  }
+
+  void emitLocationPing({
+    required String crewId,
+    required DriverLocation location,
+    String? jobId,
+  }) {
+    final socket = _socket;
+    if (socket == null || !socket.connected) return;
+    final payload = buildLocationPingPayload(
+      crewId: crewId,
+      location: location,
+      jobId: jobId,
+    );
+    debugPrint(
+      '[OBCrew Socket] emit crew:location_ping crewId=$crewId lat=${location.latitude} lng=${location.longitude}',
+    );
+    socket.emit('crew:location_ping', payload);
+  }
+
+  /// Notifies `obpark-maps` that this crew member is going offline cleanly.
+  void emitGoOffline() {
+    final socket = _socket;
+    if (socket == null || !socket.connected) return;
+    debugPrint('[OBCrew Socket] emit crew:go_offline');
+    socket.emit('crew:go_offline', const <String, dynamic>{});
+  }
+
+  void disconnect() {
+    _socket?.dispose();
+    _socket = null;
+    _connectedCrewId = null;
+  }
+}

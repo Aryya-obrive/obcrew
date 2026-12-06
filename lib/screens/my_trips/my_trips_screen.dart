@@ -1,40 +1,87 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/obcrew_loading_view.dart';
+import '../../domain/entities/booking_models.dart';
 import '../../domain/entities/partner_type.dart';
+import '../../domain/entities/trip_models.dart';
+import '../../providers/booking_provider.dart';
+import '../../providers/trips_provider.dart';
+import 'trip_completed_screen.dart';
 
-enum TripStatus {
-  upcoming,
-  completed,
-  cancelled,
-}
+/// Custom Painter that renders the 3D isometric geometric cube matching the reference mockup
+class IsometricCubePainter extends CustomPainter {
+  final Color primaryColor;
+  final Color secondaryColor;
+  final Color topColor;
 
-class TripItem {
-  final String id;
-  final String time;
-  final String pickup;
-  final String drop;
-  final String tripType; // 'One Way' or 'Round Trip'
-  final String vehicleType; // 'Sedan', 'SUV', 'Hatchback'
-  final double fare;
-  final bool isPaid;
-  final TripStatus status;
-  final String dateGroup;
-
-  const TripItem({
-    required this.id,
-    required this.time,
-    required this.pickup,
-    required this.drop,
-    required this.tripType,
-    required this.vehicleType,
-    required this.fare,
-    required this.isPaid,
-    required this.status,
-    required this.dateGroup,
+  const IsometricCubePainter({
+    this.primaryColor = AppColors.primary,
+    this.secondaryColor = AppColors.primaryDeep,
+    this.topColor = const Color(0xFF34D399),
   });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final w = size.width * 0.44;
+    final h = size.height * 0.26;
+
+    // Top rhombus face
+    final topPath = Path()
+      ..moveTo(cx, cy - h * 1.5)
+      ..lineTo(cx + w, cy - h * 0.5)
+      ..lineTo(cx, cy + h * 0.5)
+      ..lineTo(cx - w, cy - h * 0.5)
+      ..close();
+
+    // Left parallelogram face
+    final leftPath = Path()
+      ..moveTo(cx - w, cy - h * 0.5)
+      ..lineTo(cx, cy + h * 0.5)
+      ..lineTo(cx, cy + h * 1.5)
+      ..lineTo(cx - w, cy + h * 0.5)
+      ..close();
+
+    // Right parallelogram face
+    final rightPath = Path()
+      ..moveTo(cx, cy + h * 0.5)
+      ..lineTo(cx + w, cy - h * 0.5)
+      ..lineTo(cx + w, cy + h * 0.5)
+      ..lineTo(cx, cy + h * 1.5)
+      ..close();
+
+    final fillPaint = Paint()..style = PaintingStyle.fill;
+
+    // 1. Top face
+    fillPaint.color = topColor;
+    canvas.drawPath(topPath, fillPaint);
+
+    // 2. Left face
+    fillPaint.color = primaryColor;
+    canvas.drawPath(leftPath, fillPaint);
+
+    // 3. Right face
+    fillPaint.color = secondaryColor;
+    canvas.drawPath(rightPath, fillPaint);
+
+    // Subtle edge highlight lines
+    final strokePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.6)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+
+    canvas.drawPath(topPath, strokePaint);
+    canvas.drawPath(leftPath, strokePaint);
+    canvas.drawPath(rightPath, strokePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-class MyTripsScreen extends StatefulWidget {
+class MyTripsScreen extends ConsumerStatefulWidget {
   final PartnerType partnerType;
   final String partnerName;
   final VoidCallback? onBack;
@@ -47,102 +94,91 @@ class MyTripsScreen extends StatefulWidget {
   });
 
   @override
-  State<MyTripsScreen> createState() => _MyTripsScreenState();
+  ConsumerState<MyTripsScreen> createState() => _MyTripsScreenState();
 }
 
-class _MyTripsScreenState extends State<MyTripsScreen> {
+class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
   int _selectedTabIndex = 0; // 0: All Trips, 1: Upcoming, 2: Completed, 3: Cancelled
-  bool _isTodayExpanded = true;
-  bool _isYesterdayExpanded = true;
-
-  late final List<TripItem> _allTrips;
+  bool _isSectionExpanded = true;
 
   @override
   void initState() {
     super.initState();
-    _allTrips = [
-      // Today, 16 May 2026
-      const TripItem(
-        id: 'TRIP-8021',
-        time: '10:30 AM',
-        pickup: 'S.G. Highway, Ahmedabad',
-        drop: 'Vadodara Station',
-        tripType: 'One Way',
-        vehicleType: 'Sedan',
-        fare: 1250.00,
-        isPaid: false,
-        status: TripStatus.upcoming,
-        dateGroup: 'Today, 16 May 2026',
-      ),
-      const TripItem(
-        id: 'TRIP-8020',
-        time: '08:15 AM',
-        pickup: 'Satellite, Ahmedabad',
-        drop: 'Airport T1, Ahmedabad',
-        tripType: 'Round Trip',
-        vehicleType: 'SUV',
-        fare: 2850.00,
-        isPaid: true,
-        status: TripStatus.completed,
-        dateGroup: 'Today, 16 May 2026',
-      ),
-      const TripItem(
-        id: 'TRIP-8019',
-        time: 'Yesterday, 07:45 PM',
-        pickup: 'Gandhinagar',
-        drop: 'Sola, Ahmedabad',
-        tripType: 'One Way',
-        vehicleType: 'Sedan',
-        fare: 1150.00,
-        isPaid: true,
-        status: TripStatus.completed,
-        dateGroup: 'Today, 16 May 2026',
-      ),
-      // Yesterday, 15 May 2026
-      const TripItem(
-        id: 'TRIP-8018',
-        time: '09:20 PM',
-        pickup: 'Prahlad Nagar, Ahmedabad',
-        drop: 'Motera Stadium',
-        tripType: 'One Way',
-        vehicleType: 'Hatchback',
-        fare: 980.00,
-        isPaid: true,
-        status: TripStatus.completed,
-        dateGroup: 'Yesterday, 15 May 2026',
-      ),
-      const TripItem(
-        id: 'TRIP-8017',
-        time: '05:10 PM',
-        pickup: 'Bopal, Ahmedabad',
-        drop: 'Airport T2, Ahmedabad',
-        tripType: 'Round Trip',
-        vehicleType: 'SUV',
-        fare: 0.00,
-        isPaid: false,
-        status: TripStatus.cancelled,
-        dateGroup: 'Yesterday, 15 May 2026',
-      ),
-    ];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(myTripsProvider.notifier).setPartner(name: widget.partnerName);
+    });
   }
 
-  List<TripItem> _getFilteredTrips(String dateGroup) {
-    return _allTrips.where((trip) {
-      if (trip.dateGroup != dateGroup) return false;
-      if (_selectedTabIndex == 1) return trip.status == TripStatus.upcoming;
-      if (_selectedTabIndex == 2) return trip.status == TripStatus.completed;
-      if (_selectedTabIndex == 3) return trip.status == TripStatus.cancelled;
-      return true;
-    }).toList();
+  void _onTabSelected(int index) {
+    setState(() {
+      _selectedTabIndex = index;
+    });
+
+    TripStatus? statusFilter;
+    switch (index) {
+      case 1:
+        statusFilter = TripStatus.upcoming;
+        break;
+      case 2:
+        statusFilter = TripStatus.completed;
+        break;
+      case 3:
+        statusFilter = TripStatus.cancelled;
+        break;
+      default:
+        statusFilter = null;
+    }
+    ref.read(activeTripFilterProvider.notifier).select(statusFilter);
   }
 
-  String _formatCurrency(double amount) {
-    final parts = amount.toStringAsFixed(2).split('.');
-    final whole = parts[0];
-    final dec = parts[1];
-    final reg = RegExp(r'(\d+?)(?=(\d{3})+(?!\d))');
-    final formattedWhole = whole.replaceAllMapped(reg, (Match m) => '${m[1]},');
-    return '₹$formattedWhole.$dec';
+  List<BookingItem> _filterBookings(List<BookingItem> bookings) {
+    switch (_selectedTabIndex) {
+      case 1:
+        return bookings.where((b) => b.isActive || b.canAccept).toList();
+      case 2:
+        return bookings.where((b) => b.status == BookingStatus.completed).toList();
+      case 3:
+        return bookings.where((b) => b.status == BookingStatus.cancelled).toList();
+      default:
+        return bookings;
+    }
+  }
+
+  void _navigateToBookingDetails(BookingItem booking) {
+    if (booking.status != BookingStatus.completed) return;
+    final earned = booking.fare.crewEarning ?? (booking.fare.effectiveFare * 0.85);
+    final fee = booking.fare.platformFee ?? (booking.fare.effectiveFare * 0.15);
+    final details = TripCompletedDetails(
+      tripId: booking.shortId,
+      bookingId: booking.id,
+      customerName: booking.customer?.fullName,
+      partnerName: widget.partnerName,
+      earnedAmount: earned,
+      pickupLocation: booking.displayPickup,
+      dropLocation: booking.dropoffAddress ?? 'Customer Drop-off',
+      timestampText: booking.relativeTime.isNotEmpty ? booking.relativeTime : 'Completed',
+      rideCategory: booking.serviceType == BookingServiceType.driver
+          ? 'Driver Trip'
+          : 'Mechanic Service',
+      distanceKm: booking.distanceKm ?? 0.0,
+      durationText: booking.durationMinutes != null && booking.durationMinutes! > 0
+          ? '${booking.durationMinutes} min'
+          : 'Completed',
+      tripFare: booking.fare.effectiveFare,
+      platformFee: fee,
+      paymentMethod: booking.fare.paymentMethod ?? 'Wallet Transfer',
+    );
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => TripCompletedScreen(
+          partnerType: widget.partnerType,
+          partnerName: widget.partnerName,
+          details: details,
+        ),
+      ),
+    );
   }
 
   void _showFilterModal() {
@@ -164,9 +200,10 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 const Text(
                   'Filter Trips',
                   style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    fontFamily: 'Microgramma',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A817F),
                   ),
                 ),
                 IconButton(
@@ -178,7 +215,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
             const SizedBox(height: 12),
             const Text(
               'Trip Type',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(fontFamily: 'Michroma', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1A817F)),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -192,7 +229,7 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
             const SizedBox(height: 16),
             const Text(
               'Vehicle Category',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
+              style: TextStyle(fontFamily: 'Michroma', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1A817F)),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -211,11 +248,11 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(ctx),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: const Color(0xFF1A817F),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('APPLY FILTERS', style: TextStyle(fontWeight: FontWeight.bold)),
+                child: const Text('APPLY FILTERS', style: TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.w900, fontSize: 13)),
               ),
             ),
           ],
@@ -231,14 +268,15 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       onSelected: (_) {},
       selectedColor: const Color(0xFFE8F5F1),
       labelStyle: TextStyle(
-        fontSize: 12.5,
+        fontFamily: 'Michroma',
+        fontSize: 10,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        color: isSelected ? AppColors.primaryMedium : AppColors.textSecondary,
+        color: isSelected ? const Color(0xFF1A817F) : AppColors.textSecondary,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: isSelected ? AppColors.primaryMedium : const Color(0xFFE5E7EB),
+          color: isSelected ? const Color(0xFF1A817F) : const Color(0xFFE5E7EB),
         ),
       ),
     );
@@ -260,15 +298,16 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
             const Text(
               'Trip Support & Assistance',
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
+                fontFamily: 'Microgramma',
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF1A817F),
               ),
             ),
             const SizedBox(height: 6),
             const Text(
               'Have an issue with route, payment, or passenger behavior? Connect with our 24/7 dedicated support desk.',
-              style: TextStyle(fontSize: 13, color: AppColors.textSecondary, height: 1.4),
+              style: TextStyle(fontFamily: 'Michroma', fontSize: 10.5, color: Color(0xFF7E9E97), height: 1.4),
             ),
             const SizedBox(height: 20),
             ListTile(
@@ -279,10 +318,10 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   color: Color(0xFFE8F5F1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.phone_rounded, color: AppColors.primaryMedium),
+                child: const Icon(Icons.phone_rounded, color: Color(0xFF1A817F)),
               ),
-              title: const Text('Call Partner Helpline', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-              subtitle: const Text('Toll Free: 1800-209-4455', style: TextStyle(fontSize: 12)),
+              title: const Text('Call Partner Helpline', style: TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.bold, fontSize: 12.5)),
+              subtitle: const Text('Toll Free: 1800-209-4455', style: TextStyle(fontFamily: 'Michroma', fontSize: 9.5)),
               trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
               onTap: () {
                 Navigator.pop(ctx);
@@ -300,10 +339,10 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                   color: Color(0xFFE8F5F1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.chat_bubble_outline_rounded, color: AppColors.primaryMedium),
+                child: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF1A817F)),
               ),
-              title: const Text('Live Support Chat', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-              subtitle: const Text('Average response time: 2 mins', style: TextStyle(fontSize: 12)),
+              title: const Text('Live Support Chat', style: TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.bold, fontSize: 12.5)),
+              subtitle: const Text('Average response time: 2 mins', style: TextStyle(fontFamily: 'Michroma', fontSize: 9.5)),
               trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
               onTap: () {
                 Navigator.pop(ctx);
@@ -318,537 +357,82 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     );
   }
 
-  void _showTripDetails(TripItem trip) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
-      backgroundColor: Colors.white,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Trip Details (${trip.id})',
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      trip.dateGroup,
-                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.textSecondary),
-                  onPressed: () => Navigator.pop(ctx),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF9FAFB),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE5E7EB)),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 4),
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF10B981),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Pickup Location', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                            const SizedBox(height: 2),
-                            Text(trip.pickup, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 4.5, top: 4, bottom: 4),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        width: 1,
-                        height: 22,
-                        color: const Color(0xFFCBD5E1),
-                      ),
-                    ),
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 4),
-                        width: 10,
-                        height: 10,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFEF4444),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Drop Location', style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
-                            const SizedBox(height: 2),
-                            Text(trip.drop, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Vehicle & Service', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                Text('${trip.vehicleType} • ${trip.tripType}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Fare Breakdown', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                Text(
-                  _formatCurrency(trip.fare),
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF0D5341)),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Payment Status', style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
-                Text(
-                  trip.isPaid ? 'Paid via Cash' : (trip.status == TripStatus.cancelled ? 'Cancelled' : 'Pending Payment'),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: trip.isPaid ? const Color(0xFF10B981) : (trip.status == TripStatus.cancelled ? const Color(0xFFEF4444) : AppColors.textPrimary),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Downloading receipt for ${trip.id}...')),
-                  );
-                },
-                icon: const Icon(Icons.download_rounded, size: 18, color: AppColors.primary),
-                label: const Text('DOWNLOAD RECEIPT', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppColors.primary),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final todayTrips = _getFilteredTrips('Today, 16 May 2026');
-    final yesterdayTrips = _getFilteredTrips('Yesterday, 15 May 2026');
+    final liveBookings = ref.watch(myBookingsProvider);
+    final allBookings = liveBookings.bookings;
+    final filteredBookings = _filterBookings(allBookings);
+    final completedCount =
+        allBookings.where((b) => b.status == BookingStatus.completed).length;
+    final upcomingCount =
+        allBookings.where((b) => b.isActive || b.canAccept).length;
+    final cancelledCount =
+        allBookings.where((b) => b.status == BookingStatus.cancelled).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FAF8),
+      backgroundColor: const Color(0xFFFBFDFB),
       appBar: _buildAppBar(),
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTabBar(),
-            const SizedBox(height: 14),
-            _buildSummaryStatsRow(),
-            const SizedBox(height: 14),
-            _buildMotivationBanner(),
-            const SizedBox(height: 16),
-            if (todayTrips.isNotEmpty || _selectedTabIndex == 0)
-              _buildTripSection(
-                title: 'Today, 16 May 2026',
-                tripCountText: '${todayTrips.length} Trips',
-                isExpanded: _isTodayExpanded,
-                onToggle: () {
-                  setState(() {
-                    _isTodayExpanded = !_isTodayExpanded;
-                  });
-                },
-                trips: todayTrips,
-              ),
-            if (todayTrips.isNotEmpty || _selectedTabIndex == 0)
-              const SizedBox(height: 14),
-            if (yesterdayTrips.isNotEmpty || _selectedTabIndex == 0)
-              _buildTripSection(
-                title: 'Yesterday, 15 May 2026',
-                tripCountText: '${yesterdayTrips.length} Trips',
-                isExpanded: _isYesterdayExpanded,
-                onToggle: () {
-                  setState(() {
-                    _isYesterdayExpanded = !_isYesterdayExpanded;
-                  });
-                },
-                trips: yesterdayTrips,
-              ),
-            if (yesterdayTrips.isNotEmpty || _selectedTabIndex == 0)
-              const SizedBox(height: 16),
-            _buildSupportCard(),
-            const SizedBox(height: 24),
-          ],
-        ),
-      ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary, size: 24),
-        onPressed: () {
-          if (widget.onBack != null) {
-            widget.onBack!();
-          } else if (Navigator.canPop(context)) {
-            Navigator.pop(context);
-          }
-        },
-      ),
-      centerTitle: true,
-      title: const Text(
-        'My Trips',
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontWeight: FontWeight.bold,
-          fontSize: 18,
-        ),
-      ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.filter_alt_outlined, color: AppColors.textPrimary, size: 24),
-          onPressed: _showFilterModal,
-        ),
-        const SizedBox(width: 4),
-      ],
-    );
-  }
-
-  Widget _buildTabBar() {
-    final tabs = ['All Trips', 'Upcoming', 'Completed', 'Cancelled'];
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(tabs.length, (index) {
-          final isSelected = _selectedTabIndex == index;
-          return InkWell(
-            onTap: () {
-              setState(() {
-                _selectedTabIndex = index;
-              });
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: isSelected ? const Color(0xFF0D5341) : Colors.transparent,
-                    width: 2.5,
-                  ),
-                ),
-              ),
-              child: Text(
-                tabs[index],
-                style: TextStyle(
-                  color: isSelected ? const Color(0xFF0D5341) : const Color(0xFF6B7280),
-                  fontSize: 13.5,
-                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                ),
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildSummaryStatsRow() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 24) / 4;
-
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildStatCard(
-              width: cardWidth,
-              icon: Icons.work_outline_rounded,
-              iconColor: const Color(0xFF0D5341),
-              iconBgColor: const Color(0xFFE8F5F1),
-              value: '350',
-              label: 'Total Trips',
-              footer: '↗ 18% vs last month',
-              footerColor: const Color(0xFF10B981),
-            ),
-            _buildStatCard(
-              width: cardWidth,
-              icon: Icons.check_circle_outline_rounded,
-              iconColor: const Color(0xFF0D5341),
-              iconBgColor: const Color(0xFFE8F5F1),
-              value: '325',
-              label: 'Completed',
-              footer: '92% Success rate',
-              footerColor: const Color(0xFF10B981),
-            ),
-            _buildStatCard(
-              width: cardWidth,
-              icon: Icons.access_time_rounded,
-              iconColor: const Color(0xFF0D5341),
-              iconBgColor: const Color(0xFFE8F5F1),
-              value: '18',
-              label: 'Upcoming',
-              footer: 'Next: 10:30 AM',
-              footerColor: const Color(0xFF10B981),
-            ),
-            _buildStatCard(
-              width: cardWidth,
-              icon: Icons.cancel_outlined,
-              iconColor: const Color(0xFFEF4444),
-              iconBgColor: const Color(0xFFFEE2E2),
-              value: '7',
-              label: 'Cancelled',
-              footer: '↓ 12% vs last month',
-              footerColor: const Color(0xFFEF4444),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildStatCard({
-    required double width,
-    required IconData icon,
-    required Color iconColor,
-    required Color iconBgColor,
-    required String value,
-    required String label,
-    required String footer,
-    required Color footerColor,
-  }) {
-    return Container(
-      width: width,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: iconBgColor,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: iconColor, size: 17),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 10.5,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF6B7280),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            footer,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 8.5,
-              fontWeight: FontWeight.w700,
-              color: footerColor,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMotivationBanner() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF00392F), Color(0xFF064E3B)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF00392F).withValues(alpha: 0.2),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.military_tech_rounded,
-              color: Color(0xFF6EE7B7),
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Keep going, ${widget.partnerName}!',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                const Text(
-                  'Complete 5 more trips this week and earn ₹500 extra bonus.',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 11,
-                    height: 1.3,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          Row(
-            mainAxisSize: MainAxisSize.min,
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(myBookingsProvider.notifier).refresh(),
+        color: const Color(0xFF1A817F),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.emoji_events_rounded,
-                  color: Color(0xFFFBBF24),
-                  size: 20,
-                ),
+              // 1. Tab Bar
+              _buildTabBar(),
+              const SizedBox(height: 14),
+
+              // 2. 4 Live Telemetry Metrics Cards
+              _buildLiveSummaryStatsRow(
+                total: allBookings.length,
+                completed: completedCount,
+                upcoming: upcomingCount,
+                cancelled: cancelledCount,
               ),
-              const SizedBox(width: 2),
-              const Icon(
-                Icons.chevron_right,
-                color: Colors.white70,
-                size: 20,
+              const SizedBox(height: 14),
+
+              // 3. Motivation Incentive Banner (Live Count)
+              _buildLiveMotivationBanner(completedCount),
+              const SizedBox(height: 16),
+
+              // 4. Live Bookings Section (Synced with GET /bookings/my)
+              _buildLiveBookingsSectionGroup(
+                title: _selectedTabIndex == 0
+                    ? 'Recent Trips'
+                    : ['All Trips', 'Upcoming Trips', 'Completed Trips', 'Cancelled Trips'][_selectedTabIndex],
+                tripCountText: '${filteredBookings.length} Trips',
+                isExpanded: _isSectionExpanded,
+                onToggle: () {
+                  setState(() {
+                    _isSectionExpanded = !_isSectionExpanded;
+                  });
+                },
+                bookings: filteredBookings,
+                isLoading: liveBookings.isLoading,
               ),
+              const SizedBox(height: 16),
+
+              // 5. Bottom Support Card
+              _buildSupportCard(),
+              const SizedBox(height: 24),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildTripSection({
+  // ── Live Bookings Section (Phase 3) ────────────────────────────────────────
+  Widget _buildLiveBookingsSectionGroup({
     required String title,
     required String tripCountText,
     required bool isExpanded,
     required VoidCallback onToggle,
-    required List<TripItem> trips,
+    required List<BookingItem> bookings,
+    required bool isLoading,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -864,9 +448,10 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 Text(
                   title,
                   style: const TextStyle(
+                    fontFamily: 'Microgramma',
                     fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A817F),
                   ),
                 ),
                 Row(
@@ -875,16 +460,17 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                     Text(
                       tripCountText,
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF0D5341),
+                        fontFamily: 'Michroma',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF10B981),
                       ),
                     ),
-                    const SizedBox(width: 2),
+                    const SizedBox(width: 4),
                     Icon(
-                      isExpanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                      isExpanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
                       size: 18,
-                      color: const Color(0xFF0D5341),
+                      color: const Color(0xFF10B981),
                     ),
                   ],
                 ),
@@ -894,219 +480,481 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
         ),
         if (isExpanded) ...[
           const SizedBox(height: 8),
-          ...trips.map((trip) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: _buildTripCard(trip),
-              )),
+          if (isLoading && bookings.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: ObCrewLoadingView(
+                backgroundColor: Colors.transparent,
+              ),
+            )
+          else if (bookings.isEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+              ),
+              child: const Center(
+                child: Text(
+                  'No trips found for this category',
+                  style: TextStyle(
+                    fontFamily: 'Michroma',
+                    fontSize: 10,
+                    color: Color(0xFF7E9E97),
+                  ),
+                ),
+              ),
+            )
+          else
+            ...bookings.map((b) => _buildLiveBookingCard(b)),
         ],
       ],
     );
   }
 
-  Widget _buildTripCard(TripItem trip) {
-    Color statusBg;
-    Color statusTextColor;
-    String statusLabel;
-    IconData iconData;
-    Color iconColor;
-    Color iconBgColor;
-
-    switch (trip.status) {
-      case TripStatus.upcoming:
-        statusBg = const Color(0xFFE0F2FE);
-        statusTextColor = const Color(0xFF0369A1);
-        statusLabel = 'Upcoming';
-        iconData = Icons.access_time_rounded;
-        iconColor = const Color(0xFF0D5341);
-        iconBgColor = const Color(0xFFE8F5F1);
-        break;
-      case TripStatus.completed:
-        statusBg = const Color(0xFFE8F5F1);
-        statusTextColor = const Color(0xFF0D5341);
-        statusLabel = 'Completed';
-        iconData = Icons.check_circle_outline_rounded;
-        iconColor = const Color(0xFF0D5341);
-        iconBgColor = const Color(0xFFE8F5F1);
-        break;
-      case TripStatus.cancelled:
-        statusBg = const Color(0xFFFEE2E2);
-        statusTextColor = const Color(0xFFEF4444);
-        statusLabel = 'Cancelled';
-        iconData = Icons.cancel_outlined;
-        iconColor = const Color(0xFFEF4444);
-        iconBgColor = const Color(0xFFFEE2E2);
-        break;
-    }
+  Widget _buildLiveBookingCard(BookingItem booking) {
+    final isCancelled = booking.status == BookingStatus.cancelled;
+    final isCompleted = booking.status == BookingStatus.completed;
+    final statusColor = isCancelled
+        ? const Color(0xFFEF4444)
+        : (isCompleted ? const Color(0xFF10B981) : const Color(0xFF2563EB));
+    final statusBg = isCancelled
+        ? const Color(0xFFFEE2E2)
+        : (isCompleted ? const Color(0xFFE8F8F0) : const Color(0xFFEFF6FF));
 
     return InkWell(
-      onTap: () => _showTripDetails(trip),
-      borderRadius: BorderRadius.circular(14),
+      onTap: () => _navigateToBookingDetails(booking),
+      borderRadius: BorderRadius.circular(16),
       child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE5E7EB)),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 6,
+              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              blurRadius: 8,
               offset: const Offset(0, 2),
             ),
           ],
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Top Row: Status Icon + Time + Status Badge
             Row(
               children: [
                 Container(
                   width: 30,
                   height: 30,
-                  decoration: BoxDecoration(
-                    color: iconBgColor,
-                    shape: BoxShape.circle,
+                  decoration: BoxDecoration(color: statusBg, shape: BoxShape.circle),
+                  child: Icon(
+                    isCancelled
+                        ? Icons.cancel_outlined
+                        : (isCompleted
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.access_time_rounded),
+                    color: statusColor,
+                    size: 17,
                   ),
-                  child: Icon(iconData, color: iconColor, size: 17),
                 ),
                 const SizedBox(width: 10),
                 Text(
-                  trip.time,
+                  booking.shortId,
                   style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    fontFamily: 'Microgramma',
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A817F),
                   ),
                 ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
                   decoration: BoxDecoration(
                     color: statusBg,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
-                    statusLabel,
+                    booking.status.displayName,
                     style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: statusTextColor,
+                      fontFamily: 'Michroma',
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w700,
+                      color: statusColor,
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-
-            // Route points (Pickup & Drop)
-            Row(
-              children: [
-                const SizedBox(width: 11),
-                Column(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF10B981),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    Container(
-                      width: 1.5,
-                      height: 16,
-                      color: const Color(0xFFCBD5E1),
-                    ),
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEF4444),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        trip.pickup,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        trip.drop,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            Text(
+              booking.displayPickup,
+              style: const TextStyle(
+                fontFamily: 'Michroma',
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1F2937),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 12),
-
-            // Bottom Row: Trip Type • Vehicle Type | Fare + Paid Badge + Chevron
+            if (booking.dropoffAddress != null && booking.dropoffAddress!.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                '→ ${booking.dropoffAddress!}',
+                style: const TextStyle(
+                  fontFamily: 'Michroma',
+                  fontSize: 9.5,
+                  color: Color(0xFF7E9E97),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+            const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${trip.tripType} • ${trip.vehicleType}',
+                  booking.relativeTime.isNotEmpty
+                      ? booking.relativeTime
+                      : booking.serviceType.rawValue,
                   style: const TextStyle(
-                    fontSize: 11.5,
-                    color: Color(0xFF6B7280),
-                    fontWeight: FontWeight.w500,
+                    fontFamily: 'Michroma',
+                    fontSize: 9,
+                    color: Color(0xFF94A3B8),
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          _formatCurrency(trip.fare),
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        if (trip.isPaid) ...[
-                          const SizedBox(height: 1),
-                          const Text(
-                            'Paid',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF10B981),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 20,
-                      color: Color(0xFF9CA3AF),
-                    ),
-                  ],
+                Text(
+                  isCompleted
+                      ? booking.fare.formattedCrewEarning
+                      : booking.fare.formattedFare,
+                  style: const TextStyle(
+                    fontFamily: 'Microgramma',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A817F),
+                  ),
                 ),
               ],
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF1F2937), size: 19),
+        onPressed: () {
+          if (widget.onBack != null) {
+            widget.onBack!();
+          } else if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          }
+        },
+      ),
+      centerTitle: true,
+      title: const Text(
+        'My Trip',
+        style: TextStyle(
+          fontFamily: 'Microgramma',
+          color: Color(0xFF1A817F),
+          fontWeight: FontWeight.w900,
+          fontSize: 18,
+          letterSpacing: 0.5,
+        ),
+      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.filter_alt_outlined, color: Color(0xFF1A817F), size: 24),
+          onPressed: _showFilterModal,
+        ),
+        const SizedBox(width: 4),
+      ],
+    );
+  }
+
+  Widget _buildTabBar() {
+    final tabs = ['All Trips', 'Upcoming', 'Completed', 'Cancelled'];
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.transparent,
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFE2EFEA), width: 1.2),
+        ),
+      ),
+      child: Row(
+        children: List.generate(tabs.length, (index) {
+          final isSelected = _selectedTabIndex == index;
+          return Expanded(
+            child: InkWell(
+              onTap: () => _onTabSelected(index),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isSelected ? const Color(0xFF1A817F) : Colors.transparent,
+                      width: 2.5,
+                    ),
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    tabs[index],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Michroma',
+                      fontSize: 10.5,
+                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                      color: isSelected ? const Color(0xFF1A817F) : const Color(0xFF9EABA7),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildLiveSummaryStatsRow({
+    required int total,
+    required int completed,
+    required int upcoming,
+    required int cancelled,
+  }) {
+    final successRate = total > 0 ? ((completed / total) * 100).round() : 0;
+    final cancelRate = total > 0 ? ((cancelled / total) * 100).round() : 0;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth = (constraints.maxWidth - 24) / 4;
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildStatCard(
+              width: cardWidth,
+              cubeColor: const Color(0xFF1A817F),
+              value: '$total',
+              label: 'Total Trips',
+              footer: 'All bookings',
+              footerColor: const Color(0xFF10B981),
+            ),
+            _buildStatCard(
+              width: cardWidth,
+              cubeColor: const Color(0xFF1A817F),
+              value: '$completed',
+              label: 'Completed',
+              footer: '$successRate% Success rate',
+              footerColor: const Color(0xFF10B981),
+            ),
+            _buildStatCard(
+              width: cardWidth,
+              cubeColor: const Color(0xFF1A817F),
+              value: '$upcoming',
+              label: 'Upcoming',
+              footer: upcoming > 0 ? 'Active now' : 'None active',
+              footerColor: const Color(0xFF10B981),
+            ),
+            _buildStatCard(
+              width: cardWidth,
+              cubeColor: const Color(0xFFEF4444),
+              value: '$cancelled',
+              label: 'Cancelled',
+              footer: '$cancelRate% cancel rate',
+              footerColor: const Color(0xFFEF4444),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildStatCard({
+    required double width,
+    required Color cubeColor,
+    required String value,
+    required String label,
+    required String footer,
+    required Color footerColor,
+  }) {
+    final isCancelled = cubeColor == const Color(0xFFEF4444);
+
+    return Container(
+      width: width,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFE2EFEA),
+          width: 1.1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1A817F).withValues(alpha: 0.02),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // 3D Isometric Cube badge
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: isCancelled ? const Color(0xFFFEE2E2) : const Color(0xFFE2F6EE),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: CustomPaint(
+                size: const Size(18, 18),
+                painter: IsometricCubePainter(
+                  primaryColor: isCancelled ? const Color(0xFFEF4444) : const Color(0xFF1A817F),
+                  secondaryColor: isCancelled ? const Color(0xFFB91C1C) : const Color(0xFF1A817F),
+                  topColor: isCancelled ? const Color(0xFFFCA5A5) : const Color(0xFF34D399),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'Microgramma',
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF1A817F),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Michroma',
+              fontSize: 8,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF7E9E97),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            footer,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Michroma',
+              fontSize: 6.8,
+              fontWeight: FontWeight.w700,
+              color: footerColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLiveMotivationBanner(int completedCount) {
+    final name = widget.partnerName.trim().isNotEmpty ? widget.partnerName.trim() : 'Partner';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1A817F), Color(0xFF1A817F)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1A817F).withValues(alpha: 0.25),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Crown circle badge
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.military_tech_rounded,
+              color: Color(0xFF6EE7B7),
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Keep going, $name!',
+                  style: const TextStyle(
+                    fontFamily: 'Microgramma',
+                    color: Colors.white,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  completedCount == 0
+                      ? 'Go online to accept your first trip and start earning.'
+                      : 'You have completed $completedCount ${completedCount == 1 ? 'trip' : 'trips'} on OBCREW.',
+                  style: const TextStyle(
+                    fontFamily: 'Michroma',
+                    color: Colors.white70,
+                    fontSize: 8.5,
+                    height: 1.3,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.emoji_events_rounded,
+              color: Color(0xFFFBBF24),
+              size: 22,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1117,12 +965,12 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 6,
+            color: const Color(0xFF1A817F).withValues(alpha: 0.02),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
@@ -1133,12 +981,12 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
             width: 38,
             height: 38,
             decoration: const BoxDecoration(
-              color: Color(0xFFE8F5F1),
+              color: Color(0xFFE2F6EE),
               shape: BoxShape.circle,
             ),
             child: const Icon(
-              Icons.support_agent_rounded,
-              color: Color(0xFF0D5341),
+              Icons.headset_mic_outlined,
+              color: Color(0xFF1A817F),
               size: 22,
             ),
           ),
@@ -1150,17 +998,19 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 Text(
                   'Need help with a trip?',
                   style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+                    fontFamily: 'Microgramma',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A817F),
                   ),
                 ),
-                SizedBox(height: 2),
+                SizedBox(height: 3),
                 Text(
                   'Our support team is here to help you.',
                   style: TextStyle(
-                    fontSize: 10.5,
-                    color: Color(0xFF6B7280),
+                    fontFamily: 'Michroma',
+                    fontSize: 8.5,
+                    color: Color(0xFF7E9E97),
                   ),
                 ),
               ],
@@ -1170,9 +1020,9 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
           OutlinedButton(
             onPressed: _showSupportModal,
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFFCBD5E1)),
+              side: const BorderSide(color: Color(0xFF1A817F), width: 1.1),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
@@ -1182,16 +1032,17 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
                 Text(
                   'Contact Support',
                   style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0D5341),
+                    fontFamily: 'Microgramma',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF1A817F),
                   ),
                 ),
-                SizedBox(width: 2),
+                SizedBox(width: 3),
                 Icon(
                   Icons.chevron_right,
-                  size: 16,
-                  color: Color(0xFF0D5341),
+                  size: 14,
+                  color: Color(0xFF1A817F),
                 ),
               ],
             ),
@@ -1201,4 +1052,3 @@ class _MyTripsScreenState extends State<MyTripsScreen> {
     );
   }
 }
-
