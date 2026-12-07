@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "264429038315-2uqck5gonc1iu832sepbcqo5u4mn772b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obcrew.app",
+            "certificate_hash": "5b6ee53e744dff4a58eca0d7e3a631a86d2a2456"
+          }
+        },
+        {
           "client_id": "264429038315-5r6lv1p6s9dkrakl9d5plr2dthpduus7.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -27,6 +35,22 @@
           "android_info": {
             "package_name": "obcrew.app",
             "certificate_hash": "a0b0918840629cb5399c637cf3fbbb00765d4862"
+          }
+        },
+        {
+          "client_id": "264429038315-n3b90icpdd8sn16n2rurlmd0paurkvu5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obcrew.app",
+            "certificate_hash": "e7fdbd172f99cd6bf386bd807462fb610c470daf"
+          }
+        },
+        {
+          "client_id": "264429038315-n7j7vt67ib1s7m49elempumkifkl6g65.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "obcrew.app",
+            "certificate_hash": "39b38b54578eb1dd5085ac86bd3ca0ed1750afae"
           }
         },
         {

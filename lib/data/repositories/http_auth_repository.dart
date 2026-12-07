@@ -1192,6 +1192,10 @@ class HttpAuthRepository implements AuthRepository {
         serverClientId:
             '264429038315-e9n28dm8ci4o2tm519r7c2l7hplg8ih0.apps.googleusercontent.com',
       );
+      // Clear any cached Google account so the Android account picker always appears.
+      try {
+        await googleSignIn.signOut();
+      } catch (_) {}
       final googleUser = await googleSignIn.signIn();
       if (googleUser == null) {
         throw const AuthException('Google sign-in was cancelled by the user.');
@@ -1654,6 +1658,13 @@ class HttpAuthRepository implements AuthRepository {
             .timeout(const Duration(seconds: 10));
       } catch (_) {}
     }
+
+    try {
+      await GoogleSignIn().signOut();
+    } catch (_) {}
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (_) {}
 
     await _clearSession();
   }

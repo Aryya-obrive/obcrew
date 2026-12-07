@@ -386,14 +386,6 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
 
                         const SizedBox(height: 16),
 
-                        // Rejection / Action Required Banner (when admin rejects KYC)
-                        if (kycState.hasRejectedDocuments ||
-                            kycState.kycStatus == 'REJECTED' ||
-                            kycState.kycStatus == 'ACTION_REQUIRED') ...[
-                          _buildRejectionBanner(kycState),
-                          const SizedBox(height: 14),
-                        ],
-
                         // Section Heading: "Required Documents"
                         const Text(
                           'Required Documents',
