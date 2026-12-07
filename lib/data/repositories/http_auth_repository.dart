@@ -380,6 +380,23 @@ class HttpAuthRepository implements AuthRepository {
     } catch (_) {}
   }
 
+  Future<void> _persistTokensFromBody(String body) async {
+    if (body.isEmpty) return;
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) {
+        final accessToken = decoded['accessToken']?.toString() ?? '';
+        final refreshToken = decoded['refreshToken']?.toString() ?? '';
+        if (accessToken.isNotEmpty && refreshToken.isNotEmpty) {
+          await _saveTokens(
+            accessToken: accessToken,
+            refreshToken: refreshToken,
+          );
+        }
+      }
+    } catch (_) {}
+  }
+
   Future<void> _saveUser(AuthUser user) async {
     try {
       await Future.wait([
@@ -936,6 +953,7 @@ class HttpAuthRepository implements AuthRepository {
       }
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
+        await _persistTokensFromBody(response.body);
         final savedUser = await getSavedUser();
         if (savedUser != null) {
           await _saveUser(savedUser.copyWith(role: normalized));
@@ -1040,7 +1058,7 @@ class HttpAuthRepository implements AuthRepository {
         // Also inform crew service of serviceType update if reachable
         try {
           final crewUri = Uri.parse('$_baseUrl/crew/profile/basic-info');
-          await _client.patch(
+          final crewRes = await _client.patch(
             crewUri,
             headers: headers,
             body: jsonEncode({
@@ -1050,6 +1068,9 @@ class HttpAuthRepository implements AuthRepository {
               'serviceType': serviceType.toUpperCase(),
             }),
           ).timeout(const Duration(seconds: 10));
+          if (crewRes.statusCode >= 200 && crewRes.statusCode < 300) {
+            await _persistTokensFromBody(crewRes.body);
+          }
         } catch (_) {}
 
         if (currentUser != null) {

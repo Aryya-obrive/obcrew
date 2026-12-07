@@ -153,7 +153,10 @@ class HttpProfileRepository implements ProfileRepository {
   }) async {
     final nameToUpdate = (fullName ?? _profile.fullName).trim();
     final emailToUpdate = (email ?? _profile.email).trim();
-    final role = _profile.partnerTypeLabel.toUpperCase().contains('MECHANIC')
+    final savedUser = await authRepository.getSavedUser();
+    final savedRole = savedUser?.role.trim().toUpperCase() ?? '';
+    final role = (savedRole == 'MECHANIC' ||
+            _profile.partnerTypeLabel.toUpperCase().contains('MECHANIC'))
         ? 'MECHANIC'
         : 'DRIVER';
 

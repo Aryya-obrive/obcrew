@@ -153,15 +153,17 @@ class _PartnerProfileDetailsScreenState
       if (phoneToSave.isNotEmpty) {
         ref.read(profileProvider.notifier).setPhoneNumber(phoneToSave);
       }
+      if (enteredEmail.isNotEmpty) {
+        ref.read(profileProvider.notifier).setEmail(enteredEmail);
+      }
       ref.read(dashboardProvider.notifier).setPartner(
             name: finalName,
             type: widget.partnerType,
           );
-      ref.read(profileProvider.notifier).updateDetails(
-        fullName: finalName,
-        phoneNumber: phoneToSave.isNotEmpty ? phoneToSave : null,
-        email: enteredEmail.isNotEmpty ? enteredEmail : null,
-      );
+      // updateBasicInfo() above already saved fullName, city, email, and serviceType
+      // on the backend; refreshProfile() syncs ProfileNotifier without triggering
+      // a duplicate PATCH /crew/profile/basic-info with stale partnerTypeLabel.
+      ref.read(profileProvider.notifier).refreshProfile();
     } catch (_) {}
 
     if (!mounted) return;
