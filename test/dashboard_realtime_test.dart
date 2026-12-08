@@ -1,15 +1,41 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:obcrew_app/domain/entities/agency_invite.dart';
 import 'package:obcrew_app/domain/entities/dashboard_data.dart';
 import 'package:obcrew_app/domain/entities/partner_type.dart';
+import 'package:obcrew_app/domain/repositories/duty_repository.dart';
 import 'package:obcrew_app/providers/dashboard_provider.dart';
+import 'package:obcrew_app/providers/duty_provider.dart';
+
+class _FakeDutyRepository implements DutyRepository {
+  bool _online = false;
+
+  @override
+  Future<List<AgencyInvite>> getAgencyInvites() async => const [];
+
+  @override
+  Future<bool> getDutyStatus() async => _online;
+
+  @override
+  Future<bool> respondToAgencyInvite({required String inviteId, required bool accept}) async => true;
+
+  @override
+  Future<bool> setDutyStatus({required bool isOnline}) async {
+    _online = isOnline;
+    return _online;
+  }
+}
 
 void main() {
   group('Real-Time Dashboard Telemetry Architecture Tests', () {
     late ProviderContainer container;
 
     setUp(() {
-      container = ProviderContainer();
+      container = ProviderContainer(
+        overrides: [
+          dutyRepositoryProvider.overrideWithValue(_FakeDutyRepository()),
+        ],
+      );
     });
 
     tearDown(() {

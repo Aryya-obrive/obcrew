@@ -6,81 +6,35 @@ import 'package:http/http.dart' as http;
 import '../../domain/entities/booking_models.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/booking_repository.dart';
-import 'http_auth_repository.dart';
+import '../services/crew_api_client.dart';
 
 /// Concrete HTTP repository for booking lifecycle operations.
 /// All endpoints require a valid Bearer access token.
 /// Single-retry on 401 using stored refresh token.
 class HttpBookingRepository implements BookingRepository {
-  final http.Client _client;
-  final AuthRepository _authRepository;
-  final String _baseUrl;
+  final CrewApiClient _api;
 
   HttpBookingRepository({
     http.Client? client,
     AuthRepository? authRepository,
     String? baseUrl,
-  })  : _client = client ?? http.Client(),
-        _authRepository = authRepository ?? HttpAuthRepository(),
-        _baseUrl = baseUrl ?? 'https://api.obpark.in';
+  }) : _api = CrewApiClient(
+          client: client,
+          authRepository: authRepository,
+          baseUrl: baseUrl,
+        );
 
-  /// Returns authorization headers, refreshing token on the fly if needed.
-  Future<Map<String, String>> _getHeaders({bool withJson = true}) async {
-    final token = await _authRepository.getSavedAccessToken();
-    return {
-      if (withJson) 'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-    };
-  }
+  String get _baseUrl => _api.baseUrl;
 
-  /// Performs a 401-retry GET request.
-  Future<http.Response> _get(Uri uri) async {
-    var headers = await _getHeaders(withJson: false);
-    var response = await _client
-        .get(uri, headers: headers)
-        .timeout(const Duration(seconds: 15));
-    if (response.statusCode == 401) {
-      final newTokens = await _authRepository.refreshToken();
-      if (newTokens != null) {
-        headers['Authorization'] = 'Bearer ${newTokens.accessToken}';
-        response = await _client
-            .get(uri, headers: headers)
-            .timeout(const Duration(seconds: 15));
-      }
-    }
-    return response;
-  }
+  Future<http.Response> _get(Uri uri) =>
+      _api.get(uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path);
 
-  /// Performs a 401-retry POST request with optional JSON body.
-  Future<http.Response> _post(Uri uri, {Map<String, dynamic>? body}) async {
-    var headers = await _getHeaders();
-    final encoded = body != null ? jsonEncode(body) : null;
-    var response = await _client
-        .post(uri, headers: headers, body: encoded)
-        .timeout(const Duration(seconds: 15));
-    if (response.statusCode == 401) {
-      final newTokens = await _authRepository.refreshToken();
-      if (newTokens != null) {
-        headers['Authorization'] = 'Bearer ${newTokens.accessToken}';
-        response = await _client
-            .post(uri, headers: headers, body: encoded)
-            .timeout(const Duration(seconds: 15));
-      }
-    }
-    return response;
-  }
+  Future<http.Response> _post(Uri uri, {Map<String, dynamic>? body}) =>
+      _api.post(uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path, body: body);
 
   /// Parses a backend error message from response body.
-  String _parseError(http.Response response, String fallback) {
-    try {
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final msg = data['message'];
-      if (msg is List) return msg.join(', ');
-      if (msg is String && msg.isNotEmpty) return msg;
-    } catch (_) {}
-    return fallback;
-  }
+  String _parseError(http.Response response, String fallback) =>
+      CrewApiClient.extractErrorMessage(response, fallback);
 
   /// Wraps a [BookingItem] from a successful JSON response.
   BookingItem _parseBooking(http.Response response, String context) {

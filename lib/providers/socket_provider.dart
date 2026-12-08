@@ -27,10 +27,11 @@ class CrewSocketCoordinator extends Notifier<void> {
   String? _activeCrewId;
   String? _activeJobId;
   bool _wasStreamingLocation = false;
+  Future<void> _syncChain = Future<void>.value();
 
   @override
   void build() {
-    ref.onDispose(_disposeAll);
+    ref.onDispose(() => unawaited(_disposeAll()));
 
     final userId = ref.watch(authNotifierProvider.select((s) => s.user?.id));
     final isOnline = ref.watch(dutyStateProvider.select((s) => s.isOnline));
@@ -43,17 +44,21 @@ class CrewSocketCoordinator extends Notifier<void> {
     );
 
     if (userId == null || userId.isEmpty) {
-      Future.microtask(_disposeAll);
+      _enqueueSync(_disposeAll);
       return;
     }
 
     _activeCrewId = userId;
     _activeJobId = activeJobId;
 
-    Future.microtask(() => _syncConnections(
+    _enqueueSync(() => _syncConnections(
           crewId: userId,
           shouldStreamLocation: isOnline || activeJobId != null,
         ));
+  }
+
+  void _enqueueSync(Future<void> Function() task) {
+    _syncChain = _syncChain.then((_) => task()).catchError((_) {});
   }
 
   Map<String, dynamic> _decodeJwtClaims(String token) {
@@ -102,11 +107,7 @@ class CrewSocketCoordinator extends Notifier<void> {
       _locationSocket.connect(crewId: effectiveCrewId, accessToken: token);
       _startLocationStreaming();
     } else {
-      if (_wasStreamingLocation) {
-        _wasStreamingLocation = false;
-        _locationSocket.emitGoOffline();
-      }
-      _stopLocationStreaming();
+      await _stopLocationStreamingWithOffline();
     }
   }
 
@@ -155,20 +156,22 @@ class CrewSocketCoordinator extends Notifier<void> {
     );
   }
 
-  void _stopLocationStreaming() {
+  Future<void> _stopLocationStreamingWithOffline() async {
     _gpsSub?.cancel();
     _gpsSub = null;
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
-    _locationSocket.disconnect();
-  }
-
-  void _disposeAll() {
     if (_wasStreamingLocation) {
       _wasStreamingLocation = false;
       _locationSocket.emitGoOffline();
+      // Allow the WebSocket frame to flush before tearing down the socket.
+      await Future<void>.delayed(const Duration(milliseconds: 150));
     }
-    _stopLocationStreaming();
+    _locationSocket.disconnect();
+  }
+
+  Future<void> _disposeAll() async {
+    await _stopLocationStreamingWithOffline();
     _notificationSocket.disconnect();
     unawaited(PushNotificationService.disposeListeners());
     _lastLocation = null;

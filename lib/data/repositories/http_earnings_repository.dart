@@ -5,16 +5,14 @@ import '../../domain/entities/earnings_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/earnings_repository.dart';
-import 'http_auth_repository.dart';
+import '../services/crew_api_client.dart';
 
 /// Real HTTP implementation of EarningsRepository.
 /// Integrates:
 ///  - GET /crew/wallet (balance, lifetime earnings, pending payout)
 ///  - GET /crew/wallet/history (booking-wise net earnings and platform fee)
 class HttpEarningsRepository implements EarningsRepository {
-  final http.Client _client;
-  final AuthRepository _authRepository;
-  final String _baseUrl;
+  final CrewApiClient _api;
 
   EarningsData? _latestData;
   final StreamController<EarningsData> _streamController =
@@ -38,37 +36,11 @@ class HttpEarningsRepository implements EarningsRepository {
     http.Client? client,
     AuthRepository? authRepository,
     String? baseUrl,
-  })  : _client = client ?? http.Client(),
-        _authRepository = authRepository ?? HttpAuthRepository(),
-        _baseUrl = baseUrl ?? 'https://api.obpark.in';
-
-  /// Returns authorization headers, refreshing token if needed.
-  Future<Map<String, String>> _getHeaders({bool withJson = true}) async {
-    final token = await _authRepository.getSavedAccessToken();
-    return {
-      if (withJson) 'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
-    };
-  }
-
-  /// Performs a 401-retry GET request.
-  Future<http.Response> _get(Uri uri) async {
-    var headers = await _getHeaders(withJson: false);
-    var response = await _client
-        .get(uri, headers: headers)
-        .timeout(const Duration(seconds: 15));
-    if (response.statusCode == 401) {
-      final newTokens = await _authRepository.refreshToken();
-      if (newTokens != null) {
-        headers['Authorization'] = 'Bearer ${newTokens.accessToken}';
-        response = await _client
-            .get(uri, headers: headers)
-            .timeout(const Duration(seconds: 15));
-      }
-    }
-    return response;
-  }
+  }) : _api = CrewApiClient(
+          client: client,
+          authRepository: authRepository,
+          baseUrl: baseUrl,
+        );
 
   @override
   Future<EarningsData> getEarnings({
@@ -174,12 +146,9 @@ class HttpEarningsRepository implements EarningsRepository {
     required PartnerType partnerType,
   }) async {
     try {
-      final walletUri = Uri.parse('$_baseUrl/crew/wallet');
-      final historyUri = Uri.parse('$_baseUrl/crew/wallet/history');
-
       final responses = await Future.wait([
-        _get(walletUri),
-        _get(historyUri),
+        _api.get('/crew/wallet'),
+        _api.get('/crew/wallet/history'),
       ]);
 
       final walletRes = responses[0];

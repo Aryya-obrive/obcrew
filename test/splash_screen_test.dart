@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obcrew_app/screens/splash_screen/splash_screen.dart';
 
@@ -21,16 +20,15 @@ void main() {
       // Verify fade and scale animations start
       await tester.pump(const Duration(milliseconds: 100));
 
-      // 1. Verify Background Image asset
+      // 1. Verify Background & Logo Image assets
       final imageFinder = find.byType(Image);
-      expect(imageFinder, findsOneWidget);
-      final Image bgImage = tester.widget(imageFinder);
-      expect((bgImage.image as AssetImage).assetName,
-          'assets/images/splash_screen.jpg');
-
-      // 2. Verify Center OBCREW SVG Logo
-      final svgFinder = find.byType(SvgPicture);
-      expect(svgFinder, findsOneWidget);
+      expect(imageFinder, findsNWidgets(2));
+      final images = tester.widgetList<Image>(imageFinder).toList();
+      final assetNames = images
+          .map((img) => (img.image as AssetImage).assetName)
+          .toList();
+      expect(assetNames, contains('assets/images/splash_screen.jpg'));
+      expect(assetNames, contains('assets/app logo/obcrew logo (2).png'));
 
       // 3. Verify Brand Name "OBCREW"
       expect(find.text('OBCREW'), findsOneWidget);

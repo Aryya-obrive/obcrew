@@ -5,6 +5,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 
+import '../repositories/http_auth_repository.dart';
+
 /// Decoded road-routing result from `obpark-maps` `GET /routing/directions`.
 class DirectionsResult {
   final List<LatLng> points;
@@ -21,8 +23,35 @@ class DirectionsResult {
 /// Fetches road route polylines and ETA metrics from `obpark-maps`.
 class RoutingService {
   final http.Client _client;
+  final Future<String?> Function()? _accessTokenProvider;
+  final Future<String?> Function()? _onUnauthorizedRefresh;
 
-  RoutingService({http.Client? client}) : _client = client ?? http.Client();
+  static Future<String?> _defaultAccessToken() async {
+    try {
+      return await HttpAuthRepository().getSavedAccessToken();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<String?> _defaultRefreshToken() async {
+    try {
+      final tokens = await HttpAuthRepository().refreshToken();
+      return tokens?.accessToken;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  RoutingService({
+    http.Client? client,
+    Future<String?> Function()? accessTokenProvider,
+    Future<String?> Function()? onUnauthorizedRefresh,
+  })  : _client = client ?? http.Client(),
+        _accessTokenProvider =
+            accessTokenProvider ?? (client == null ? _defaultAccessToken : null),
+        _onUnauthorizedRefresh =
+            onUnauthorizedRefresh ?? (client == null ? _defaultRefreshToken : null);
 
   String get _mapsBaseUrl {
     if (dotenv.isInitialized) {
@@ -81,9 +110,26 @@ class RoutingService {
         },
       );
 
-      final response = await _client
-          .get(uri, headers: {'Accept': 'application/json'})
-          .timeout(const Duration(seconds: 8));
+      Future<http.Response> sendRequest(String? token) {
+        return _client
+            .get(
+              uri,
+              headers: {
+                'Accept': 'application/json',
+                if (token != null && token.trim().isNotEmpty)
+                  'Authorization': 'Bearer ${token.trim()}',
+              },
+            )
+            .timeout(const Duration(seconds: 8));
+      }
+
+      var response = await sendRequest(await _accessTokenProvider?.call());
+      if (response.statusCode == 401 && _onUnauthorizedRefresh != null) {
+        final refreshed = await _onUnauthorizedRefresh();
+        if (refreshed != null && refreshed.trim().isNotEmpty) {
+          response = await sendRequest(refreshed);
+        }
+      }
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final decoded = jsonDecode(response.body);

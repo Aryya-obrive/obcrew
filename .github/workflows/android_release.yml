@@ -154,6 +154,8 @@ jobs:
             gradle-${{ runner.os }}-
 
       - name: Build Release APK
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
           for i in 1 2 3; do
             flutter build apk --release --android-skip-build-dependency-validation && exit 0
@@ -163,6 +165,8 @@ jobs:
           exit 1
 
       - name: Build Signed AAB (Play Store)
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
         run: |
           for i in 1 2 3; do
             flutter build appbundle --release --android-skip-build-dependency-validation && exit 0

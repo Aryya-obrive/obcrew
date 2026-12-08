@@ -41,13 +41,6 @@ class HttpProfileRepository implements ProfileRepository {
       final serverBank = kycData?['bankAccountNumberMasked'] as String?;
       if (serverBank != null && serverBank.trim().isNotEmpty) {
         bankMasked = serverBank.trim();
-      } else {
-        final cachedBank = cleanDigits.isNotEmpty
-            ? prefs.getString('obcrew_bank_acc_$cleanDigits')
-            : null;
-        if (cachedBank != null && cachedBank.length >= 4) {
-          bankMasked = '•••• ${cachedBank.substring(cachedBank.length - 4)}';
-        }
       }
 
       // Resolve name

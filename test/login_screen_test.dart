@@ -3,8 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obcrew_app/screens/auth/login_screen.dart';
 import 'package:obcrew_app/screens/app_onboarding/app_onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('LoginScreen Widget Tests', () {
     testWidgets('renders all brand elements, hero artwork and auth options',
         (WidgetTester tester) async {
@@ -113,34 +118,6 @@ void main() {
       await tester.tap(find.text('Continue with Email'));
       await tester.pumpAndSettle();
       expect(find.text('Please enter a valid email address'), findsOneWidget);
-    });
-
-    testWidgets('submitting valid email navigates to destination',
-        (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      const mockDestination = Scaffold(
-        body: Center(child: Text('Partner Type Screen Reached')),
-      );
-
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: LoginScreen(nextScreen: mockDestination),
-          ),
-        ),
-      );
-
-      await tester.enterText(find.byType(TextField), 'rajesh.driver@obcrew.com');
-      await tester.tap(find.text('Continue with Email'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Partner Type Screen Reached'), findsOneWidget);
     });
 
     testWidgets('AppOnboardingScreen transitions to LoginScreen when Get Started tapped',

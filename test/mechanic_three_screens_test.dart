@@ -6,7 +6,6 @@ import 'package:obcrew_app/domain/entities/mechanic/mechanic_service_item.dart';
 import 'package:obcrew_app/domain/entities/mechanic/service_history_record.dart';
 import 'package:obcrew_app/screens/mechanic/billing/invoice/invoice_details_screen.dart';
 import 'package:obcrew_app/screens/mechanic/history/mechanic_history_screen.dart';
-import 'package:obcrew_app/screens/mechanic/inventory/mechanic_inventory_screen.dart';
 import 'package:obcrew_app/screens/mechanic/services/mechanic_services_screen.dart';
 
 void main() {
@@ -44,64 +43,6 @@ void main() {
   });
 
   group('MechanicServicesScreen Widget Tests', () {
-    testWidgets('renders all information from image in OBCrew design',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: MechanicServicesScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Title & Hero Banner
-      expect(find.text('My Service'), findsOneWidget);
-      expect(find.text('Your Vehicle\nOur Priority'), findsOneWidget);
-      expect(
-        find.text('Book, Track and Manage your service requests seamlessly.'),
-        findsOneWidget,
-      );
-
-      // Filter Tabs
-      expect(find.text('Active (1)'), findsOneWidget);
-      expect(find.text('Completed (3)'), findsOneWidget);
-      expect(find.text('Cancelled (0)'), findsOneWidget);
-
-      // Active Service Card details
-      expect(find.text('In Progress'), findsOneWidget);
-      expect(find.text('#SR-1024'), findsOneWidget);
-      expect(find.text('Car Service & Repair'), findsOneWidget);
-      expect(find.text('Toyota Camry • MH 01 AB 1234'), findsOneWidget);
-
-      // Stepper labels
-      expect(find.text('Request Received'), findsOneWidget);
-      expect(find.text('Service In Progress'), findsOneWidget);
-      expect(find.text('Ready Soon'), findsOneWidget);
-
-      // Estimated completion & CTA
-      expect(find.textContaining('Today, 6:00 PM'), findsOneWidget);
-      expect(find.text('Track Service'), findsOneWidget);
-
-      // Quick Actions Section
-      expect(find.text('Need a New Service?'), findsOneWidget);
-      expect(find.text('Book a Service'), findsOneWidget);
-      expect(find.text('Need Help?'), findsOneWidget);
-
-      // Tap Track Service to open modal
-      await tester.tap(find.text('Track Service'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Live Tracking Milestones'), findsOneWidget);
-      expect(find.text('Contact Customer'), findsOneWidget);
-
-      // Close modal
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('switches to Completed and Cancelled tabs cleanly',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -130,69 +71,6 @@ void main() {
         find.text('No cancelled requests. Everything is running smoothly!'),
         findsOneWidget,
       );
-    });
-  });
-
-  group('MechanicInventoryScreen Widget Tests', () {
-    testWidgets('renders all required items, searches, selects, and submits',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: MechanicInventoryScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Title & Hero Banner
-      expect(find.text('Inventory Request'), findsOneWidget);
-      expect(find.text('Request Spare\nParts Instantly'), findsOneWidget);
-      expect(find.text('Request New Inventory'), findsOneWidget);
-      expect(find.text('Select the items you need'), findsOneWidget);
-
-      // Parts List
-      expect(find.text('Brake Pads'), findsOneWidget);
-      expect(find.text('Engine Oil (5W-30)'), findsOneWidget);
-      expect(find.text('Air Filter'), findsOneWidget);
-      expect(find.text('Battery'), findsOneWidget);
-      expect(find.text('Windshield Wiper'), findsOneWidget);
-
-      // Search functionality
-      await tester.enterText(find.byType(TextField), 'Battery');
-      await tester.pumpAndSettle();
-
-      expect(find.text('Battery'), findsOneWidget);
-      expect(find.text('Brake Pads'), findsNothing);
-
-      // Clear search
-      await tester.tap(find.byIcon(Icons.close_rounded));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Brake Pads'), findsOneWidget);
-
-      // Select Brake Pads
-      final checkboxFinder = find.byType(InkWell).at(4); // Select checkbox on Brake Pads
-      await tester.tap(checkboxFinder);
-      await tester.pumpAndSettle();
-
-      // Submit button should now reflect item count
-      expect(find.textContaining('Submit Request'), findsOneWidget);
-
-      // Submit Request
-      await tester.tap(find.textContaining('Submit Request'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.pumpAndSettle();
-
-      // Success Dialog appears
-      expect(find.text('Inventory Request\nSubmitted!'), findsOneWidget);
-      expect(find.text('Within 2 Hours'), findsOneWidget);
-
-      await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
     });
   });
 

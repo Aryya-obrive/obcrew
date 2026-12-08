@@ -618,39 +618,39 @@ class HttpAuthRepository implements AuthRepository {
     return null;
   }
 
+  Map<String, String> _authHeaders(String bearerToken, {bool withJson = true}) => {
+        'Authorization': 'Bearer $bearerToken',
+        if (withJson) 'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      };
+
+  Future<http.Response> _runWithAuthRefresh(
+    String initialToken,
+    Future<http.Response> Function(String bearerToken) requestFn,
+  ) async {
+    var response = await requestFn(initialToken);
+    if (response.statusCode == 401) {
+      final newTokens = await refreshToken();
+      if (newTokens != null) {
+        response = await requestFn(newTokens.accessToken);
+      }
+    }
+    return response;
+  }
+
   @override
   Future<AuthUser?> getCrewProfile() async {
-    var token = await getSavedAccessToken();
+    final token = await getSavedAccessToken();
     if (token == null || token.isEmpty) return null;
 
     final uri = Uri.parse('$_baseUrl/crew/profile/me');
     try {
-      var response = await _client
-          .get(
-            uri,
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Accept': 'application/json',
-            },
-          )
-          .timeout(const Duration(seconds: 25));
-
-      // Attempt auto-refresh on 401
-      if (response.statusCode == 401) {
-        final newTokens = await refreshToken();
-        if (newTokens != null) {
-          token = newTokens.accessToken;
-          response = await _client
-              .get(
-                uri,
-                headers: {
-                  'Authorization': 'Bearer $token',
-                  'Accept': 'application/json',
-                },
-              )
-              .timeout(const Duration(seconds: 25));
-        }
-      }
+      final response = await _runWithAuthRefresh(
+        token,
+        (bearer) => _client
+            .get(uri, headers: _authHeaders(bearer, withJson: false))
+            .timeout(const Duration(seconds: 25)),
+      );
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -676,36 +676,17 @@ class HttpAuthRepository implements AuthRepository {
 
   @override
   Future<AuthUser?> getBaseProfile() async {
-    var token = await getSavedAccessToken();
+    final token = await getSavedAccessToken();
     if (token == null || token.isEmpty) return null;
 
     final uri = Uri.parse('$_baseUrl/profile');
     try {
-      var response = await _client
-          .get(
-            uri,
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Accept': 'application/json',
-            },
-          )
-          .timeout(const Duration(seconds: 20));
-
-      if (response.statusCode == 401) {
-        final newTokens = await refreshToken();
-        if (newTokens != null) {
-          token = newTokens.accessToken;
-          response = await _client
-              .get(
-                uri,
-                headers: {
-                  'Authorization': 'Bearer $token',
-                  'Accept': 'application/json',
-                },
-              )
-              .timeout(const Duration(seconds: 20));
-        }
-      }
+      final response = await _runWithAuthRefresh(
+        token,
+        (bearer) => _client
+            .get(uri, headers: _authHeaders(bearer, withJson: false))
+            .timeout(const Duration(seconds: 20)),
+      );
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final decoded = jsonDecode(response.body);
@@ -744,36 +725,17 @@ class HttpAuthRepository implements AuthRepository {
 
   @override
   Future<String?> getProfilePhotoUrl() async {
-    var token = await getSavedAccessToken();
+    final token = await getSavedAccessToken();
     if (token == null || token.isEmpty) return null;
 
     final uri = Uri.parse('$_baseUrl/profile/photo');
     try {
-      var response = await _client
-          .get(
-            uri,
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Accept': 'application/json',
-            },
-          )
-          .timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 401) {
-        final newTokens = await refreshToken();
-        if (newTokens != null) {
-          token = newTokens.accessToken;
-          response = await _client
-              .get(
-                uri,
-                headers: {
-                  'Authorization': 'Bearer $token',
-                  'Accept': 'application/json',
-                },
-              )
-              .timeout(const Duration(seconds: 15));
-        }
-      }
+      final response = await _runWithAuthRefresh(
+        token,
+        (bearer) => _client
+            .get(uri, headers: _authHeaders(bearer, withJson: false))
+            .timeout(const Duration(seconds: 15)),
+      );
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final decoded = jsonDecode(response.body);
@@ -835,13 +797,7 @@ class HttpAuthRepository implements AuthRepository {
       return http.Response.fromStream(streamed);
     }
 
-    var response = await send(token);
-    if (response.statusCode == 401) {
-      final newTokens = await refreshToken();
-      if (newTokens != null) {
-        response = await send(newTokens.accessToken);
-      }
-    }
+    final response = await _runWithAuthRefresh(token, send);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       try {
@@ -882,30 +838,12 @@ class HttpAuthRepository implements AuthRepository {
 
     final uri = Uri.parse('$_baseUrl/profile/photo');
     try {
-      var response = await _client
-          .delete(
-            uri,
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Accept': 'application/json',
-            },
-          )
-          .timeout(const Duration(seconds: 15));
-
-      if (response.statusCode == 401) {
-        final newTokens = await refreshToken();
-        if (newTokens != null) {
-          response = await _client
-              .delete(
-                uri,
-                headers: {
-                  'Authorization': 'Bearer ${newTokens.accessToken}',
-                  'Accept': 'application/json',
-                },
-              )
-              .timeout(const Duration(seconds: 15));
-        }
-      }
+      final response = await _runWithAuthRefresh(
+        token,
+        (bearer) => _client
+            .delete(uri, headers: _authHeaders(bearer, withJson: false))
+            .timeout(const Duration(seconds: 15)),
+      );
 
       return response.statusCode >= 200 && response.statusCode < 300;
     } catch (_) {
@@ -915,42 +853,22 @@ class HttpAuthRepository implements AuthRepository {
 
   @override
   Future<bool> initCrewProfile({required String serviceType}) async {
-    var token = await getSavedAccessToken();
+    final token = await getSavedAccessToken();
     if (token == null || token.isEmpty) return false;
 
     final uri = Uri.parse('$_baseUrl/crew/profile');
     final normalized = serviceType.toUpperCase();
     try {
-      var response = await _client
-          .post(
-            uri,
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
-            body: jsonEncode({'serviceType': normalized}),
-          )
-          .timeout(const Duration(seconds: 20));
-
-      // Retry once on 401 using refreshed token
-      if (response.statusCode == 401) {
-        final retryTokens = await refreshToken();
-        if (retryTokens != null) {
-          token = retryTokens.accessToken;
-          response = await _client
-              .post(
-                uri,
-                headers: {
-                  'Authorization': 'Bearer $token',
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json',
-                },
-                body: jsonEncode({'serviceType': normalized}),
-              )
-              .timeout(const Duration(seconds: 20));
-        }
-      }
+      final response = await _runWithAuthRefresh(
+        token,
+        (bearer) => _client
+            .post(
+              uri,
+              headers: _authHeaders(bearer),
+              body: jsonEncode({'serviceType': normalized}),
+            )
+            .timeout(const Duration(seconds: 20)),
+      );
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         await _persistTokensFromBody(response.body);
@@ -1007,11 +925,6 @@ class HttpAuthRepository implements AuthRepository {
     final shouldSendEmailInBasicPatch = existingEmail.isEmpty ||
         finalEmail.toLowerCase() == existingEmail.toLowerCase();
     final profileUri = Uri.parse('$_baseUrl/profile');
-    final headers = {
-      'Authorization': 'Bearer $token',
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
 
     final profilePayload = <String, dynamic>{
       'firstName': firstName,
@@ -1021,30 +934,21 @@ class HttpAuthRepository implements AuthRepository {
         'email': finalEmail,
     };
 
+    var activeToken = token;
     try {
-      var response = await _client
-          .patch(
-            profileUri,
-            headers: headers,
-            body: jsonEncode(profilePayload),
-          )
-          .timeout(const Duration(seconds: 25));
-
-      // Retry once on 401 using refreshed token
-      if (response.statusCode == 401) {
-        final retryTokens = await refreshToken();
-        if (retryTokens != null) {
-          token = retryTokens.accessToken;
-          headers['Authorization'] = 'Bearer $token';
-          response = await _client
+      final response = await _runWithAuthRefresh(
+        token,
+        (bearer) {
+          activeToken = bearer;
+          return _client
               .patch(
                 profileUri,
-                headers: headers,
+                headers: _authHeaders(bearer),
                 body: jsonEncode(profilePayload),
               )
               .timeout(const Duration(seconds: 25));
-        }
-      }
+        },
+      );
 
       // Handle duplicate email collision
       if (response.statusCode == 409) {
@@ -1060,7 +964,7 @@ class HttpAuthRepository implements AuthRepository {
           final crewUri = Uri.parse('$_baseUrl/crew/profile/basic-info');
           final crewRes = await _client.patch(
             crewUri,
-            headers: headers,
+            headers: _authHeaders(activeToken),
             body: jsonEncode({
               'fullName': fullName.trim(),
               'city': city.trim(),
@@ -1428,13 +1332,7 @@ class HttpAuthRepository implements AuthRepository {
         )
         .timeout(const Duration(seconds: 20));
 
-    var response = await send(token);
-    if (response.statusCode == 401) {
-      final refreshed = await refreshToken();
-      if (refreshed != null) {
-        response = await send(refreshed.accessToken);
-      }
-    }
+    final response = await _runWithAuthRefresh(token, send);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return true;
@@ -1485,13 +1383,7 @@ class HttpAuthRepository implements AuthRepository {
         )
         .timeout(const Duration(seconds: 20));
 
-    var response = await send(token);
-    if (response.statusCode == 401) {
-      final refreshed = await refreshToken();
-      if (refreshed != null) {
-        response = await send(refreshed.accessToken);
-      }
-    }
+    final response = await _runWithAuthRefresh(token, send);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       final saved = await getSavedUser();
@@ -1532,13 +1424,7 @@ class HttpAuthRepository implements AuthRepository {
         )
         .timeout(const Duration(seconds: 20));
 
-    var response = await send(token);
-    if (response.statusCode == 401) {
-      final refreshed = await refreshToken();
-      if (refreshed != null) {
-        response = await send(refreshed.accessToken);
-      }
-    }
+    final response = await _runWithAuthRefresh(token, send);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return true;
@@ -1576,13 +1462,7 @@ class HttpAuthRepository implements AuthRepository {
         )
         .timeout(const Duration(seconds: 20));
 
-    var response = await send(token);
-    if (response.statusCode == 401) {
-      final refreshed = await refreshToken();
-      if (refreshed != null) {
-        response = await send(refreshed.accessToken);
-      }
-    }
+    final response = await _runWithAuthRefresh(token, send);
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       final saved = await getSavedUser();
@@ -1603,23 +1483,12 @@ class HttpAuthRepository implements AuthRepository {
     if (token == null || token.isEmpty) return null;
     final uri = Uri.parse('$_baseUrl/users/me');
     try {
-      var response = await _client
-          .get(uri, headers: {
-            'Authorization': 'Bearer $token',
-            'Accept': 'application/json',
-          })
-          .timeout(const Duration(seconds: 15));
-      if (response.statusCode == 401) {
-        final refreshed = await refreshToken();
-        if (refreshed != null) {
-          response = await _client
-              .get(uri, headers: {
-                'Authorization': 'Bearer ${refreshed.accessToken}',
-                'Accept': 'application/json',
-              })
-              .timeout(const Duration(seconds: 15));
-        }
-      }
+      final response = await _runWithAuthRefresh(
+        token,
+        (bearer) => _client
+            .get(uri, headers: _authHeaders(bearer, withJson: false))
+            .timeout(const Duration(seconds: 15)),
+      );
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final decoded = jsonDecode(response.body);
         if (decoded is Map<String, dynamic>) return decoded;
