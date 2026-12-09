@@ -12,30 +12,47 @@ class AuthState {
   final AuthStatus status;
   final AuthUser? user;
   final String? errorMessage;
+  final String? pendingFirebaseIdToken;
 
   const AuthState({
     this.status = AuthStatus.initial,
     this.user,
     this.errorMessage,
+    this.pendingFirebaseIdToken,
   });
 
   bool get isLoading => status == AuthStatus.loading;
   bool get isAuthenticated =>
       status == AuthStatus.authenticated && user != null;
   bool get hasError => status == AuthStatus.error && errorMessage != null;
+  bool get hasPendingFirebaseToken =>
+      pendingFirebaseIdToken != null && pendingFirebaseIdToken!.isNotEmpty;
 
   factory AuthState.initial() => const AuthState(status: AuthStatus.initial);
 
-  factory AuthState.loading() => const AuthState(status: AuthStatus.loading);
+  factory AuthState.loading({String? pendingFirebaseIdToken}) => AuthState(
+        status: AuthStatus.loading,
+        pendingFirebaseIdToken: pendingFirebaseIdToken,
+      );
 
   factory AuthState.authenticated(AuthUser user) =>
       AuthState(status: AuthStatus.authenticated, user: user);
 
-  factory AuthState.unauthenticated() =>
-      const AuthState(status: AuthStatus.unauthenticated);
+  factory AuthState.unauthenticated({String? pendingFirebaseIdToken}) =>
+      AuthState(
+        status: AuthStatus.unauthenticated,
+        pendingFirebaseIdToken: pendingFirebaseIdToken,
+      );
 
-  factory AuthState.error(String message) =>
-      AuthState(status: AuthStatus.error, errorMessage: message);
+  factory AuthState.error(
+    String message, {
+    String? pendingFirebaseIdToken,
+  }) =>
+      AuthState(
+        status: AuthStatus.error,
+        errorMessage: message,
+        pendingFirebaseIdToken: pendingFirebaseIdToken,
+      );
 }
 
 /// Dependency injection provider for [AuthRepository].
@@ -279,6 +296,79 @@ class AuthNotifier extends Notifier<AuthState> {
       state = const AuthState(
         status: AuthStatus.error,
         errorMessage: 'OTP verification failed. Please try again.',
+      );
+      return false;
+    }
+  }
+
+  /// Authenticates with Google + Firebase and holds the token until the user
+  /// chooses Driver or Mechanic on the role selection screen.
+  Future<bool> startGoogleAuthForRoleSelection() async {
+    state = AuthState.loading();
+    try {
+      final repo = ref.read(authRepositoryProvider);
+      final idToken = await repo.authenticateGoogleWithFirebase();
+      state = AuthState.unauthenticated(pendingFirebaseIdToken: idToken);
+      return true;
+    } on AuthException catch (e) {
+      state = AuthState.error(e.message);
+      return false;
+    } catch (e) {
+      state = AuthState.error('Google sign-in error: $e');
+      return false;
+    }
+  }
+
+  /// Authenticates with Email + Password in Firebase and holds the token until
+  /// the user chooses Driver or Mechanic on the role selection screen.
+  Future<bool> startEmailAuthForRoleSelection({
+    required String email,
+    required String password,
+  }) async {
+    state = AuthState.loading();
+    try {
+      final repo = ref.read(authRepositoryProvider);
+      final idToken = await repo.authenticateEmailWithFirebase(
+        email: email,
+        password: password,
+      );
+      state = AuthState.unauthenticated(pendingFirebaseIdToken: idToken);
+      return true;
+    } on AuthException catch (e) {
+      state = AuthState.error(e.message);
+      return false;
+    } catch (e) {
+      state = AuthState.error('Email login error: $e');
+      return false;
+    }
+  }
+
+  /// Exchanges the held Firebase ID token together with the selected role
+  /// (`DRIVER` or `MECHANIC`) via `POST /auth/login`.
+  Future<bool> completeFirebaseLoginWithRole({required String role}) async {
+    final token = state.pendingFirebaseIdToken;
+    if (token == null || token.isEmpty) {
+      state = AuthState.error('Session expired. Please sign in again.');
+      return false;
+    }
+
+    state = AuthState.loading(pendingFirebaseIdToken: token);
+    try {
+      final repo = ref.read(authRepositoryProvider);
+      final response = await repo.loginWithFirebaseToken(
+        firebaseIdToken: token,
+        targetRole: role,
+      );
+      state = AuthState.authenticated(response.user);
+      return true;
+    } on AuthException catch (e) {
+      // Keep pendingFirebaseIdToken so user can switch role card on 403 conflict.
+      state = AuthState.error(e.message, pendingFirebaseIdToken: token);
+      return false;
+    } catch (e) {
+      state = AuthState.error(
+        'Login failed: $e',
+        pendingFirebaseIdToken: token,
       );
       return false;
     }

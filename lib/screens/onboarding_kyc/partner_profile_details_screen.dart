@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,6 +64,21 @@ class _PartnerProfileDetailsScreenState
   void initState() {
     super.initState();
     _loadLoggedInPhone();
+    _prefillLoggedInEmail();
+  }
+
+  void _prefillLoggedInEmail() {
+    final authEmail = ref.read(authNotifierProvider).user?.email?.trim();
+    String? firebaseEmail;
+    try {
+      firebaseEmail = FirebaseAuth.instance.currentUser?.email?.trim();
+    } catch (_) {}
+    final email = (authEmail != null && authEmail.isNotEmpty)
+        ? authEmail
+        : firebaseEmail;
+    if (email != null && email.isNotEmpty && _emailController.text.isEmpty) {
+      _emailController.text = email;
+    }
   }
 
   Future<void> _loadLoggedInPhone() async {

@@ -204,11 +204,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       });
       final success = await ref
           .read(authNotifierProvider.notifier)
-          .loginWithGoogle(role: 'DRIVER');
+          .startGoogleAuthForRoleSelection();
       if (!mounted) return;
       setState(() => _isLoading = false);
       if (success) {
-        await _proceedToNextScreen();
+        Navigator.of(context).pushReplacement(
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) =>
+                const ChoosePartnerTypeScreen(),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+            transitionDuration: const Duration(milliseconds: 450),
+          ),
+        );
       } else {
         final err = ref.read(authNotifierProvider).errorMessage;
         setState(() {
@@ -346,16 +356,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                           final success = await ref
                               .read(authNotifierProvider.notifier)
-                              .loginWithEmailPassword(
+                              .startEmailAuthForRoleSelection(
                                 email: email,
                                 password: pass,
-                                role: 'DRIVER',
                               );
 
                           if (!mounted) return;
                           if (success) {
                             if (ctx.mounted) Navigator.pop(ctx);
-                            await _proceedToNextScreen();
+                            Navigator.of(context).pushReplacement(
+                              PageRouteBuilder(
+                                pageBuilder:
+                                    (context, animation, secondaryAnimation) =>
+                                        const ChoosePartnerTypeScreen(),
+                                transitionsBuilder: (context, animation,
+                                    secondaryAnimation, child) {
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  );
+                                },
+                                transitionDuration:
+                                    const Duration(milliseconds: 450),
+                              ),
+                            );
                           } else {
                             final err =
                                 ref.read(authNotifierProvider).errorMessage;

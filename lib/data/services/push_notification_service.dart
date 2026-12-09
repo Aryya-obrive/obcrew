@@ -4,9 +4,12 @@ import 'dart:convert';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/entities/booking_models.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/booking_provider.dart';
 import '../../providers/notification_provider.dart';
 import 'crew_socket_service.dart';
@@ -40,12 +43,29 @@ BookingItem? parseFcmJobOffer(Map<String, dynamic> data) {
 /// Manages Firebase Cloud Messaging (FCM) device token registration and
 /// foreground / background / terminated push notification handling.
 class PushNotificationService {
+  static const String _cacheKey = 'obcrew_fcm_registered_key_v1';
   static bool _listenersAttached = false;
   static bool _initialMessageChecked = false;
-  static String? _lastRegisteredToken;
+  static String? _lastRegisteredKey;
   static StreamSubscription<String>? _tokenRefreshSub;
   static StreamSubscription<RemoteMessage>? _onMessageSub;
   static StreamSubscription<RemoteMessage>? _onOpenedAppSub;
+
+  static String get _apiBaseUrl {
+    if (dotenv.isInitialized) {
+      final url = dotenv.maybeGet('OBPARK_API_BASE_URL')?.trim();
+      if (url != null && url.isNotEmpty) {
+        return url.replaceAll(RegExp(r'/+$'), '');
+      }
+    }
+    return 'https://api.obpark.in';
+  }
+
+  static String _buildRegistrationKey({
+    required String userId,
+    required String token,
+  }) =>
+      '$_apiBaseUrl|$userId|$token';
 
   static String get _platformName {
     if (defaultTargetPlatform == TargetPlatform.iOS ||
@@ -62,20 +82,40 @@ class PushNotificationService {
       if (Firebase.apps.isEmpty) return;
 
       final messaging = FirebaseMessaging.instance;
-      await messaging.requestPermission(
+      final settings = await messaging.requestPermission(
         alert: true,
         badge: true,
         sound: true,
       );
+      debugPrint(
+        '[OBCrew FCM] Permission status=${settings.authorizationStatus.name}',
+      );
 
+      final userId = ref.read(authNotifierProvider).user?.id.trim() ?? '';
       final token = await messaging.getToken();
-      if (token != null && token.isNotEmpty && token != _lastRegisteredToken) {
-        final ok = await ref.read(notificationRepositoryProvider).registerDeviceToken(
-              fcmToken: token,
-              platform: _platformName,
-            );
-        if (ok) {
-          _lastRegisteredToken = token;
+      debugPrint(
+        '[OBCrew FCM] getToken=${token == null ? "null" : "len=${token.length}"} userId=$userId',
+      );
+      if (token != null && token.isNotEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        final cachedKey = _lastRegisteredKey ?? prefs.getString(_cacheKey);
+        final currentKey = _buildRegistrationKey(userId: userId, token: token);
+        debugPrint(
+          '[OBCrew FCM] tokenCacheMatch=${currentKey == cachedKey} baseUrl=$_apiBaseUrl',
+        );
+
+        if (currentKey != cachedKey) {
+          final ok = await ref.read(notificationRepositoryProvider).registerDeviceToken(
+                fcmToken: token,
+                platform: _platformName,
+              );
+          debugPrint(
+            '[OBCrew FCM] POST /notifications/device-token ok=$ok baseUrl=$_apiBaseUrl userId=$userId',
+          );
+          if (ok) {
+            _lastRegisteredKey = currentKey;
+            await prefs.setString(_cacheKey, currentKey);
+          }
         }
       }
 
@@ -85,6 +125,7 @@ class PushNotificationService {
         _tokenRefreshSub = messaging.onTokenRefresh.listen((newToken) async {
           if (newToken.isEmpty) return;
           try {
+            final uid = ref.read(authNotifierProvider).user?.id.trim() ?? '';
             final ok = await ref
                 .read(notificationRepositoryProvider)
                 .registerDeviceToken(
@@ -92,7 +133,10 @@ class PushNotificationService {
                   platform: _platformName,
                 );
             if (ok) {
-              _lastRegisteredToken = newToken;
+              final key = _buildRegistrationKey(userId: uid, token: newToken);
+              _lastRegisteredKey = key;
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setString(_cacheKey, key);
             }
           } catch (_) {}
         });
@@ -144,6 +188,6 @@ class PushNotificationService {
     _onMessageSub = null;
     _onOpenedAppSub = null;
     _listenersAttached = false;
-    _lastRegisteredToken = null;
+    _lastRegisteredKey = null;
   }
 }

@@ -280,15 +280,33 @@ class CrewNotificationSocketService {
       debugPrint('[OBCrew Socket] notification event=$event data=$data');
     });
 
+    final recentNotificationKeys = <String>[];
+    bool markSeenIfNew(String key) {
+      if (key.isEmpty) return true;
+      if (recentNotificationKeys.contains(key)) return false;
+      recentNotificationKeys.add(key);
+      if (recentNotificationKeys.length > 50) {
+        recentNotificationKeys.removeAt(0);
+      }
+      return true;
+    }
+
     void handleNotification(dynamic raw) {
+      if (raw is Map && raw['id'] != null) {
+        if (!markSeenIfNew('id:${raw['id']}')) return;
+      }
       final offer = parseNewJobOfferNotification(raw);
       if (offer != null) {
+        if (!markSeenIfNew('offer:${offer.id}')) return;
         debugPrint('[OBCrew Socket] Received NEW_JOB_OFFER: ${offer.shortId}');
         onNewJobOffer(offer);
         return;
       }
       final quoteAlert = parseQuoteStatusNotification(raw);
       if (quoteAlert != null && onQuoteStatusChanged != null) {
+        if (!markSeenIfNew('quote:${quoteAlert.bookingId}:${quoteAlert.status}')) {
+          return;
+        }
         debugPrint(
           '[OBCrew Socket] Received quote status ${quoteAlert.status} for ${quoteAlert.bookingId}',
         );
@@ -303,6 +321,11 @@ class CrewNotificationSocketService {
 
     socket.on('notification:alert', (raw) {
       debugPrint('[OBCrew Socket] notification:alert raw=$raw');
+      handleNotification(raw);
+    });
+
+    socket.on('NEW_JOB_OFFER', (raw) {
+      debugPrint('[OBCrew Socket] NEW_JOB_OFFER raw=$raw');
       handleNotification(raw);
     });
 

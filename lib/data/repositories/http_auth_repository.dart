@@ -1110,7 +1110,7 @@ class HttpAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<LoginResponse> loginWithGoogle({String? targetRole}) async {
+  Future<String> authenticateGoogleWithFirebase() async {
     try {
       final googleSignIn = GoogleSignIn(
         serverClientId:
@@ -1141,11 +1141,7 @@ class HttpAuthRepository implements AuthRepository {
         );
       }
 
-      return await _exchangeFirebaseTokenWithBackend(
-        firebaseIdToken: idToken,
-        targetRole: targetRole,
-        fallbackUser: userCredential.user,
-      );
+      return idToken;
     } on FirebaseAuthException catch (e) {
       throw AuthException(e.message ?? 'Firebase Google sign-in failed.');
     } catch (e) {
@@ -1155,10 +1151,9 @@ class HttpAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<LoginResponse> loginWithEmailPassword({
+  Future<String> authenticateEmailWithFirebase({
     required String email,
     required String password,
-    String? targetRole,
   }) async {
     try {
       UserCredential userCredential;
@@ -1196,18 +1191,52 @@ class HttpAuthRepository implements AuthRepository {
           'Unable to obtain Firebase authentication token.',
         );
       }
-
-      return await _exchangeFirebaseTokenWithBackend(
-        firebaseIdToken: idToken,
-        targetRole: targetRole,
-        fallbackUser: userCredential.user,
-      );
+      return idToken;
     } on FirebaseAuthException catch (e) {
       throw AuthException(e.message ?? 'Email authentication error.');
     } catch (e) {
       if (e is AuthException) rethrow;
       throw AuthException('Email authentication error: $e');
     }
+  }
+
+  @override
+  Future<LoginResponse> loginWithFirebaseToken({
+    required String firebaseIdToken,
+    required String targetRole,
+  }) async {
+    return _exchangeFirebaseTokenWithBackend(
+      firebaseIdToken: firebaseIdToken,
+      targetRole: targetRole,
+      fallbackUser: FirebaseAuth.instance.currentUser,
+    );
+  }
+
+  @override
+  Future<LoginResponse> loginWithGoogle({String? targetRole}) async {
+    final idToken = await authenticateGoogleWithFirebase();
+    return _exchangeFirebaseTokenWithBackend(
+      firebaseIdToken: idToken,
+      targetRole: targetRole,
+      fallbackUser: FirebaseAuth.instance.currentUser,
+    );
+  }
+
+  @override
+  Future<LoginResponse> loginWithEmailPassword({
+    required String email,
+    required String password,
+    String? targetRole,
+  }) async {
+    final idToken = await authenticateEmailWithFirebase(
+      email: email,
+      password: password,
+    );
+    return _exchangeFirebaseTokenWithBackend(
+      firebaseIdToken: idToken,
+      targetRole: targetRole,
+      fallbackUser: FirebaseAuth.instance.currentUser,
+    );
   }
 
   @override

@@ -91,6 +91,24 @@ abstract class AuthRepository {
   /// Checks connectivity on GET /health/live and GET /health/maps-service.
   Future<Map<String, bool>> checkBackendHealth();
 
+  /// Signs in with Google + Firebase and returns the Firebase ID token without
+  /// exchanging it with the backend yet (allowing role selection first).
+  Future<String> authenticateGoogleWithFirebase();
+
+  /// Signs in (or registers) with Email + Password in Firebase and returns the
+  /// Firebase ID token without exchanging it with the backend yet.
+  Future<String> authenticateEmailWithFirebase({
+    required String email,
+    required String password,
+  });
+
+  /// Exchanges a previously obtained Firebase ID token and selected role
+  /// (`DRIVER` or `MECHANIC`) with backend `POST /auth/login`.
+  Future<LoginResponse> loginWithFirebaseToken({
+    required String firebaseIdToken,
+    required String targetRole,
+  });
+
   /// Authenticates using a Google Account via Google Sign-In and Firebase.
   Future<LoginResponse> loginWithGoogle({
     String? targetRole, // Optional: "DRIVER" or "MECHANIC"

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../domain/entities/partner_type.dart';
-import '../theme/app_colors.dart';
 
 /// Standard bottom navigation bar used consistently across OBCREW.
 /// Adaptable based on [PartnerType]:
@@ -18,6 +17,9 @@ class ObcrewBottomNav extends StatelessWidget {
     this.partnerType = PartnerType.driver,
   });
 
+  static const Color _selectedColor = Color(0xFF074139);
+  static const Color _unselectedColor = Color(0xFF757575);
+
   @override
   Widget build(BuildContext context) {
     final isMechanic = partnerType == PartnerType.mechanic;
@@ -26,22 +28,20 @@ class ObcrewBottomNav extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         border: const Border(
-          top: BorderSide(color: AppColors.cardBorder, width: 0.9),
+          top: BorderSide(color: Color(0xFFBDBDBD), width: 0.5),
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 4,
+            offset: const Offset(0, -2),
           ),
         ],
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SafeArea(
         top: false,
-        child: Container(
-          height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: SizedBox(
+          height: 60,
           child: isMechanic ? _buildMechanicRow() : _buildDriverRow(),
         ),
       ),
@@ -51,6 +51,8 @@ class ObcrewBottomNav extends StatelessWidget {
   // ── Driver: 5 Tabs ────────────────────────────────────────────────────────
   Widget _buildDriverRow() {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: _buildNavItem(
@@ -94,6 +96,8 @@ class ObcrewBottomNav extends StatelessWidget {
   // ── Mechanic: 5 Tabs ──────────────────────────────────────────────────────
   Widget _buildMechanicRow() {
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: _buildNavItem(
@@ -146,109 +150,87 @@ class ObcrewBottomNav extends StatelessWidget {
     required IconData activeIcon,
   }) {
     final isSelected = currentIndex == index;
-    final color = isSelected ? AppColors.primary : AppColors.textMuted;
+    final color = isSelected ? _selectedColor : _unselectedColor;
 
-    return InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => onTap(index),
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primarySoftBg : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(
-                isSelected ? activeIcon : icon,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            isSelected ? activeIcon : icon,
+            color: color,
+            size: 26,
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Microgramma',
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: color,
-                size: 20,
               ),
             ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 9,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: color,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildDriverEarningsItem({required int index}) {
     final isSelected = currentIndex == index;
-    final color = isSelected ? AppColors.primary : AppColors.textMuted;
+    final color = isSelected ? _selectedColor : _unselectedColor;
 
-    return InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () => onTap(index),
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primarySoftBg : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Container(
-                width: 21,
-                height: 21,
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : Colors.transparent,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected ? AppColors.primary : AppColors.textMuted,
-                    width: 1.4,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  '₹',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : AppColors.textMuted,
-                    height: 1.1,
-                  ),
-                ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: isSelected ? _selectedColor : Colors.transparent,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: color,
+                width: 1.6,
               ),
             ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                'Earnings',
-                maxLines: 1,
-                style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 9,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: color,
-                ),
+            alignment: Alignment.center,
+            child: Text(
+              '₹',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.bold,
+                color: isSelected ? Colors.white : _unselectedColor,
+                height: 1.1,
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'Earnings',
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Microgramma',
+                fontSize: 10,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                color: color,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

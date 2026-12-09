@@ -11,6 +11,8 @@ import '../../providers/profile_provider.dart';
 import '../auth/widgets/whatsapp_otp_bottom_sheet.dart';
 import '../home/main_shell_screen.dart';
 import 'partner_profile_details_screen.dart';
+import 'verification_in_progress_screen.dart';
+import 'verify_documents_screen.dart';
 
 class ChoosePartnerTypeScreen extends ConsumerWidget {
   const ChoosePartnerTypeScreen({super.key});
@@ -162,7 +164,119 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         '';
     final authState = ref.read(authNotifierProvider);
 
-    // If user is already authenticated (e.g. Google/Email or restored session),
+    // If user signed in via Firebase (Google / Email) and we held the token
+    // until role selection, exchange token + selected role together now.
+    if (authState.hasPendingFirebaseToken) {
+      if (!context.mounted) return;
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const Center(
+          child: CircularProgressIndicator(
+            color: Color(0xFF1A817F),
+          ),
+        ),
+      );
+
+      final ok = await ref
+          .read(authNotifierProvider.notifier)
+          .completeFirebaseLoginWithRole(role: serviceType);
+
+      if (!context.mounted) return;
+      Navigator.pop(context); // Dismiss loading dialog
+
+      if (!ok) {
+        final errorMsg = ref.read(authNotifierProvider).errorMessage ??
+            'Sign-in failed. Please try again.';
+        if (errorMsg.contains('registered as a') ||
+            errorMsg.contains('different role')) {
+          _showRoleConflictDialog(context, ref, type, errorMsg);
+          return;
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(errorMsg),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+        return;
+      }
+
+      await ref
+          .read(authNotifierProvider.notifier)
+          .initCrewProfile(serviceType: serviceType);
+
+      final signedInUser = ref.read(authNotifierProvider).user;
+      final userPhone =
+          signedInUser?.phoneNumber.replaceAll(RegExp(r'\D'), '') ?? phone;
+      if (userPhone.isNotEmpty) {
+        await prefs.setString('obcrew_role_$userPhone', serviceType);
+      }
+
+      if (!context.mounted) return;
+
+      final kycUpper = signedInUser?.kycStatus.trim().toUpperCase() ?? '';
+      final hasCloudName = signedInUser != null &&
+          signedInUser.firstName.trim().isNotEmpty &&
+          signedInUser.firstName.trim().toLowerCase() != 'user';
+      final hasAdvancedKyc =
+          kycUpper.isNotEmpty && kycUpper != 'DRAFT';
+
+      if (hasCloudName || hasAdvancedKyc) {
+        final partnerName = signedInUser?.fullName.trim().isNotEmpty == true
+            ? signedInUser!.fullName.trim()
+            : 'Partner';
+        ref.read(profileProvider.notifier).setPartnerName(partnerName);
+        if (signedInUser?.email?.trim().isNotEmpty == true) {
+          ref.read(profileProvider.notifier).setEmail(signedInUser!.email!.trim());
+        }
+        ref.read(dashboardProvider.notifier).setPartner(
+              name: partnerName,
+              type: type,
+            );
+
+        Widget destination;
+        if (kycUpper == 'VERIFIED' || kycUpper == 'APPROVED') {
+          destination = MainShellScreen(
+            partnerType: type,
+            partnerName: partnerName,
+          );
+        } else if (kycUpper == 'PENDING' ||
+            kycUpper == 'UNDER_REVIEW' ||
+            kycUpper == 'IN_PROGRESS') {
+          destination = VerificationInProgressScreen(
+            partnerType: type,
+            partnerName: partnerName,
+          );
+        } else if (kycUpper == 'DOCUMENTS_PENDING' ||
+            kycUpper == 'REJECTED' ||
+            kycUpper == 'ACTION_REQUIRED') {
+          destination = VerifyDocumentsScreen(
+            partnerType: type,
+            partnerName: partnerName,
+          );
+        } else {
+          destination = PartnerProfileDetailsScreen(partnerType: type);
+        }
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => destination),
+          (route) => false,
+        );
+        return;
+      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => PartnerProfileDetailsScreen(partnerType: type),
+        ),
+      );
+      return;
+    }
+
+    // If user is already authenticated (e.g. restored session),
     // bind the chosen serviceType directly instead of forcing another OTP.
     if (authState.isAuthenticated && authState.user != null) {
       await ref
