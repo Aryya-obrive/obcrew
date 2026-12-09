@@ -60,3 +60,4 @@ app.*.map.json
 report.md
 Backend work
 Backend work.md
+.env

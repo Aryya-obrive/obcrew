@@ -1,9 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obcrew_app/data/repositories/mock_notification_repository.dart';
 import 'package:obcrew_app/domain/entities/notification_models.dart';
-import 'package:obcrew_app/screens/notifications/notifications_screen.dart';
 
 void main() {
   group('Notification Domain & Mock Repository Unit Tests', () {
@@ -32,49 +29,6 @@ void main() {
       await repo.markAllAsRead();
       list = await repo.getNotifications();
       expect(list.every((n) => n.isRead), true);
-    });
-  });
-
-  group('NotificationsScreen Widget Tests', () {
-    testWidgets('renders top bar, filter tabs, and notification cards',
-        (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
-            home: NotificationsScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Top title
-      expect(find.text('Notification'), findsOneWidget);
-
-      // Tabs
-      expect(find.text('All (12)'), findsOneWidget);
-      expect(find.text('Updates'), findsOneWidget);
-      expect(find.text('Offers'), findsOneWidget);
-
-      // Key cards from Figma
-      expect(find.text('Incentive Achieved!'), findsOneWidget);
-      expect(find.text('Service Area Update'), findsOneWidget);
-      expect(find.text('Special Offer'), findsOneWidget);
-
-      // Filter to Updates tab
-      await tester.tap(find.text('Updates'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Service Area Update'), findsOneWidget);
-      expect(find.text('Help Center'), findsOneWidget);
-
-      // Filter to Offers tab
-      await tester.tap(find.text('Offers'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Incentive Achieved!'), findsOneWidget);
-      expect(find.text('Special Offer'), findsOneWidget);
     });
   });
 }

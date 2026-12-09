@@ -44,7 +44,7 @@ void main() {
     });
 
     testWidgets(
-        'Step 3: VerifyDocumentsScreen renders 5 required documents for Mechanic',
+        'Step 3: VerifyDocumentsScreen renders required documents for Mechanic',
         (tester) async {
       await tester.binding.setSurfaceSize(const Size(390, 844));
 
@@ -64,10 +64,11 @@ void main() {
       expect(find.text('Verify Your\nDocuments'), findsOneWidget);
       expect(find.text('Your document are 100% secure.'), findsOneWidget);
 
-      // 5 Documents
+      // Mechanic Documents
       expect(find.text('Aadhaar card'), findsOneWidget);
       expect(find.text('Pan card'), findsOneWidget);
-      expect(find.text('Driving License'), findsOneWidget);
+      expect(find.text('Skill Certificate'), findsOneWidget);
+      expect(find.text('Workshop Registration'), findsOneWidget);
       expect(find.text('Bank Account'), findsOneWidget);
       expect(find.text('Profile Photo'), findsOneWidget);
 

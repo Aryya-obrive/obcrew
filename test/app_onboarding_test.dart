@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obcrew_app/screens/app_onboarding/app_onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('AppOnboardingScreen widget tests', () {
     testWidgets('renders all 3 onboarding slides and handles navigation correctly',
         (tester) async {

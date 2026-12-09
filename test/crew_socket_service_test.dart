@@ -4,6 +4,86 @@ import 'package:obcrew_app/data/services/crew_socket_service.dart';
 import 'package:obcrew_app/domain/entities/booking_models.dart';
 import 'package:obcrew_app/domain/entities/location_models.dart';
 import 'package:obcrew_app/providers/booking_provider.dart';
+import 'package:socket_io_client/socket_io_client.dart' as socket_io;
+// ignore: implementation_imports
+import 'package:socket_io_client/src/manager.dart';
+
+class _FakeManager extends Fake implements Manager {
+  @override
+  Map<dynamic, dynamic>? options;
+  _FakeManager([this.options]);
+
+  @override
+  Function() on(String event, dynamic Function(dynamic data) handler) => () {};
+}
+
+class _FakeCrewSocket extends Fake implements socket_io.Socket {
+  final String url;
+  final Map<dynamic, dynamic> opts;
+  final Map<String, List<Function(dynamic)>> _handlers = {};
+  late final _FakeManager _manager;
+
+  @override
+  Manager get io => _manager;
+
+  @override
+  bool connected = false;
+
+  @override
+  bool active = true;
+
+  @override
+  dynamic auth;
+
+  int connectCalls = 0;
+  int disposeCalls = 0;
+
+  _FakeCrewSocket(this.url, this.opts) {
+    auth = opts['auth'];
+    _manager = _FakeManager(opts);
+  }
+
+  @override
+  Function() on(String event, dynamic Function(dynamic data) handler) {
+    _handlers.putIfAbsent(event, () => []).add(handler);
+    return () => _handlers[event]?.remove(handler);
+  }
+
+  Function() onConnect(dynamic Function(dynamic data) handler) =>
+      on('connect', handler);
+
+  Function() onConnectError(dynamic Function(dynamic data) handler) =>
+      on('connect_error', handler);
+
+  Function() onDisconnect(dynamic Function(dynamic data) handler) =>
+      on('disconnect', handler);
+
+  Function() onReconnect(dynamic Function(dynamic data) handler) =>
+      on('reconnect', handler);
+
+  @override
+  socket_io.Socket onAny(dynamic Function(String event, dynamic data) handler) =>
+      this;
+
+  @override
+  socket_io.Socket connect() {
+    connectCalls++;
+    return this;
+  }
+
+  @override
+  void dispose() {
+    connected = false;
+    active = false;
+    disposeCalls++;
+  }
+
+  void trigger(String event, [dynamic data]) {
+    for (final h in List<Function(dynamic)>.from(_handlers[event] ?? const [])) {
+      h(data);
+    }
+  }
+}
 
 void main() {
   group('parseNewJobOfferNotification', () {
@@ -119,6 +199,82 @@ void main() {
       );
       notifier.receiveJobOffer(offer3);
       expect(container.read(activeBookingProvider).booking?.id, 'bk-active-2');
+    });
+  });
+
+  group('Crew socket auth & reconnect resilience', () {
+    test('CrewLocationSocketService reconnects when token changes and refreshes on connect_error', () async {
+      final created = <_FakeCrewSocket>[];
+      var refreshCalls = 0;
+
+      final service = CrewLocationSocketService(
+        socketFactory: (url, opts) {
+          final sock = _FakeCrewSocket(url, opts);
+          created.add(sock);
+          return sock;
+        },
+        onUnauthorizedRefresh: () async {
+          refreshCalls++;
+          return 'refreshed.jwt.token';
+        },
+      );
+
+      service.connect(crewId: 'crew-1', accessToken: 'first.jwt.token');
+      expect(created, hasLength(1));
+      expect(created.first.auth, {'token': 'first.jwt.token'});
+      expect(
+        created.first.opts['extraHeaders'],
+        {'Authorization': 'Bearer first.jwt.token'},
+      );
+
+      // Same crewId and same token stays connected without rebuilding
+      service.connect(crewId: 'crew-1', accessToken: 'first.jwt.token');
+      expect(created, hasLength(1));
+
+      // Updated token triggers clean reconnect
+      service.connect(crewId: 'crew-1', accessToken: 'second.jwt.token');
+      expect(created, hasLength(2));
+      expect(created.first.disposeCalls, 1);
+      expect(created[1].auth, {'token': 'second.jwt.token'});
+
+      // Auth connect_error triggers token refresh and updates auth + header
+      created[1].trigger('connect_error', '401 Unauthorized: jwt expired');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(refreshCalls, 1);
+      expect(created[1].auth, {'token': 'refreshed.jwt.token'});
+      expect(created[1].connectCalls, 1);
+    });
+
+    test('CrewNotificationSocketService refreshes token on auth connect_error', () async {
+      final created = <_FakeCrewSocket>[];
+      var refreshCalls = 0;
+
+      final service = CrewNotificationSocketService(
+        socketFactory: (url, opts) {
+          final sock = _FakeCrewSocket(url, opts);
+          created.add(sock);
+          return sock;
+        },
+        onUnauthorizedRefresh: () async {
+          refreshCalls++;
+          return 'fresh-notif.jwt.token';
+        },
+      );
+
+      service.connect(
+        userId: 'crew-1',
+        accessToken: 'stale-notif.jwt.token',
+        onNewJobOffer: (_) {},
+      );
+      expect(created, hasLength(1));
+
+      created.first.trigger('connect_error', 'Unauthorized: token expired');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(refreshCalls, 1);
+      expect(created.first.auth, {'token': 'fresh-notif.jwt.token'});
+      expect(created.first.connectCalls, 1);
     });
   });
 }

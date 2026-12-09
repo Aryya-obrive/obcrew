@@ -232,12 +232,29 @@ void main() {
 
       final mockClient = MockClient((request) async {
         expect(request.method, 'PATCH');
-        expect(request.url.path, '/crew/profile/basic-info');
         expect(request.headers['Authorization'], 'Bearer jwt_mock_token');
         final body = jsonDecode(request.body) as Map<String, dynamic>;
+
+        if (request.url.path == '/profile') {
+          expect(body['firstName'], 'Aryya');
+          expect(body['lastName'], 'Patel');
+          expect(body['city'], 'Ahmedabad');
+          return http.Response(
+            jsonEncode({
+              'id': 'user_1',
+              'firstName': 'Aryya',
+              'lastName': 'Patel',
+              'city': 'Ahmedabad',
+              'kycStatus': 'DOCUMENTS_PENDING',
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+
+        expect(request.url.path, '/crew/profile/basic-info');
         expect(body['fullName'], 'Aryya Patel');
         expect(body['city'], 'Ahmedabad');
-
         return http.Response(
           jsonEncode({
             'id': 'profile_1',

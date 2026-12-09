@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -5,6 +6,31 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../domain/entities/booking_models.dart';
 import '../../domain/entities/location_models.dart';
+import '../repositories/http_auth_repository.dart';
+
+typedef CrewSocketFactory = io.Socket Function(
+  String url,
+  Map<dynamic, dynamic> options,
+);
+
+bool _isSocketAuthError(dynamic err) {
+  final msg = (err ?? '').toString().toLowerCase();
+  return msg.contains('unauthorized') ||
+      msg.contains('401') ||
+      msg.contains('jwt') ||
+      msg.contains('token') ||
+      msg.contains('auth') ||
+      msg.contains('forbidden');
+}
+
+Future<String?> _defaultRefreshSocketToken() async {
+  try {
+    final tokens = await HttpAuthRepository().refreshToken();
+    return tokens?.accessToken;
+  } catch (_) {
+    return null;
+  }
+}
 
 Map<String, dynamic>? _extractNotificationData(Map<String, dynamic> payload) {
   final raw = payload['data'] ?? payload['metadata'];
@@ -151,9 +177,20 @@ Map<String, dynamic> buildLocationPingPayload({
 /// Manages the Socket.IO connection to `ob-park-backend` for real-time
 /// `notification:alert` (`NEW_JOB_OFFER`) events.
 class CrewNotificationSocketService {
+  final CrewSocketFactory _socketFactory;
+  final Future<String?> Function() _refreshToken;
+
   io.Socket? _socket;
   String? _connectedToken;
   String? _connectedUserId;
+  bool _refreshInFlight = false;
+  DateTime? _lastRefreshAt;
+
+  CrewNotificationSocketService({
+    CrewSocketFactory? socketFactory,
+    Future<String?> Function()? onUnauthorizedRefresh,
+  })  : _socketFactory = socketFactory ?? io.io,
+        _refreshToken = onUnauthorizedRefresh ?? _defaultRefreshSocketToken;
 
   bool get isConnected => _socket?.connected == true;
 
@@ -184,7 +221,7 @@ class CrewNotificationSocketService {
     _connectedUserId = userId;
 
     final base = _backendBaseUrl.replaceAll(RegExp(r'/+$'), '');
-    final socket = io.io(
+    final socket = _socketFactory(
       '$base/notifications',
       io.OptionBuilder()
           .setTransports(['websocket'])
@@ -201,8 +238,30 @@ class CrewNotificationSocketService {
       );
     });
 
-    socket.onConnectError((err) {
+    socket.onConnectError((err) async {
       debugPrint('[OBCrew Socket] Notification connect_error: $err');
+      if (!_isSocketAuthError(err) || _refreshInFlight) return;
+      final now = DateTime.now();
+      if (_lastRefreshAt != null &&
+          now.difference(_lastRefreshAt!) < const Duration(seconds: 5)) {
+        return;
+      }
+      _refreshInFlight = true;
+      _lastRefreshAt = now;
+      try {
+        final freshToken = await _refreshToken();
+        if (freshToken != null && freshToken.isNotEmpty && _socket == socket) {
+          _connectedToken = freshToken;
+          socket.auth = {'token': freshToken};
+          final extraHeaders = socket.io.options?['extraHeaders'];
+          if (extraHeaders is Map) {
+            extraHeaders['Authorization'] = 'Bearer $freshToken';
+          }
+          socket.connect();
+        }
+      } finally {
+        _refreshInFlight = false;
+      }
     });
 
     socket.onDisconnect((reason) {
@@ -261,8 +320,20 @@ class CrewNotificationSocketService {
 /// Manages the Socket.IO connection to `obpark-maps` `/location` namespace
 /// and emits `crew:location_ping` telemetry for Redis GEO & live job tracking.
 class CrewLocationSocketService {
+  final CrewSocketFactory _socketFactory;
+  final Future<String?> Function() _refreshToken;
+
   io.Socket? _socket;
   String? _connectedCrewId;
+  String? _connectedToken;
+  bool _refreshInFlight = false;
+  DateTime? _lastRefreshAt;
+
+  CrewLocationSocketService({
+    CrewSocketFactory? socketFactory,
+    Future<String?> Function()? onUnauthorizedRefresh,
+  })  : _socketFactory = socketFactory ?? io.io,
+        _refreshToken = onUnauthorizedRefresh ?? _defaultRefreshSocketToken;
 
   bool get isConnected => _socket?.connected == true;
 
@@ -281,12 +352,14 @@ class CrewLocationSocketService {
     if (crewId.isEmpty) return;
     if (_socket != null &&
         _connectedCrewId == crewId &&
+        _connectedToken == accessToken &&
         (_socket!.connected || _socket!.active)) {
       return;
     }
 
     disconnect();
     _connectedCrewId = crewId;
+    _connectedToken = accessToken;
 
     final builder = io.OptionBuilder()
         .setTransports(['websocket'])
@@ -297,16 +370,39 @@ class CrewLocationSocketService {
         accessToken.isNotEmpty &&
         accessToken.split('.').length == 3) {
       builder.setAuth({'token': accessToken});
+      builder.setExtraHeaders({'Authorization': 'Bearer $accessToken'});
     }
 
-    final socket = io.io('$_mapsBaseUrl/location', builder.build());
+    final socket = _socketFactory('$_mapsBaseUrl/location', builder.build());
 
     socket.onConnect((_) {
       debugPrint('[OBCrew Socket] Connected to $_mapsBaseUrl/location (crewId=$crewId)');
     });
 
-    socket.onConnectError((err) {
+    socket.onConnectError((err) async {
       debugPrint('[OBCrew Socket] Location connect_error: $err');
+      if (!_isSocketAuthError(err) || _refreshInFlight) return;
+      final now = DateTime.now();
+      if (_lastRefreshAt != null &&
+          now.difference(_lastRefreshAt!) < const Duration(seconds: 5)) {
+        return;
+      }
+      _refreshInFlight = true;
+      _lastRefreshAt = now;
+      try {
+        final freshToken = await _refreshToken();
+        if (freshToken != null && freshToken.isNotEmpty && _socket == socket) {
+          _connectedToken = freshToken;
+          socket.auth = {'token': freshToken};
+          final extraHeaders = socket.io.options?['extraHeaders'];
+          if (extraHeaders is Map) {
+            extraHeaders['Authorization'] = 'Bearer $freshToken';
+          }
+          socket.connect();
+        }
+      } finally {
+        _refreshInFlight = false;
+      }
     });
 
     socket.onDisconnect((reason) {
@@ -360,5 +456,6 @@ class CrewLocationSocketService {
     _socket?.dispose();
     _socket = null;
     _connectedCrewId = null;
+    _connectedToken = null;
   }
 }
