@@ -26,6 +26,33 @@ jobs:
           distribution: zulu
           java-version: '17'
 
+      - name: Setup Gradle Cache & Maven Mirror
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure Gradle Maven Central Mirror for CI
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          allprojects {
+            buildscript {
+              repositories {
+                all { ArtifactRepository repo ->
+                  if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+                    repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+                  }
+                }
+              }
+            }
+            repositories {
+              all { ArtifactRepository repo ->
+                if (repo instanceof MavenArtifactRepository && repo.url.toString().contains("repo.maven.apache.org")) {
+                  repo.url = uri("https://maven-central.storage-download.googleapis.com/maven2")
+                }
+              }
+            }
+          }
+          EOF
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
