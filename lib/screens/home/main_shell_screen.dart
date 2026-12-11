@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/location_permission_helper.dart';
 import '../../core/widgets/obcrew_bottom_nav.dart';
+import '../../data/services/job_alert_sound_service.dart';
 import '../../domain/entities/booking_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../providers/booking_provider.dart';
@@ -74,6 +75,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         );
       },
     ).whenComplete(() {
+      JobAlertSoundService.stop();
       if (_lastPopupBookingId == booking.id) {
         _lastPopupBookingId = null;
       }
@@ -137,19 +139,29 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
 
     final screens = isMechanic ? _buildMechanicScreens() : _buildDriverScreens();
 
-    return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex.clamp(0, screens.length - 1),
-        children: screens,
-      ),
-      bottomNavigationBar: ObcrewBottomNav(
-        currentIndex: _currentIndex.clamp(0, screens.length - 1),
-        partnerType: widget.partnerType,
-        onTap: (index) {
+    return PopScope(
+      canPop: _currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _currentIndex != 0) {
           setState(() {
-            _currentIndex = index;
+            _currentIndex = 0;
           });
-        },
+        }
+      },
+      child: Scaffold(
+        body: IndexedStack(
+          index: _currentIndex.clamp(0, screens.length - 1),
+          children: screens,
+        ),
+        bottomNavigationBar: ObcrewBottomNav(
+          currentIndex: _currentIndex.clamp(0, screens.length - 1),
+          partnerType: widget.partnerType,
+          onTap: (index) {
+            setState(() {
+              _currentIndex = index;
+            });
+          },
+        ),
       ),
     );
   }
@@ -171,12 +183,31 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
           });
         },
       ),
-      JobsScreen(partnerType: widget.partnerType),
+      JobsScreen(
+        partnerType: widget.partnerType,
+        onBack: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+        },
+      ),
       MyTripsScreen(
         partnerType: widget.partnerType,
         partnerName: widget.partnerName,
+        onBack: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+        },
       ),
-      EarningsTabScreen(partnerType: widget.partnerType),
+      EarningsTabScreen(
+        partnerType: widget.partnerType,
+        onBack: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+        },
+      ),
       ProfileTabScreen(
         partnerType: widget.partnerType,
         partnerName: widget.partnerName,
@@ -210,9 +241,28 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
           });
         },
       ),
-      const MechanicJobsScreen(),
-      const MechanicBillingScreen(),
-      EarningsTabScreen(partnerType: PartnerType.mechanic),
+      MechanicJobsScreen(
+        onBack: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+        },
+      ),
+      MechanicBillingScreen(
+        onBack: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+        },
+      ),
+      EarningsTabScreen(
+        partnerType: PartnerType.mechanic,
+        onBack: () {
+          setState(() {
+            _currentIndex = 0;
+          });
+        },
+      ),
       ProfileTabScreen(
         partnerType: PartnerType.mechanic,
         partnerName: widget.partnerName,

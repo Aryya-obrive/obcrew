@@ -104,7 +104,7 @@ class PushNotificationService {
           '[OBCrew FCM] tokenCacheMatch=${currentKey == cachedKey} baseUrl=$_apiBaseUrl',
         );
 
-        if (currentKey != cachedKey) {
+        if (currentKey != _lastRegisteredKey) {
           final ok = await ref.read(notificationRepositoryProvider).registerDeviceToken(
                 fcmToken: token,
                 platform: _platformName,
@@ -189,5 +189,9 @@ class PushNotificationService {
     _onOpenedAppSub = null;
     _listenersAttached = false;
     _lastRegisteredKey = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_cacheKey);
+    } catch (_) {}
   }
 }

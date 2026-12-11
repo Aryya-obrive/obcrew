@@ -20,7 +20,9 @@ import 'invoice/invoice_details_screen.dart';
 enum _BillingSortOrder { newest, oldest, highestAmount, lowestAmount }
 
 class MechanicBillingScreen extends ConsumerStatefulWidget {
-  const MechanicBillingScreen({super.key});
+  final VoidCallback? onBack;
+
+  const MechanicBillingScreen({super.key, this.onBack});
 
   @override
   ConsumerState<MechanicBillingScreen> createState() =>
@@ -158,7 +160,9 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
           color: const Color(0xFF1A817F),
           onPressed: () {
-            if (Navigator.canPop(context)) {
+            if (widget.onBack != null) {
+              widget.onBack!();
+            } else if (Navigator.canPop(context)) {
               Navigator.pop(context);
             }
           },

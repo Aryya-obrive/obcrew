@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/widgets/user_avatar.dart';
+import '../../../../data/services/receipt_service.dart';
 import '../../../../domain/entities/billing/billed_item.dart';
 import '../../../../domain/entities/billing/invoice_model.dart';
 
@@ -364,67 +365,86 @@ class InvoiceDetailsScreen extends StatelessWidget {
               const SizedBox(height: 28),
 
               // ── Bottom Action Buttons: Download & Share ───────────────────
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Downloading Invoice ${invoice.invoiceNumber}...'),
-                            backgroundColor: const Color(0xFF1A817F),
+              Builder(
+                builder: (_) {
+                  final receiptData = ReceiptData(
+                    title: 'MECHANIC SERVICE INVOICE',
+                    referenceId: invoice.invoiceNumber,
+                    rows: [
+                      ReceiptRow(label: 'Invoice No.', value: invoice.invoiceNumber),
+                      ReceiptRow(label: 'Mechanic', value: invoice.mechanicName),
+                      ReceiptRow(label: 'Customer', value: customer.name),
+                      ReceiptRow(
+                        label: 'Vehicle',
+                        value: '${vehicle.brand ?? ''} ${vehicle.model ?? ''} (${vehicle.vehicleNumber})'.trim(),
+                      ),
+                      ReceiptRow(label: 'Services', value: '${invoice.services.length} item(s)'),
+                      ReceiptRow(label: 'Parts', value: '${invoice.parts.length} item(s)'),
+                      ReceiptRow(label: 'Subtotal', value: invoice.formattedSubtotal),
+                      ReceiptRow(label: 'Discount', value: invoice.formattedDiscount),
+                      ReceiptRow(label: 'GST', value: invoice.formattedGst),
+                      ReceiptRow(label: 'Payment Mode', value: invoice.paymentMethod.label),
+                    ],
+                    totalLabel: 'Total Bill',
+                    totalValue: invoice.formattedTotal,
+                    shareText:
+                        'OBCREW Service Invoice\nInvoice: ${invoice.invoiceNumber}\nCustomer: ${customer.name}\nTotal: ${invoice.formattedTotal}',
+                  );
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () => ReceiptService.downloadReceipt(
+                            context,
+                            receiptData,
                           ),
-                        );
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        side: const BorderSide(color: Color(0xFF1A817F), width: 1.2),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text(
-                        'Download',
-                        style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A817F),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Sharing Invoice ${invoice.invoiceNumber}...'),
-                            backgroundColor: const Color(0xFF1A817F),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            side: const BorderSide(color: Color(0xFF1A817F), width: 1.2),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        backgroundColor: const Color(0xFF1A817F),
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          child: const Text(
+                            'Download',
+                            style: TextStyle(
+                              fontFamily: 'Microgramma',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1A817F),
+                            ),
+                          ),
                         ),
                       ),
-                      child: const Text(
-                        'Share',
-                        style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => ReceiptService.shareReceipt(
+                            context,
+                            receiptData,
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            backgroundColor: const Color(0xFF1A817F),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            'Share',
+                            style: TextStyle(
+                              fontFamily: 'Microgramma',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ],
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 24),
             ],

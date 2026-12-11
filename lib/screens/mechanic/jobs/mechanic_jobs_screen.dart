@@ -22,7 +22,9 @@ import '../../my_trips/trip_completed_screen.dart';
 /// Mechanic Jobs Screen — wired to live booking lifecycle.
 /// Shows active/dispatched jobs with accept → arrive → OTP → complete state machine.
 class MechanicJobsScreen extends ConsumerStatefulWidget {
-  const MechanicJobsScreen({super.key});
+  final VoidCallback? onBack;
+
+  const MechanicJobsScreen({super.key, this.onBack});
 
   @override
   ConsumerState<MechanicJobsScreen> createState() => _MechanicJobsScreenState();
@@ -63,6 +65,17 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          color: const Color(0xFF1A817F),
+          onPressed: () {
+            if (widget.onBack != null) {
+              widget.onBack!();
+            } else if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+          },
+        ),
         title: const Text(
           'Jobs',
           style: TextStyle(

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/repositories/http_auth_repository.dart';
 import '../domain/entities/auth/auth_models.dart';
 import '../domain/repositories/auth_repository.dart';
+import 'kyc_provider.dart';
 
 enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 
@@ -516,6 +517,7 @@ class AuthNotifier extends Notifier<AuthState> {
       await prefs.remove('obcrew_partner_avatar_path');
       await prefs.remove('obcrew_partner_avatar_local_path');
     } catch (_) {}
+    ref.invalidate(kycNotifierProvider);
     state = AuthState.unauthenticated();
   }
 

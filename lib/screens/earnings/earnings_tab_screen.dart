@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/services/receipt_service.dart';
 import '../../domain/entities/earnings_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../providers/earnings_provider.dart';
@@ -302,9 +303,17 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Expanded(child: Text('Booking Code', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97)))),
-                const SizedBox(width: 8),
-                Text(tx.id, style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF1A817F))),
+                const Text('Booking Code', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    tx.id,
+                    textAlign: TextAlign.end,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF1A817F)),
+                  ),
+                ),
               ],
             ),
             if (historyItem?.pickupAddress != null && historyItem!.pickupAddress!.isNotEmpty) ...[
@@ -389,35 +398,107 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
               ],
             ),
             const SizedBox(height: 22),
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: OutlinedButton(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Receipt for ${tx.id} downloaded!'),
-                      backgroundColor: const Color(0xFF1A817F),
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            Builder(
+              builder: (_) {
+                final receiptData = ReceiptData(
+                  title: tx.title.toUpperCase(),
+                  referenceId: tx.id,
+                  rows: [
+                    ReceiptRow(label: 'Booking Code', value: tx.id),
+                    if (historyItem?.pickupAddress != null &&
+                        historyItem!.pickupAddress!.isNotEmpty)
+                      ReceiptRow(
+                        label: 'Pickup',
+                        value: historyItem.pickupAddress!,
+                      ),
+                    ReceiptRow(label: 'Timestamp', value: tx.timestamp),
+                    if (historyItem != null) ...[
+                      ReceiptRow(
+                        label: 'Customer Fare',
+                        value: historyItem.formattedTotalFare,
+                      ),
+                      ReceiptRow(
+                        label: 'Platform Fee (15%)',
+                        value: '- ${historyItem.formattedPlatformFee}',
+                      ),
+                    ],
+                    ReceiptRow(label: 'Status', value: tx.status),
+                  ],
+                  totalLabel: 'Net Payout (85%)',
+                  totalValue: tx.formattedAmount,
+                  shareText:
+                      'OBCREW Receipt\n${tx.title}\nBooking: ${tx.id}\nDate: ${tx.timestamp}\nNet Payout: ${tx.formattedAmount}',
+                );
+                return Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 44,
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            ReceiptService.downloadReceipt(context, receiptData);
+                          },
+                          icon: const Icon(
+                            Icons.download_rounded,
+                            size: 16,
+                            color: Color(0xFF1A817F),
+                          ),
+                          label: const Text(
+                            'DOWNLOAD',
+                            style: TextStyle(
+                              fontFamily: 'Microgramma',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF1A817F),
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Color(0xFF1A817F)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF1A817F)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-                ),
-                child: const Text(
-                  'DOWNLOAD RECEIPT',
-                  style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
-                  ),
-                ),
-              ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: SizedBox(
+                        height: 44,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.pop(ctx);
+                            ReceiptService.shareReceipt(context, receiptData);
+                          },
+                          icon: const Icon(
+                            Icons.share_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                          label: const Text(
+                            'SHARE',
+                            style: TextStyle(
+                              fontFamily: 'Microgramma',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF1A817F),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),

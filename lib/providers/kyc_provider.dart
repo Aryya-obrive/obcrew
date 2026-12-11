@@ -75,14 +75,27 @@ final kycRepositoryProvider = Provider<KycRepository>((ref) {
 });
 
 class KycNotifier extends Notifier<KycState> {
+  PartnerType? _initializedForRole;
+  String? _initializedUserId;
+
   @override
   KycState build() {
     return const KycState();
   }
 
   /// Configures the document list according to Driver or Mechanic requirements.
+  /// Rebuilds whenever the active user or selected partner role changes.
   void initialize(PartnerType partnerType) {
-    if (state.documents.isNotEmpty) return;
+    final currentUserId = ref.read(authNotifierProvider).user?.id.trim() ?? '';
+    if (state.documents.isNotEmpty &&
+        _initializedForRole == partnerType &&
+        _initializedUserId == currentUserId) {
+      syncFromBackend();
+      return;
+    }
+
+    _initializedForRole = partnerType;
+    _initializedUserId = currentUserId;
 
     if (partnerType == PartnerType.mechanic) {
       state = KycState(

@@ -33,17 +33,7 @@ class MockBillingRepository implements BillingRepository {
     ),
   ];
 
-  final List<InvoiceModel> _invoices = [
-    InvoiceModel.mockDefault(),
-    InvoiceModel.mockDefault().copyWith(
-      id: 'inv_002',
-      status: InvoiceStatus.pending,
-    ),
-    InvoiceModel.mockDefault().copyWith(
-      id: 'inv_003',
-      status: InvoiceStatus.cancelled,
-    ),
-  ];
+  final List<InvoiceModel> _invoices = [];
 
   final List<CatalogItem> _services = const [
     // Popular Services

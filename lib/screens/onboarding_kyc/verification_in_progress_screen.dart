@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/widgets/onboarding_kyc_header.dart';
+import '../../data/services/crew_socket_service.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/kyc_provider.dart';
@@ -29,28 +30,63 @@ class VerificationInProgressScreen extends ConsumerStatefulWidget {
 }
 
 class _VerificationInProgressScreenState
-    extends ConsumerState<VerificationInProgressScreen> {
+    extends ConsumerState<VerificationInProgressScreen>
+    with WidgetsBindingObserver {
   int _activeStep =
       2; // 1: Submitted, 2: Under Review, 3: In Progress, 4: Approved
   final List<Timer> _timers = [];
   bool _isChecking = false;
+  bool _hasRedirected = false;
   String _kycStatus = 'UNDER_REVIEW';
   Timer? _pollingTimer;
+  final CrewNotificationSocketService _notificationSocket =
+      CrewNotificationSocketService();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (widget.enableSimulation) {
       _startSequentialReviewSimulation();
     } else {
       _checkLiveKycStatus();
       _startPeriodicPolling();
+      _connectNotificationSocket();
     }
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        !widget.enableSimulation &&
+        !_hasRedirected) {
+      _checkLiveKycStatus();
+    }
+  }
+
+  Future<void> _connectNotificationSocket() async {
+    try {
+      final authRepo = ref.read(authRepositoryProvider);
+      final token = await authRepo.getSavedAccessToken();
+      final userId = ref.read(authNotifierProvider).user?.id.trim() ?? '';
+      if (!mounted || token == null || token.isEmpty || userId.isEmpty) return;
+
+      _notificationSocket.connect(
+        userId: userId,
+        accessToken: token,
+        onNewJobOffer: (_) {},
+        onAnyNotification: () {
+          if (mounted && !_hasRedirected) {
+            _checkLiveKycStatus();
+          }
+        },
+      );
+    } catch (_) {}
+  }
+
   void _startPeriodicPolling() {
-    _pollingTimer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted && _activeStep < 4) {
+    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted && _activeStep < 4 && !_hasRedirected) {
         _checkLiveKycStatus();
       }
     });
@@ -73,9 +109,33 @@ class _VerificationInProgressScreenState
               .toUpperCase();
       _kycStatus = rawStatus;
 
-      if (!mounted) return;
+      // Also detect per-document rejections even if top-level kycStatus lags.
+      final docsList = kycData?['documents'];
+      String? firstDocRejectionReason;
+      var hasRejectedDoc = false;
+      if (docsList is List) {
+        for (final doc in docsList) {
+          if (doc is Map) {
+            final docStatus =
+                (doc['status'] ?? doc['reviewStatus'])?.toString().trim().toUpperCase();
+            if (docStatus == 'REJECTED' || docStatus == 'ACTION_REQUIRED') {
+              hasRejectedDoc = true;
+              final docReason = doc['rejectionReason']?.toString().trim();
+              if (firstDocRejectionReason == null &&
+                  docReason != null &&
+                  docReason.isNotEmpty) {
+                firstDocRejectionReason = docReason;
+              }
+            }
+          }
+        }
+      }
+
+      if (!mounted || _hasRedirected) return;
 
       if (rawStatus == 'APPROVED' || rawStatus == 'VERIFIED') {
+        _hasRedirected = true;
+        _pollingTimer?.cancel();
         setState(() {
           _activeStep = 4;
           _isChecking = false;
@@ -92,24 +152,31 @@ class _VerificationInProgressScreenState
         await Future.delayed(const Duration(milliseconds: 700));
         await _navigateToHomeScreen();
         return;
-      } else if (rawStatus == 'REJECTED' || rawStatus == 'ACTION_REQUIRED') {
+      } else if (rawStatus == 'REJECTED' ||
+          rawStatus == 'ACTION_REQUIRED' ||
+          hasRejectedDoc) {
+        _hasRedirected = true;
+        _pollingTimer?.cancel();
+        await ref.read(kycNotifierProvider.notifier).syncFromBackend();
+        if (!mounted) return;
         setState(() {
           _isChecking = false;
         });
-        final reason = kycData?['rejectionReason']?.toString().trim();
-        if (showFeedback) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                (reason != null && reason.isNotEmpty)
-                    ? 'KYC Rejected: $reason'
-                    : 'Some KYC documents need re-upload.',
-              ),
-              backgroundColor: const Color(0xFFDC2626),
-              behavior: SnackBarBehavior.floating,
+        final serverReason = kycData?['rejectionReason']?.toString().trim();
+        final reason = (serverReason != null && serverReason.isNotEmpty)
+            ? serverReason
+            : firstDocRejectionReason;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              (reason != null && reason.isNotEmpty)
+                  ? 'KYC Rejected: $reason'
+                  : 'Some KYC documents were rejected. Please re-upload.',
             ),
-          );
-        }
+            backgroundColor: const Color(0xFFDC2626),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -235,7 +302,9 @@ class _VerificationInProgressScreenState
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _pollingTimer?.cancel();
+    _notificationSocket.disconnect();
     for (final timer in _timers) {
       timer.cancel();
     }

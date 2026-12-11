@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/user_avatar.dart';
+import '../../data/services/receipt_service.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../domain/entities/trip_models.dart';
 import '../../providers/notification_provider.dart';
@@ -922,6 +923,44 @@ class TripCompletedScreen extends ConsumerWidget {
     );
   }
 
+  ReceiptData _buildReceiptData() {
+    final typeLabel = _isMechanic ? 'Mechanic Service Receipt' : 'Driver Trip Receipt';
+    final totalBill = details.tripFare > 0 ? details.tripFare : details.earnedAmount;
+    final rows = <ReceiptRow>[
+      ReceiptRow(label: _isMechanic ? 'Job ID' : 'Trip ID', value: details.tripId),
+      ReceiptRow(label: 'Date & Time', value: details.timestampText),
+      ReceiptRow(label: 'Partner', value: partnerName),
+      if (details.customerName != null && details.customerName!.trim().isNotEmpty)
+        ReceiptRow(label: 'Customer', value: details.customerName!.trim()),
+      ReceiptRow(label: _isMechanic ? 'Service Location' : 'Pickup', value: details.pickupLocation),
+      if (!_isMechanic && details.dropLocation.trim().isNotEmpty)
+        ReceiptRow(label: 'Dropoff', value: details.dropLocation),
+      ReceiptRow(label: 'Category', value: details.rideCategory),
+      if (details.distanceKm > 0)
+        ReceiptRow(label: 'Distance', value: '${details.distanceKm.toStringAsFixed(1)} km'),
+      ReceiptRow(label: 'Payment Method', value: details.paymentMethod),
+      ReceiptRow(
+        label: _isMechanic ? 'Total Service Bill' : 'Trip Fare',
+        value: '₹${totalBill.toStringAsFixed(2)}',
+      ),
+      if (details.platformFee > 0)
+        ReceiptRow(
+          label: 'Platform Fee',
+          value: '- ₹${details.platformFee.toStringAsFixed(2)}',
+        ),
+    ];
+    final shareText =
+        'OBCREW $typeLabel\nID: ${details.tripId}\nPartner: $partnerName\nDate: ${details.timestampText}\nNet Earned: ₹${details.earnedAmount.toStringAsFixed(2)}';
+    return ReceiptData(
+      title: typeLabel.toUpperCase(),
+      referenceId: details.tripId,
+      rows: rows,
+      totalLabel: 'Net Earnings',
+      totalValue: '₹${details.earnedAmount.toStringAsFixed(2)}',
+      shareText: shareText,
+    );
+  }
+
   // ── 6. Helpful Actions Section (4 Buttons) ────────────────────────────────
   Widget _buildHelpfulActionsSection(BuildContext context) {
     return Column(
@@ -944,25 +983,22 @@ class TripCompletedScreen extends ConsumerWidget {
             _buildActionButton(
               icon: Icons.receipt_long_outlined,
               label: 'Invoice\nDownload',
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Invoice downloading...'),
-                    backgroundColor: const Color(0xFF1A817F),
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                );
-              },
+              onTap: () => ReceiptService.downloadReceipt(
+                context,
+                _buildReceiptData(),
+              ),
+            ),
+            _buildActionButton(
+              icon: Icons.share_outlined,
+              label: 'Share\nReceipt',
+              onTap: () => ReceiptService.shareReceipt(
+                context,
+                _buildReceiptData(),
+              ),
             ),
             _buildActionButton(
               icon: Icons.headset_mic_outlined,
               label: 'Help\nCenter',
-              onTap: () {},
-            ),
-            _buildActionButton(
-              icon: Icons.bookmark_border_rounded,
-              label: 'Save\nLocation',
               onTap: () {},
             ),
             _buildActionButton(

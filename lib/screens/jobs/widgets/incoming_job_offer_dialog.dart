@@ -92,7 +92,10 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
 
   @override
   Widget build(BuildContext context) {
-    final booking = widget.booking;
+    final liveBooking = ref.watch(activeBookingProvider).booking;
+    final booking = (liveBooking != null && liveBooking.id == widget.booking.id)
+        ? liveBooking
+        : widget.booking;
     final isMechanic = booking.serviceType == BookingServiceType.mechanic;
     final progress = (_secondsLeft / _totalSeconds).clamp(0.0, 1.0);
     final distanceText = booking.distanceKm != null

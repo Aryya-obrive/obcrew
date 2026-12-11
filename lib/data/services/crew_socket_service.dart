@@ -207,6 +207,7 @@ class CrewNotificationSocketService {
     required String accessToken,
     required void Function(BookingItem offer) onNewJobOffer,
     void Function(QuoteStatusAlert alert)? onQuoteStatusChanged,
+    VoidCallback? onAnyNotification,
   }) {
     if (userId.isEmpty || accessToken.isEmpty) return;
     if (_socket != null &&
@@ -316,11 +317,13 @@ class CrewNotificationSocketService {
 
     socket.on('notification:new', (raw) {
       debugPrint('[OBCrew Socket] notification:new raw=$raw');
+      onAnyNotification?.call();
       handleNotification(raw);
     });
 
     socket.on('notification:alert', (raw) {
       debugPrint('[OBCrew Socket] notification:alert raw=$raw');
+      onAnyNotification?.call();
       handleNotification(raw);
     });
 

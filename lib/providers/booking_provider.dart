@@ -3,12 +3,16 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/repositories/http_booking_repository.dart';
 import '../data/services/crew_socket_service.dart';
+import '../data/services/job_alert_sound_service.dart';
 import '../data/services/quote_persistence_service.dart';
+import '../data/services/routing_service.dart';
 import '../domain/entities/booking_models.dart';
 import '../domain/repositories/booking_repository.dart';
 import 'auth_provider.dart';
@@ -286,6 +290,7 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
     if (current?.id == offer.id) return;
 
     state = ActiveBookingState(booking: offer);
+    unawaited(JobAlertSoundService.playNewJobAlert());
 
     // Enrich missing coordinates/customer details from GET /bookings/:id,
     // with fallback to getMyBookings() and Google Geocoding if coordinates are missing.
@@ -357,6 +362,20 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
       }
     }
 
+    // Populate missing distanceKm / durationMinutes (common on Mechanic jobs
+    // which have pickup coordinates but no dropoff) from partner GPS -> pickup.
+    if ((candidate.distanceKm == null || candidate.durationMinutes == null) &&
+        candidate.pickupLat != null &&
+        candidate.pickupLng != null) {
+      final metrics = await _resolveRouteMetrics(candidate);
+      if (metrics != null) {
+        candidate = candidate.copyWith(
+          distanceKm: candidate.distanceKm ?? metrics.$1,
+          durationMinutes: candidate.durationMinutes ?? metrics.$2,
+        );
+      }
+    }
+
     // Only apply if this offer is still the active one awaiting acceptance
     if (state.booking?.id == offer.id && state.booking!.canAccept) {
       state = ActiveBookingState(
@@ -395,6 +414,54 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
       debugPrint('[OBCrew Booking] Geocode failed for "$address": $e');
     }
     return null;
+  }
+
+  Future<(double, int)?> _resolveRouteMetrics(BookingItem item) async {
+    final destLat = item.pickupLat;
+    final destLng = item.pickupLng;
+    if (destLat == null || destLng == null) return null;
+
+    LatLng? origin;
+    LatLng? destination;
+
+    if (item.dropoffLat != null && item.dropoffLng != null) {
+      origin = LatLng(destLat, destLng);
+      destination = LatLng(item.dropoffLat!, item.dropoffLng!);
+    } else {
+      destination = LatLng(destLat, destLng);
+      try {
+        final pos = await Geolocator.getLastKnownPosition() ??
+            await Geolocator.getCurrentPosition(
+              locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.medium,
+              ),
+            ).timeout(const Duration(seconds: 3));
+        origin = LatLng(pos.latitude, pos.longitude);
+      } catch (_) {}
+    }
+
+    if (origin == null) return null;
+
+    try {
+      final route = await RoutingService().fetchDirections(
+        origin: origin,
+        destination: destination,
+      );
+      if (route != null && route.distanceKm > 0) {
+        return (route.distanceKm, route.durationMinutes);
+      }
+    } catch (_) {}
+
+    final meters = Geolocator.distanceBetween(
+      origin.latitude,
+      origin.longitude,
+      destination.latitude,
+      destination.longitude,
+    );
+    if (meters <= 0) return null;
+    final approxRoadKm = (meters / 1000.0) * 1.25;
+    final etaMins = ((approxRoadKm / 25.0) * 60.0).round().clamp(3, 90);
+    return (approxRoadKm, etaMins);
   }
 
   /// Clears the active booking after completion / dismissal.
