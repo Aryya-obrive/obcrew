@@ -105,7 +105,7 @@ class _MapControlButton extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: isActive ? const Color(0xFF1A817F) : Colors.white,
+            color: isActive ? const Color(0xFF2A2720) : Colors.white,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
@@ -118,7 +118,7 @@ class _MapControlButton extends StatelessWidget {
           child: Icon(
             icon,
             size: 20,
-            color: isActive ? Colors.white : const Color(0xFF1A817F),
+            color: isActive ? Colors.white : const Color(0xFF2A2720),
           ),
         ),
       ),
@@ -156,16 +156,16 @@ class _RouteInfoBadge extends StatelessWidget {
           const Icon(
             Icons.route_rounded,
             size: 14,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF2A2720),
           ),
           const SizedBox(width: 5),
           Text(
             '$distanceKm km  •  ${_minsToReadable(etaMin)}',
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 9.5,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 10.5,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF263431),
             ),
           ),
         ],

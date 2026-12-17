@@ -28,13 +28,13 @@ class InventoryPartCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isSelected
-              ? const Color(0xFF1A817F)
-              : const Color(0xFFE2EFEA),
+              ? const Color(0xFF2A2720)
+              : const Color(0x38839D92),
           width: isSelected ? 1.5 : 1.1,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: isSelected ? 0.06 : 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: isSelected ? 0.06 : 0.03),
             blurRadius: isSelected ? 8 : 6,
             offset: const Offset(0, 2),
           ),
@@ -50,16 +50,16 @@ class InventoryPartCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? const Color(0xFFE6F5F1)
-                      : const Color(0xFFF1F5F9),
+                      ? const Color(0x38839D92)
+                      : const Color(0x38839D92),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
                   child: Icon(
                     item.iconData,
                     color: isSelected
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFF475569),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0xFF78857F),
                     size: 22,
                   ),
                 ),
@@ -74,19 +74,19 @@ class InventoryPartCard extends StatelessWidget {
                     Text(
                       item.name,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       item.subtitle,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],
@@ -110,20 +110,20 @@ class InventoryPartCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: item.isInStock
-                            ? const Color(0xFF1A817F)
-                            : const Color(0xFFDC2626),
+                            ? const Color(0xFF2A2720)
+                            : const Color(0xFFD94B45),
                       ),
                     ),
                     const SizedBox(width: 5),
                     Text(
                       item.isInStock ? 'In Stock' : 'Out of Stock',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 8.5,
-                        fontWeight: FontWeight.w700,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w600,
                         color: item.isInStock
-                            ? const Color(0xFF1A817F)
-                            : const Color(0xFFDC2626),
+                            ? const Color(0xFF2A2720)
+                            : const Color(0xFFD94B45),
                       ),
                     ),
                   ],
@@ -140,13 +140,13 @@ class InventoryPartCard extends StatelessWidget {
                   height: 26,
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFF1A817F)
+                        ? const Color(0xFF2A2720)
                         : Colors.white,
                     borderRadius: BorderRadius.circular(7),
                     border: Border.all(
                       color: isSelected
-                          ? const Color(0xFF1A817F)
-                          : const Color(0xFFCBD5E1),
+                          ? const Color(0xFF2A2720)
+                          : const Color(0xFFA3B197),
                       width: 1.5,
                     ),
                   ),
@@ -172,7 +172,7 @@ class InventoryPartCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFE2EFEA)),
+                border: Border.all(color: const Color(0x38839D92)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -180,10 +180,10 @@ class InventoryPartCard extends StatelessWidget {
                   const Text(
                     'Order Quantity:',
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF263431),
                     ),
                   ),
                   Row(
@@ -197,10 +197,10 @@ class InventoryPartCard extends StatelessWidget {
                         child: Text(
                           '${item.quantity}',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                       ),
@@ -230,13 +230,13 @@ class InventoryPartCard extends StatelessWidget {
         width: 26,
         height: 26,
         decoration: BoxDecoration(
-          color: const Color(0xFFE6F5F1),
+          color: const Color(0x38839D92),
           borderRadius: BorderRadius.circular(6),
         ),
         child: Icon(
           icon,
           size: 15,
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
         ),
       ),
     );

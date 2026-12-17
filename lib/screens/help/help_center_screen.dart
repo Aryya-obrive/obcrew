@@ -50,7 +50,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF2A2720),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -58,10 +58,10 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
         title: const Text(
           'Help Center',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -70,7 +70,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
           IconButton(
             icon: const Icon(
               Icons.support_agent_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 24,
             ),
             onPressed: () => showContactSupportModal(context),
@@ -97,10 +97,10 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
               const Text(
                 'Popular Topics',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   letterSpacing: 0.2,
                 ),
               ),
@@ -133,7 +133,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.12),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.12),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -148,7 +148,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
             children: [
               // 1. Full Banner Image (assets/images/helpcenter.png)
               Image.asset(
-                'assets/images/helpcenter.png',
+                'assets/images/help center.png',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
@@ -173,9 +173,9 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                           const Text(
                             'How can we\nhelp you?',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
                               color: Colors.white,
                               height: 1.25,
                               letterSpacing: 0.2,
@@ -185,8 +185,8 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                           Text(
                             'Find answers, get support\nand resolve issues.',
                             style: TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 9.5,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10.5,
                               color: Colors.white.withValues(alpha: 0.95),
                               height: 1.35,
                             ),
@@ -211,10 +211,10 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.2),
+        border: Border.all(color: const Color(0x38839D92), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -224,27 +224,27 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
         controller: _searchController,
         onChanged: (val) => notifier.setSearchQuery(val),
         style: const TextStyle(
-          fontFamily: 'Michroma',
-          fontSize: 11,
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          fontSize: 12,
+          color: Color(0xFF263431),
         ),
         decoration: InputDecoration(
           hintText: 'Search for help...',
           hintStyle: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 10.5,
-            color: Color(0xFF94A3B8),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 11.5,
+            color: Color(0xFF78857F),
           ),
           prefixIcon: const Icon(
             Icons.search_rounded,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF263431),
             size: 22,
           ),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
                   icon: const Icon(
                     Icons.close_rounded,
-                    color: Color(0xFF94A3B8),
+                    color: Color(0xFF78857F),
                     size: 18,
                   ),
                   onPressed: () {
@@ -275,10 +275,10 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2EFEA)),
+            border: Border.all(color: const Color(0x38839D92)),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.03),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -291,12 +291,12 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                 height: 40,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0xFFE6F5F1),
+                  color: Color(0x38839D92),
                 ),
                 child: Center(
                   child: Icon(
                     topic.iconData,
-                    color: const Color(0xFF1A817F),
+                    color: const Color(0xFF2A2720),
                     size: 20,
                   ),
                 ),
@@ -309,19 +309,19 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                     Text(
                       topic.title,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       topic.subtitle,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],
@@ -329,7 +329,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
               ),
               const Icon(
                 Icons.chevron_right_rounded,
-                color: Color(0xFF94A3B8),
+                color: Color(0xFF78857F),
                 size: 22,
               ),
             ],
@@ -345,7 +345,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE6F5F1).withValues(alpha: 0.7),
+        color: const Color(0x38839D92).withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFB9F1DC), width: 1.1),
       ),
@@ -362,7 +362,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                 ),
                 child: const Icon(
                   Icons.headset_mic_rounded,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                   size: 24,
                 ),
               ),
@@ -374,19 +374,19 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                     Text(
                       'Need More Help?',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     SizedBox(height: 3),
                     Text(
                       'Our support team is here for you.',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],
@@ -401,8 +401,8 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
             child: ElevatedButton(
               onPressed: () => showContactSupportModal(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A817F),
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFD5E24A),
+                foregroundColor: const Color(0xFF2A2720),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(22),
@@ -414,9 +414,9 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                   Text(
                     'Contact Support',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -438,13 +438,13 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EFEA)),
+        border: Border.all(color: const Color(0x38839D92)),
       ),
       child: Column(
         children: const [
           Icon(
             Icons.search_off_rounded,
-            color: Color(0xFF94A3B8),
+            color: Color(0xFF78857F),
             size: 32,
           ),
           SizedBox(height: 12),
@@ -452,9 +452,9 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
             'No matching help topics found.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: Color(0xFF78857F),
             ),
           ),
         ],

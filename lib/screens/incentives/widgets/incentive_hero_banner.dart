@@ -26,10 +26,10 @@ class IncentiveHeroBanner extends StatelessWidget {
                 Text(
                   'Drive More.\nEarn More.',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                     height: 1.25,
                     letterSpacing: 0.2,
                   ),
@@ -38,9 +38,9 @@ class IncentiveHeroBanner extends StatelessWidget {
                 Text(
                   'Complete trips and unlock\nexciting incentives!',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFFD1FAE5),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF2A2720),
                     height: 1.35,
                   ),
                 ),

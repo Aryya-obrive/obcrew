@@ -23,13 +23,13 @@ class NotificationItemCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: notification.isRead
-                ? const Color(0xFFE2EFEA)
-                : const Color(0xFF1A817F).withValues(alpha: 0.35),
+                ? const Color(0x38839D92)
+                : const Color(0xFF2A2720).withValues(alpha: 0.35),
             width: notification.isRead ? 1.0 : 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -43,13 +43,13 @@ class NotificationItemCard extends StatelessWidget {
               width: 38,
               height: 38,
               decoration: const BoxDecoration(
-                color: Color(0xFFE6F5F1),
+                color: Color(0x38839D92),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 notification.customIcon ?? Icons.notifications_active_outlined,
                 size: 20,
-                color: const Color(0xFF1A817F),
+                color: const Color(0xFF2A2720),
               ),
             ),
             const SizedBox(width: 12),
@@ -66,10 +66,10 @@ class NotificationItemCard extends StatelessWidget {
                         child: Text(
                           notification.title,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                             letterSpacing: 0.2,
                           ),
                         ),
@@ -78,9 +78,9 @@ class NotificationItemCard extends StatelessWidget {
                       Text(
                         notification.timeAgo,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 9,
-                          color: Color(0xFF94A3B8),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10,
+                          color: Color(0xFF78857F),
                         ),
                       ),
                     ],
@@ -89,9 +89,9 @@ class NotificationItemCard extends StatelessWidget {
                   Text(
                     notification.description,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      color: Color(0xFF64748B),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      color: Color(0xFF78857F),
                       height: 1.35,
                     ),
                   ),
@@ -106,7 +106,7 @@ class NotificationItemCard extends StatelessWidget {
                 width: 7,
                 height: 7,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                   shape: BoxShape.circle,
                 ),
               ),

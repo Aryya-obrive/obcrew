@@ -17,12 +17,12 @@ class IncentiveCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFE2EFEA),
+          color: const Color(0x38839D92),
           width: 1.1,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -44,10 +44,10 @@ class IncentiveCard extends StatelessWidget {
                 child: Text(
                   bonus.badgeText,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF15803D),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF23865A),
                   ),
                 ),
               ),
@@ -59,12 +59,12 @@ class IncentiveCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: const BoxDecoration(
-              color: Color(0xFFE6F5F1),
+              color: Color(0x38839D92),
               shape: BoxShape.circle,
             ),
             child: Icon(
               bonus.icon,
-              color: const Color(0xFF1A817F),
+              color: const Color(0xFF2A2720),
               size: 24,
             ),
           ),
@@ -75,10 +75,10 @@ class IncentiveCard extends StatelessWidget {
             bonus.title,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 13.5,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
               letterSpacing: 0.2,
             ),
           ),
@@ -89,9 +89,9 @@ class IncentiveCard extends StatelessWidget {
             bonus.description,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 9.5,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 10.5,
+              color: Color(0xFF78857F),
               height: 1.35,
             ),
           ),
@@ -108,9 +108,9 @@ class IncentiveCard extends StatelessWidget {
                       height: 8,
                       child: LinearProgressIndicator(
                         value: bonus.progressRatio,
-                        backgroundColor: const Color(0xFFE6F5F1),
+                        backgroundColor: const Color(0x38839D92),
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                          Color(0xFF1A817F),
+                          Color(0xFF2A2720),
                         ),
                       ),
                     ),
@@ -120,10 +120,10 @@ class IncentiveCard extends StatelessWidget {
                 Text(
                   bonus.progressFraction,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF263431),
                   ),
                 ),
               ],
@@ -141,16 +141,16 @@ class IncentiveCard extends StatelessWidget {
                   const Icon(
                     Icons.work_outline_rounded,
                     size: 15,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                   const SizedBox(width: 7),
                   Text(
                     bonus.rankText!,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263431),
                     ),
                   ),
                 ],

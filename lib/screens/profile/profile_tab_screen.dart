@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -54,7 +55,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
     final originalEmail = profile.email.trim();
     var isSaving = false;
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -80,10 +81,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                     const Text(
                       'Edit Partner Profile',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     IconButton(
@@ -123,10 +124,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                     child: const Text(
                       'Change',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                   ),
@@ -159,7 +160,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                   content: Text('Please enter your full name.'),
-                                  backgroundColor: Color(0xFFEF4444),
+                                  backgroundColor: Color(0xFFD94B45),
                                   behavior: SnackBarBehavior.floating,
                                 ),
                               );
@@ -215,7 +216,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                                   const SnackBar(
                                     content:
                                         Text('Profile updated successfully!'),
-                                    backgroundColor: Color(0xFF1A817F),
+                                    backgroundColor: Color(0xFF2A2720),
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
@@ -231,7 +232,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(msg),
-                                    backgroundColor: const Color(0xFFEF4444),
+                                    backgroundColor: const Color(0xFFD94B45),
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
@@ -239,8 +240,8 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                             }
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A817F),
-                      foregroundColor: Colors.white,
+                      backgroundColor: const Color(0xFFD5E24A),
+                      foregroundColor: const Color(0xFF2A2720),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
                     ),
@@ -250,15 +251,15 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.2,
-                              color: Colors.white,
+                              color: Color(0xFF2A2720),
                             ),
                           )
                         : const Text(
                             'SAVE CHANGES',
                             style: TextStyle(
-                                fontFamily: 'Microgramma',
-                                fontWeight: FontWeight.w900,
-                                fontSize: 13),
+                                fontFamily: 'HelveticaNeue',
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15),
                           ),
                   ),
                 ),
@@ -287,10 +288,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             Text(
               label,
               style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A817F)),
+                  color: Color(0xFF2A2720)),
             ),
             ?labelTrailing,
           ],
@@ -301,27 +302,27 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           readOnly: readOnly,
           keyboardType: keyboardType,
           style: TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 12,
-            color: readOnly ? const Color(0xFF64748B) : const Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 13,
+            color: readOnly ? const Color(0xFF78857F) : const Color(0xFF2A2720),
           ),
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10,
-              color: Color(0xFF94A3B8),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: Color(0xFF78857F),
             ),
             filled: true,
-            fillColor: readOnly ? const Color(0xFFF1F5F9) : const Color(0xFFF9FAFB),
+            fillColor: readOnly ? const Color(0x38839D92) : const Color(0xFFF9FAFB),
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE2EFEA)),
+              borderSide: const BorderSide(color: Color(0x38839D92)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.5),
+              borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
             ),
           ),
         ),
@@ -445,7 +446,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Phone number updated successfully!'),
-          backgroundColor: Color(0xFF1A817F),
+          backgroundColor: Color(0xFF2A2720),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -474,7 +475,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
   void _showAvatarPhotoPicker() {
     final profile = ref.read(profileProvider);
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -489,16 +490,16 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             const Text(
               'Change Profile Photo',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
               ),
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF1A817F)),
-              title: const Text('Take a new photo', style: TextStyle(fontFamily: 'Michroma', fontSize: 12)),
+              leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF2A2720)),
+              title: const Text('Take a new photo', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
               onTap: () async {
                 Navigator.pop(ctx);
                 final success = await ref
@@ -508,15 +509,15 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Profile photo updated successfully!'),
-                      backgroundColor: Color(0xFF1A817F),
+                      backgroundColor: Color(0xFF2A2720),
                     ),
                   );
                 }
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF1A817F)),
-              title: const Text('Choose from gallery', style: TextStyle(fontFamily: 'Michroma', fontSize: 12)),
+              leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF2A2720)),
+              title: const Text('Choose from gallery', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
               onTap: () async {
                 Navigator.pop(ctx);
                 final success = await ref
@@ -526,7 +527,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Profile photo updated successfully!'),
-                      backgroundColor: Color(0xFF1A817F),
+                      backgroundColor: Color(0xFF2A2720),
                     ),
                   );
                 }
@@ -534,13 +535,13 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             ),
             if (profile.hasCustomAvatar)
               ListTile(
-                leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFEF4444)),
+                leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD94B45)),
                 title: const Text(
                   'Remove photo',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 12,
-                    color: Color(0xFFEF4444),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    color: Color(0xFFD94B45),
                   ),
                 ),
                 onTap: () async {
@@ -550,7 +551,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Profile photo removed'),
-                        backgroundColor: Color(0xFF1A817F),
+                        backgroundColor: Color(0xFF2A2720),
                       ),
                     );
                   }
@@ -571,20 +572,20 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
         title: const Text(
           'Confirm Logout',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
           ),
         ),
         content: const Text(
           'Are you sure you want to log out of your OBCREW partner account?',
-          style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97), height: 1.4),
+          style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F), height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(fontFamily: 'Michroma', color: Color(0xFF7E9E97))),
+            child: const Text('Cancel', style: TextStyle(fontFamily: 'HelveticaNeue', color: Color(0xFF78857F))),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -600,11 +601,11 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: const Color(0xFFD94B45),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
-            child: const Text('Logout', style: TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.bold)),
+            child: const Text('Logout', style: TextStyle(fontFamily: 'HelveticaNeue', fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -612,7 +613,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
   }
 
   void _showSafetyCenterModal() {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -626,27 +627,27 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           children: [
             const Text(
               'Partner Safety Center',
-              style: TextStyle(fontFamily: 'Microgramma', fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF1A817F)),
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF2A2720)),
             ),
             const SizedBox(height: 6),
             const Text(
               'Your safety is our top priority. Access emergency tools and 24/7 on-road assistance.',
-              style: TextStyle(fontFamily: 'Michroma', fontSize: 10.5, color: Color(0xFF7E9E97), height: 1.4),
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5, color: Color(0xFF78857F), height: 1.4),
             ),
             const SizedBox(height: 18),
             ListTile(
-              leading: const Icon(Icons.emergency_rounded, color: Color(0xFFEF4444)),
-              title: const Text('Emergency SOS Button', style: TextStyle(fontFamily: 'Microgramma', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFEF4444))),
-              subtitle: const Text('Alert police and emergency contacts', style: TextStyle(fontFamily: 'Michroma', fontSize: 9.5)),
+              leading: const Icon(Icons.emergency_rounded, color: Color(0xFFD94B45)),
+              title: const Text('Emergency SOS Button', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFFD94B45))),
+              subtitle: const Text('Alert police and emergency contacts', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10.5)),
               onTap: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Emergency SOS Activated!')));
               },
             ),
             ListTile(
-              leading: const Icon(Icons.shield_outlined, color: Color(0xFF1A817F)),
-              title: const Text('On-Road Assistance', style: TextStyle(fontFamily: 'Microgramma', fontSize: 12, fontWeight: FontWeight.bold)),
-              subtitle: const Text('Mechanical or medical assistance team', style: TextStyle(fontFamily: 'Michroma', fontSize: 9.5)),
+              leading: const Icon(Icons.shield_outlined, color: Color(0xFF2A2720)),
+              title: const Text('On-Road Assistance', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, fontWeight: FontWeight.bold)),
+              subtitle: const Text('Mechanical or medical assistance team', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10.5)),
               onTap: () {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Contacting On-Road Assistance...')));
@@ -700,7 +701,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       leading: IconButton(
         icon: const Icon(
           Icons.arrow_back_ios_new_rounded,
-          color: Color(0xFF1F2937),
+          color: Color(0xFF263431),
           size: 20,
         ),
         onPressed: () {
@@ -714,13 +715,13 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
         },
       ),
       title: const Text(
-        'OBCREW',
+        'Profile',
         style: TextStyle(
-          fontFamily: 'Microgramma',
-          color: Color(0xFF1A817F),
-          fontWeight: FontWeight.w900,
-          fontSize: 20,
-          letterSpacing: 0.8,
+          fontFamily: 'HelveticaNeue',
+          color: Color(0xFF263431),
+          fontWeight: FontWeight.w700,
+          fontSize: 18,
+          letterSpacing: 0.3,
         ),
       ),
       actions: [
@@ -733,7 +734,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                 IconButton(
                   icon: const Icon(
                     Icons.notifications_none_rounded,
-                    color: Color(0xFF1F2937),
+                    color: Color(0xFF263431),
                     size: 24,
                   ),
                   onPressed: () {
@@ -753,7 +754,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFEF4444),
+                        color: Color(0xFFD94B45),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -814,16 +815,16 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                           letterSpacing: 0.3,
                         ),
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Text('👋', style: TextStyle(fontSize: 14)),
+                    const Text('👋', style: TextStyle(fontSize: 16)),
                   ],
                 ),
                 const SizedBox(height: 3),
@@ -832,9 +833,9 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
-                    color: Color(0xFFD4EBE4),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9.5,
+                    color: Color(0xFF263431),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -851,15 +852,15 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.star_rounded, color: Color(0xFFFBBF24), size: 14),
+                              const Icon(Icons.star_rounded, color: Color(0xFF2A2720), size: 14),
                               const SizedBox(width: 2),
                               Text(
                                 '${profile.rating}',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF2A2720),
                                 ),
                               ),
                             ],
@@ -870,15 +871,15 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 6.5,
-                              color: Color(0xFFD4EBE4),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 7.5,
+                              color: Color(0xFF263431),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Container(width: 1, height: 20, color: Colors.white24),
+                    Container(width: 1, height: 20, color: const Color(0xFF2A2720).withValues(alpha: 0.22)),
 
                     // Tier Level
                     Expanded(
@@ -890,15 +891,15 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.military_tech_rounded, color: Color(0xFFFBBF24), size: 14),
+                                const Icon(Icons.military_tech_rounded, color: Color(0xFF2A2720), size: 14),
                                 const SizedBox(width: 2),
                                 Text(
                                   profile.tierLevel,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF2A2720),
                                   ),
                                 ),
                               ],
@@ -909,16 +910,16 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 6.5,
-                                color: Color(0xFFD4EBE4),
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 7.5,
+                                color: Color(0xFF263431),
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                    Container(width: 1, height: 20, color: Colors.white24),
+                    Container(width: 1, height: 20, color: const Color(0xFF2A2720).withValues(alpha: 0.22)),
 
                     // Experience Level
                     Expanded(
@@ -930,7 +931,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.calendar_today_rounded, color: Color(0xFFFBBF24), size: 11),
+                                const Icon(Icons.calendar_today_rounded, color: Color(0xFF2A2720), size: 11),
                                 const SizedBox(width: 3),
                                 Flexible(
                                   child: Text(
@@ -938,10 +939,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      fontSize: 10.5,
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.white,
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF2A2720),
                                     ),
                                   ),
                                 ),
@@ -953,9 +954,9 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 6.5,
-                                color: Color(0xFFD4EBE4),
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 7.5,
+                                color: Color(0xFF263431),
                               ),
                             ),
                           ],
@@ -980,10 +981,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.02),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.02),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1083,9 +1084,9 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
             color: AppColors.primary,
           ),
         ),
@@ -1096,8 +1097,8 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 7.5,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 8.5,
             color: AppColors.textBrandMuted,
           ),
         ),
@@ -1110,10 +1111,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 8.5,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 9.5,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF263431),
             ),
           ),
         ),
@@ -1122,7 +1123,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
   }
 
   void _showReviewsModal(double rating) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -1136,18 +1137,18 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           children: [
             Text(
               'Partner Reviews & Ratings ($rating★)',
-              style: const TextStyle(fontFamily: 'Microgramma', fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF1A817F)),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF2A2720)),
             ),
             const SizedBox(height: 12),
             const Text(
               'Overall 98% positive rider feedback based on 235 completed trips.',
-              style: TextStyle(fontFamily: 'Michroma', fontSize: 10.5, color: Color(0xFF7E9E97)),
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5, color: Color(0xFF78857F)),
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.thumb_up_alt_outlined, color: Color(0xFF1A817F)),
-              title: const Text('Polite & Punctual', style: TextStyle(fontFamily: 'Microgramma', fontSize: 12, fontWeight: FontWeight.bold)),
-              subtitle: const Text('Rider: "Great driving and clean vehicle!"', style: TextStyle(fontFamily: 'Michroma', fontSize: 9.5)),
+              leading: const Icon(Icons.thumb_up_alt_outlined, color: Color(0xFF2A2720)),
+              title: const Text('Polite & Punctual', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, fontWeight: FontWeight.bold)),
+              subtitle: const Text('Rider: "Great driving and clean vehicle!"', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10.5)),
             ),
           ],
         ),
@@ -1156,7 +1157,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
   }
 
   void _showCompletionStatsModal(int completion) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -1170,12 +1171,12 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           children: [
             Text(
               'Completion Performance ($completion%)',
-              style: const TextStyle(fontFamily: 'Microgramma', fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFF1A817F)),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF2A2720)),
             ),
             const SizedBox(height: 12),
             const Text(
               'Zero unexcused cancellations this month. Eligible for top-tier weekly bonuses.',
-              style: TextStyle(fontFamily: 'Michroma', fontSize: 10.5, color: Color(0xFF7E9E97)),
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5, color: Color(0xFF78857F)),
             ),
             const SizedBox(height: 16),
             ClipRRect(
@@ -1183,8 +1184,8 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               child: const LinearProgressIndicator(
                 value: 1.0,
                 minHeight: 8,
-                backgroundColor: Color(0xFFE2EFEA),
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF10B981)),
+                backgroundColor: Color(0x38839D92),
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF23865A)),
               ),
             ),
           ],
@@ -1199,10 +1200,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.02),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.02),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -1217,7 +1218,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             trailing: _buildVerifiedBadge(),
             onTap: () => _showEditProfileModal(profile),
           ),
-          const Divider(height: 1, indent: 52, color: Color(0xFFEEF3F0)),
+          const Divider(height: 1, indent: 52, color: Color(0x38839D92)),
 
           // 2. Documents
           _buildMenuItem(
@@ -1226,7 +1227,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             trailing: _buildKycStatusBadge(profile.kycStatus),
             onTap: () => _showKycDocumentsModal(profile),
           ),
-          const Divider(height: 1, indent: 52, color: Color(0xFFEEF3F0)),
+          const Divider(height: 1, indent: 52, color: Color(0x38839D92)),
 
           // 3. Bank Account
           _buildMenuItem(
@@ -1235,9 +1236,9 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             trailing: Text(
               profile.bankAccountMasked,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 9.5,
-                color: Color(0xFF9EABA7),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 10.5,
+                color: Color(0xFF78857F),
               ),
             ),
             onTap: () {
@@ -1246,7 +1247,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               );
             },
           ),
-          const Divider(height: 1, indent: 52, color: Color(0xFFEEF3F0)),
+          const Divider(height: 1, indent: 52, color: Color(0x38839D92)),
 
           // 4. Agency Fleet Invitations
           _buildMenuItem(
@@ -1265,14 +1266,14 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1A817F),
+                    color: const Color(0xFF2A2720),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '${invites.length} NEW',
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
                     ),
@@ -1282,7 +1283,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             ),
             onTap: () => AgencyInvitesBottomSheet.show(context),
           ),
-          const Divider(height: 1, indent: 52, color: Color(0xFFEEF3F0)),
+          const Divider(height: 1, indent: 52, color: Color(0x38839D92)),
 
           // 5. Earning & Payouts
           _buildMenuItem(
@@ -1294,7 +1295,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               }
             },
           ),
-          const Divider(height: 1, indent: 52, color: Color(0xFFEEF3F0)),
+          const Divider(height: 1, indent: 52, color: Color(0x38839D92)),
 
           // 5. Notifications
           _buildMenuItem(
@@ -1309,7 +1310,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               );
             },
           ),
-          const Divider(height: 1, indent: 52, color: Color(0xFFEEF3F0)),
+          const Divider(height: 1, indent: 52, color: Color(0x38839D92)),
 
           // 6. Help & Support
           _buildMenuItem(
@@ -1324,7 +1325,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               );
             },
           ),
-          const Divider(height: 1, indent: 52, color: Color(0xFFEEF3F0)),
+          const Divider(height: 1, indent: 52, color: Color(0x38839D92)),
 
           // 7. Safety Center
           _buildMenuItem(
@@ -1350,16 +1351,16 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         child: Row(
           children: [
-            Icon(icon, color: const Color(0xFF1A817F), size: 20),
+            Icon(icon, color: const Color(0xFF2A2720), size: 20),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10.5,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF263431),
                 ),
               ),
             ),
@@ -1377,16 +1378,16 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
         Text(
           'Verified',
           style: TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 9.5,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 10.5,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF10B981),
+            color: Color(0xFF23865A),
           ),
         ),
         SizedBox(width: 4),
         Icon(
           Icons.check_circle_rounded,
-          color: Color(0xFF10B981),
+          color: Color(0xFF23865A),
           size: 14,
         ),
       ],
@@ -1407,19 +1408,19 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
     final String label;
 
     if (isApproved) {
-      color = const Color(0xFF10B981);
+      color = const Color(0xFF23865A);
       icon = Icons.check_circle_rounded;
       label = 'Verified';
     } else if (isUnderReview) {
-      color = const Color(0xFFE67E22);
+      color = const Color(0xFFE99A35);
       icon = Icons.access_time_rounded;
       label = 'Under Review';
     } else if (isRejected) {
-      color = const Color(0xFFEF4444);
+      color = const Color(0xFFD94B45);
       icon = Icons.cancel_rounded;
       label = 'Action Needed';
     } else {
-      color = const Color(0xFF9EABA7);
+      color = const Color(0xFF78857F);
       icon = Icons.pending_actions_rounded;
       label = 'Pending';
     }
@@ -1430,8 +1431,8 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
         Text(
           label,
           style: TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 9.5,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 10.5,
             fontWeight: FontWeight.w600,
             color: color,
           ),
@@ -1450,7 +1451,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
     final upper = profile.kycStatus.trim().toUpperCase();
     final bool isApproved = upper == 'APPROVED' || upper == 'VERIFIED';
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -1468,10 +1469,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                 const Text(
                   'KYC Documents',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 _buildKycStatusBadge(profile.kycStatus),
@@ -1481,9 +1482,9 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             const Text(
               'Required Partner Verification Documents:',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10,
-                color: Color(0xFF7E9E97),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                color: Color(0xFF78857F),
               ),
             ),
             const SizedBox(height: 12),
@@ -1498,7 +1499,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               child: OutlinedButton(
                 onPressed: () => Navigator.pop(ctx),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF1A817F), width: 1.2),
+                  side: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1506,10 +1507,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                 child: const Text(
                   'Close',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                 ),
               ),
@@ -1528,15 +1529,15 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           Icon(
             isVerified ? Icons.check_circle_rounded : Icons.access_time_rounded,
             size: 16,
-            color: isVerified ? const Color(0xFF10B981) : const Color(0xFFE67E22),
+            color: isVerified ? const Color(0xFF23865A) : const Color(0xFFE99A35),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               title,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10.5,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11.5,
                 fontWeight: FontWeight.w600,
                 color: Color(0xFF2D3748),
               ),
@@ -1545,10 +1546,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           Text(
             isVerified ? 'Verified' : 'Submitted',
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 9,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: isVerified ? const Color(0xFF10B981) : const Color(0xFFE67E22),
+              color: isVerified ? const Color(0xFF23865A) : const Color(0xFFE99A35),
             ),
           ),
         ],
@@ -1564,17 +1565,17 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       child: OutlinedButton(
         onPressed: _showLogoutDialog,
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFEF4444), width: 1.2),
+          side: const BorderSide(color: Color(0xFFD94B45), width: 1.2),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           backgroundColor: Colors.white,
         ),
         child: const Text(
           'Logout',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFFEF4444),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFFD94B45),
             letterSpacing: 0.5,
           ),
         ),
@@ -1699,10 +1700,10 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
       title: Text(
         widget.title,
         style: const TextStyle(
-          fontFamily: 'Microgramma',
-          fontSize: 15,
-          fontWeight: FontWeight.w900,
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF2A2720),
         ),
       ),
       content: Column(
@@ -1711,7 +1712,7 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
         children: [
           Text(
             widget.subtitle,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF475569)),
+            style: const TextStyle(fontSize: 13, color: Color(0xFF78857F)),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -1720,7 +1721,7 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
             maxLength: 6,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: 20,
               letterSpacing: 6,
               fontWeight: FontWeight.bold,
             ),
@@ -1739,8 +1740,8 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
                 ? Text(
                     'Resend in ${_secondsLeft}s',
                     style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF64748B),
+                      fontSize: 12,
+                      color: Color(0xFF78857F),
                     ),
                   )
                 : TextButton(
@@ -1759,8 +1760,8 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
             Text(
               _errorText!,
               style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFFEF4444),
+                fontSize: 14,
+                color: Color(0xFFD94B45),
               ),
             ),
           ],
@@ -1774,8 +1775,8 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
         ElevatedButton(
           onPressed: _isSubmitting ? null : _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF1A817F),
-            foregroundColor: Colors.white,
+            backgroundColor: const Color(0xFFD5E24A),
+            foregroundColor: const Color(0xFF2A2720),
           ),
           child: _isSubmitting
               ? const SizedBox(
@@ -1783,7 +1784,7 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: Color(0xFF2A2720),
                   ),
                 )
               : const Text('Verify'),
@@ -1945,10 +1946,10 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog> {
       title: const Text(
         'Change Phone Number',
         style: TextStyle(
-          fontFamily: 'Microgramma',
-          fontSize: 15,
-          fontWeight: FontWeight.w900,
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF2A2720),
         ),
       ),
       content: Column(
@@ -1957,7 +1958,7 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog> {
         children: [
           const Text(
             'Enter your new 10-digit mobile number and choose how you want to verify it.',
-            style: TextStyle(fontSize: 12, color: Color(0xFF475569)),
+            style: TextStyle(fontSize: 13, color: Color(0xFF78857F)),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -1976,9 +1977,9 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog> {
           const Text(
             'Verification Method',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1E293B),
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 6),
@@ -1996,23 +1997,23 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog> {
                   value: 'WHATSAPP',
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  activeColor: Color(0xFF1A817F),
-                  title: Text('WhatsApp OTP', style: TextStyle(fontSize: 13)),
+                  activeColor: Color(0xFF2A2720),
+                  title: Text('WhatsApp OTP', style: TextStyle(fontSize: 15)),
                   subtitle: Text(
                     'Receive 6-digit code on WhatsApp',
-                    style: TextStyle(fontSize: 11),
+                    style: TextStyle(fontSize: 12),
                   ),
                 ),
                 RadioListTile<String>(
                   value: 'FIREBASE',
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  activeColor: Color(0xFF1A817F),
+                  activeColor: Color(0xFF263431),
                   title:
-                      Text('SMS via Firebase', style: TextStyle(fontSize: 13)),
+                      Text('SMS via Firebase', style: TextStyle(fontSize: 15)),
                   subtitle: Text(
                     'Receive verification SMS on device',
-                    style: TextStyle(fontSize: 11),
+                    style: TextStyle(fontSize: 12),
                   ),
                 ),
               ],
@@ -2023,8 +2024,8 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog> {
             Text(
               _errorText!,
               style: const TextStyle(
-                fontSize: 12,
-                color: Color(0xFFEF4444),
+                fontSize: 14,
+                color: Color(0xFFD94B45),
               ),
             ),
           ],
@@ -2038,8 +2039,8 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog> {
         ElevatedButton(
           onPressed: _isSending ? null : _onContinue,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF1A817F),
-            foregroundColor: Colors.white,
+            backgroundColor: const Color(0xFFD5E24A),
+            foregroundColor: const Color(0xFF2A2720),
           ),
           child: _isSending
               ? const SizedBox(
@@ -2047,7 +2048,7 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog> {
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: Color(0xFF2A2720),
                   ),
                 )
               : const Text('Continue'),

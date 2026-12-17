@@ -33,17 +33,17 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
 
   static const List<OnboardingSlideData> _slides = [
     OnboardingSlideData(
-      imagePath: 'assets/images/app_onboarding/onboarding1.png',
+      imagePath: 'assets/images/app_onboarding/onboard1.png',
       title: 'DRIVE',
       subtitle: 'Your smarter way to book a\ntrusted driver.',
     ),
     OnboardingSlideData(
-      imagePath: 'assets/images/app_onboarding/onboarding2.png',
+      imagePath: 'assets/images/app_onboarding/onboard2.png',
       title: 'FIX',
       subtitle: 'Smarter car care, right at\nyour doorstep.',
     ),
     OnboardingSlideData(
-      imagePath: 'assets/images/app_onboarding/onboarding3.png',
+      imagePath: 'assets/images/app_onboarding/onboard3.png',
       title: 'MOVE',
       subtitle: 'From pickup to destination,\neffortlessly.',
     ),
@@ -100,16 +100,7 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFFBDFFF6),
-                Color(0xFFE2FFFB),
-              ],
-            ),
-          ),
+          color: const Color(0xFFD0DDD4),
           child: SafeArea(
             child: Column(
               children: [
@@ -135,15 +126,9 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                             // Isometric 3D Illustration
                             Image.asset(
                               slide.imagePath,
+                              width: size.width * 0.84,
                               height: imageHeight,
                               fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) {
-                                return const Icon(
-                                  Icons.image_outlined,
-                                  size: 100,
-                                  color: Color(0xFF1A817F),
-                                );
-                              },
                             ),
 
                             const Spacer(flex: 1),
@@ -153,10 +138,10 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                               slide.title,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
-                                fontSize: 20,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF1A817F),
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF2A2720),
                                 letterSpacing: 2.0,
                               ),
                             ),
@@ -168,10 +153,10 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                               slide.subtitle,
                               textAlign: TextAlign.center,
                               style: const TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 13,
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 14,
                                 fontWeight: FontWeight.w400,
-                                color: Color(0xFF50847F),
+                                color: Color(0xFF78857F),
                                 height: 1.5,
                                 letterSpacing: 0.4,
                               ),
@@ -218,10 +203,10 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
               child: const Text(
                 'SKIP',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 16,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF7EC7BC),
+                  color: Color(0xFF78857F),
                   letterSpacing: 1.5,
                 ),
               ),
@@ -240,8 +225,8 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isActive
-                      ? const Color(0xFF1A817F)
-                      : const Color(0xFFA5E3DB),
+                      ? const Color(0xFF2A2720)
+                      : const Color(0xFFA3B197),
                 ),
               );
             }),
@@ -258,10 +243,10 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
               child: const Text(
                 'NEXT',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 16,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                   letterSpacing: 1.5,
                 ),
               ),
@@ -278,11 +263,11 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
       width: double.infinity,
       height: 56,
       decoration: BoxDecoration(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFF2A2720),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.25),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.24),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -297,9 +282,9 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
             child: Text(
               'Get Started',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
                 color: Colors.white,
                 letterSpacing: 0.8,
               ),

@@ -71,19 +71,19 @@ class LocationPermissionHelper {
         title: Text(
           title,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 15,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
           ),
         ),
         content: Text(
           message,
           style: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 11,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 12,
             height: 1.45,
-            color: Color(0xFF475569),
+            color: Color(0xFF78857F),
           ),
         ),
         actions: [
@@ -91,7 +91,7 @@ class LocationPermissionHelper {
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text(
               'Cancel',
-              style: TextStyle(color: Color(0xFF64748B)),
+              style: TextStyle(color: Color(0xFF78857F)),
             ),
           ),
           ElevatedButton(
@@ -100,8 +100,8 @@ class LocationPermissionHelper {
               onAction();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1A817F),
-              foregroundColor: Colors.white,
+              backgroundColor: const Color(0xFFD5E24A),
+              foregroundColor: const Color(0xFF2A2720),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),

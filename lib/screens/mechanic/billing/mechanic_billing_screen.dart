@@ -158,7 +158,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           onPressed: () {
             if (widget.onBack != null) {
               widget.onBack!();
@@ -170,10 +170,10 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
         title: const Text(
           'Billing',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -183,33 +183,33 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
             icon: const Icon(
               Icons.filter_alt_outlined,
               size: 22,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
             ),
             tooltip: 'Sort bills & jobs',
             onSelected: (order) => setState(() => _sortOrder = order),
             itemBuilder: (context) => const [
               PopupMenuItem(
                 value: _BillingSortOrder.newest,
-                child: Text('Newest First', style: TextStyle(fontSize: 12)),
+                child: Text('Newest First', style: TextStyle(fontSize: 14)),
               ),
               PopupMenuItem(
                 value: _BillingSortOrder.oldest,
-                child: Text('Oldest First', style: TextStyle(fontSize: 12)),
+                child: Text('Oldest First', style: TextStyle(fontSize: 14)),
               ),
               PopupMenuItem(
                 value: _BillingSortOrder.highestAmount,
-                child: Text('Highest Amount', style: TextStyle(fontSize: 12)),
+                child: Text('Highest Amount', style: TextStyle(fontSize: 14)),
               ),
               PopupMenuItem(
                 value: _BillingSortOrder.lowestAmount,
-                child: Text('Lowest Amount', style: TextStyle(fontSize: 12)),
+                child: Text('Lowest Amount', style: TextStyle(fontSize: 14)),
               ),
             ],
           ),
           IconButton(
             icon: const Icon(
               Icons.add_circle_outline_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF263431),
               size: 24,
             ),
             onPressed: () {
@@ -229,7 +229,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
             Container(
               decoration: const BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Color(0xFFE2EFEA), width: 1.0),
+                  bottom: BorderSide(color: Color(0x38839D92), width: 1.0),
                 ),
               ),
               child: Row(
@@ -262,7 +262,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                           border: isSelected
                               ? const Border(
                                   bottom: BorderSide(
-                                    color: Color(0xFF1A817F),
+                                    color: Color(0xFF2A2720),
                                     width: 2.5,
                                   ),
                                 )
@@ -275,13 +275,13 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 10,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11,
                             fontWeight:
                                 isSelected ? FontWeight.w800 : FontWeight.w500,
                             color: isSelected
-                                ? const Color(0xFF1A817F)
-                                : const Color(0xFF94A3B8),
+                                ? const Color(0xFF2A2720)
+                                : const Color(0xFF78857F),
                           ),
                         ),
                       ),
@@ -358,9 +358,9 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                                 'No bills or completed jobs found in this category',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontFamily: 'Michroma',
-                                  fontSize: 10,
-                                  color: Color(0xFF94A3B8),
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 11,
+                                  color: Color(0xFF78857F),
                                 ),
                               ),
                             )
@@ -382,7 +382,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                             color: const Color(0xFFF0FDF4),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: const Color(0xFFE2EFEA),
+                              color: const Color(0x38839D92),
                               width: 1.1,
                             ),
                           ),
@@ -397,7 +397,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                                 ),
                                 child: const Icon(
                                   Icons.headset_mic_rounded,
-                                  color: Color(0xFF1A817F),
+                                  color: Color(0xFF2A2720),
                                   size: 20,
                                 ),
                               ),
@@ -409,19 +409,19 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                                     Text(
                                       'Need help with Billing?',
                                       style: TextStyle(
-                                        fontFamily: 'Microgramma',
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w800,
-                                        color: Color(0xFF1A817F),
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: Color(0xFF2A2720),
                                       ),
                                     ),
                                     SizedBox(height: 2),
                                     Text(
                                       'Our support team is here to help you 24/7.',
                                       style: TextStyle(
-                                        fontFamily: 'Michroma',
-                                        fontSize: 8.5,
-                                        color: Color(0xFF64748B),
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 9.5,
+                                        color: Color(0xFF78857F),
                                       ),
                                     ),
                                   ],
@@ -432,7 +432,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text('Connecting to 24/7 Mechanic Support...'),
-                                      backgroundColor: Color(0xFF1A817F),
+                                      backgroundColor: Color(0xFF2A2720),
                                     ),
                                   );
                                 },
@@ -442,7 +442,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                                     vertical: 6,
                                   ),
                                   side: const BorderSide(
-                                    color: Color(0xFF1A817F),
+                                    color: Color(0xFF2A2720),
                                     width: 1.1,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -455,17 +455,17 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                                     Text(
                                       'Contact Support',
                                       style: TextStyle(
-                                        fontFamily: 'Michroma',
-                                        fontSize: 8.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF1A817F),
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF2A2720),
                                       ),
                                     ),
                                     SizedBox(width: 2),
                                     Icon(
                                       Icons.chevron_right,
                                       size: 14,
-                                      color: Color(0xFF1A817F),
+                                      color: Color(0xFF2A2720),
                                     ),
                                   ],
                                 ),
@@ -571,9 +571,9 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                   Text(
                     booking.shortId,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.primary,
                       letterSpacing: 0.2,
                     ),
@@ -584,8 +584,8 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -595,8 +595,8 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9.5,
                       color: AppColors.textLight,
                     ),
                   ),
@@ -610,8 +610,8 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                 Text(
                   booking.relativeTime,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9.5,
                     color: AppColors.textLight,
                   ),
                 ),
@@ -619,9 +619,9 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                 Text(
                   BookingFare.formatRupee(pricing.earned),
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.primary,
                   ),
                 ),
@@ -636,10 +636,10 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                   child: const Text(
                     'Completed',
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF15803D),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF23865A),
                     ),
                   ),
                 ),
@@ -668,10 +668,10 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+          border: Border.all(color: const Color(0x38839D92), width: 1.1),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -702,10 +702,10 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                   Text(
                     inv.invoiceNumber,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                       letterSpacing: 0.2,
                     ),
                   ),
@@ -713,18 +713,18 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                   Text(
                     inv.mechanicName,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      color: Color(0xFF64748B),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     inv.mechanicPhone,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9,
-                      color: Color(0xFF94A3B8),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                 ],
@@ -738,19 +738,19 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                 Text(
                   inv.dateFormatted,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
-                    color: Color(0xFF94A3B8),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9.5,
+                    color: Color(0xFF78857F),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   inv.formattedTotal,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -771,17 +771,17 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
     switch (status) {
       case InvoiceStatus.paid:
         bg = const Color(0xFFDCFCE7);
-        textColor = const Color(0xFF15803D);
+        textColor = const Color(0xFF23865A);
         label = 'Paid';
         break;
       case InvoiceStatus.pending:
         bg = const Color(0xFFFEF3C7);
-        textColor = const Color(0xFFB45309);
+        textColor = const Color(0xFFE99A35);
         label = 'Pending';
         break;
       case InvoiceStatus.cancelled:
         bg = const Color(0xFFFEE2E2);
-        textColor = const Color(0xFFEF4444);
+        textColor = const Color(0xFFD94B45);
         label = 'Cancelled';
         break;
     }
@@ -795,9 +795,9 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
       child: Text(
         label,
         style: TextStyle(
-          fontFamily: 'Michroma',
-          fontSize: 8,
-          fontWeight: FontWeight.w700,
+          fontFamily: 'HelveticaNeue',
+          fontSize: 9,
+          fontWeight: FontWeight.w600,
           color: textColor,
         ),
       ),

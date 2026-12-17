@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../../../domain/entities/mechanic/mechanic_service_item.dart';
 
 void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
-  showModalBottomSheet(
+  showLiquidGlassBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
@@ -14,7 +15,7 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           boxShadow: [
             BoxShadow(
-              color: Color(0x201A817F),
+              color: Color(0x202A2720),
               blurRadius: 18,
               offset: Offset(0, -6),
             ),
@@ -30,7 +31,7 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2EFEA),
+                    color: const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -47,20 +48,20 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
                       Text(
                         service.id,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                         ),
                       ),
                       const SizedBox(height: 3),
                       Text(
                         service.title,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                         ),
                       ),
                     ],
@@ -80,17 +81,17 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
                           height: 7,
                           decoration: const BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFF1A817F),
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           service.status.label,
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF263431),
                           ),
                         ),
                       ],
@@ -104,21 +105,21 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFBFDFB),
+                  color: const Color(0xFFD0DDD4),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2EFEA)),
+                  border: Border.all(color: const Color(0x38839D92)),
                 ),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE6F5F1),
+                        color: const Color(0x38839D92),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.directions_car_rounded,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                         size: 20,
                       ),
                     ),
@@ -130,19 +131,19 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
                           Text(
                             '${service.vehicleName} • ${service.vehiclePlate}',
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             'Estimated Delivery: ${service.estimatedCompletion}',
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 9,
-                              color: Color(0xFF64748B),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10,
+                              color: Color(0xFF78857F),
                             ),
                           ),
                         ],
@@ -157,10 +158,10 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
               const Text(
                 'Live Tracking Milestones',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                 ),
               ),
               const SizedBox(height: 12),
@@ -200,8 +201,8 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF1A817F),
-                        side: const BorderSide(color: Color(0xFF1A817F), width: 1.2),
+                        foregroundColor: const Color(0xFF2A2720),
+                        side: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -210,9 +211,9 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
                       child: const Text(
                         'Close',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -225,13 +226,13 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text('Calling customer ${service.customerName}...'),
-                            backgroundColor: const Color(0xFF1A817F),
+                            backgroundColor: const Color(0xFF2A2720),
                           ),
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1A817F),
-                        foregroundColor: Colors.white,
+                        backgroundColor: const Color(0xFFD5E24A),
+                        foregroundColor: const Color(0xFF2A2720),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -241,9 +242,9 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
                       child: const Text(
                         'Contact Customer',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -276,12 +277,12 @@ Widget _buildMilestoneRow({
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: isCompleted || isActive
-                  ? const Color(0xFF1A817F)
+                  ? const Color(0xFF2A2720)
                   : Colors.white,
               border: Border.all(
                 color: isCompleted || isActive
-                    ? const Color(0xFF1A817F)
-                    : const Color(0xFFCBD5E1),
+                    ? const Color(0xFF2A2720)
+                    : const Color(0xFFA3B197),
                 width: 2,
               ),
             ),
@@ -309,8 +310,8 @@ Widget _buildMilestoneRow({
               width: 2,
               height: 36,
               color: isCompleted
-                  ? const Color(0xFF1A817F)
-                  : const Color(0xFFE2EFEA),
+                  ? const Color(0xFF2A2720)
+                  : const Color(0x38839D92),
             ),
         ],
       ),
@@ -324,21 +325,21 @@ Widget _buildMilestoneRow({
               Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                   color: isCompleted || isActive
-                      ? const Color(0xFF1A817F)
-                      : const Color(0xFF94A3B8),
+                      ? const Color(0xFF2A2720)
+                      : const Color(0xFF78857F),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 9,
-                  color: Color(0xFF64748B),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 10,
+                  color: Color(0xFF78857F),
                 ),
               ),
             ],

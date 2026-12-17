@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/services/receipt_service.dart';
@@ -49,7 +50,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
       text: availableBalance.toInt().toString(),
     );
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -72,7 +73,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD4EBE4),
+                  color: const Color(0xFFA3B197),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -84,14 +85,14 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 const Text(
                   'Withdraw to Bank',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Color(0xFF64748B), size: 22),
+                  icon: const Icon(Icons.close, color: Color(0xFF78857F), size: 22),
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ],
@@ -101,9 +102,9 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF2FAF7),
+                color: const Color(0x38839D92),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFD4EBE4)),
+                border: Border.all(color: const Color(0xFFA3B197)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -114,9 +115,9 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 10.5,
-                        color: Color(0xFF7E9E97),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11.5,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ),
@@ -124,10 +125,10 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   Text(
                     '₹ ${availableBalance.toStringAsFixed(2)}',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                 ],
@@ -137,10 +138,10 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
             const Text(
               'Enter Amount',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 11.5,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13.5,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF2A2720),
               ),
             ),
             const SizedBox(height: 8),
@@ -148,27 +149,27 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
               controller: amountController,
               keyboardType: TextInputType.number,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
               ),
               decoration: InputDecoration(
                 prefixText: '₹ ',
                 prefixStyle: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                 ),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFFD4EBE4)),
+                  borderSide: const BorderSide(color: Color(0xFFA3B197)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.5),
+                  borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
                 ),
               ),
             ),
@@ -181,7 +182,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                     color: Color(0xFFFEF3C7),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.account_balance_rounded, color: Color(0xFFD97706), size: 18),
+                  child: const Icon(Icons.account_balance_rounded, color: Color(0xFFE99A35), size: 18),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -191,15 +192,15 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                       Text(
                         'Linked Bank • ${bankAccountMasked ?? '•••• 5678'}',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 11,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                         ),
                       ),
                       const Text(
                         'Instant IMPS Transfer',
-                        style: TextStyle(fontFamily: 'Michroma', fontSize: 9, color: Color(0xFF7E9E97)),
+                        style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10, color: Color(0xFF78857F)),
                       ),
                     ],
                   ),
@@ -219,7 +220,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Withdrawal request of ₹${entered.toStringAsFixed(2)} submitted!'),
-                        backgroundColor: const Color(0xFF1A817F),
+                        backgroundColor: const Color(0xFF2A2720),
                         behavior: SnackBarBehavior.floating,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -227,17 +228,17 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A817F),
-                  foregroundColor: Colors.white,
+                  backgroundColor: const Color(0xFFD5E24A),
+                  foregroundColor: const Color(0xFF2A2720),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   elevation: 0,
                 ),
                 child: const Text(
                   'CONFIRM WITHDRAWAL',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -254,7 +255,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
     EarningsTransaction tx, [
     WalletEarningItem? historyItem,
   ]) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
@@ -271,7 +272,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD4EBE4),
+                  color: const Color(0xFFA3B197),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -284,17 +285,17 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   child: Text(
                     tx.title,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 16.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.close, color: Color(0xFF64748B), size: 22),
+                  icon: const Icon(Icons.close, color: Color(0xFF78857F), size: 22),
                   onPressed: () => Navigator.pop(ctx),
                 ),
               ],
@@ -303,7 +304,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Booking Code', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                const Text('Booking Code', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F))),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -311,7 +312,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                     textAlign: TextAlign.end,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: 'Microgramma', fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF1A817F)),
+                    style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF2A2720)),
                   ),
                 ),
               ],
@@ -322,7 +323,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Pickup', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                  const Text('Pickup', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F))),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -330,7 +331,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                       textAlign: TextAlign.end,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: 'Michroma', fontSize: 10, color: Color(0xFF1A817F)),
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11, color: Color(0xFF263431)),
                     ),
                   ),
                 ],
@@ -340,8 +341,8 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Timestamp', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
-                Text(tx.timestamp, style: const TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF1A817F))),
+                const Text('Timestamp', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F))),
+                Text(tx.timestamp, style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF263431))),
               ],
             ),
             if (historyItem != null) ...[
@@ -349,16 +350,16 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Customer Fare', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
-                  Text(historyItem.formattedTotalFare, style: const TextStyle(fontFamily: 'Microgramma', fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFF334155))),
+                  const Text('Customer Fare', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F))),
+                  Text(historyItem.formattedTotalFare, style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF334155))),
                 ],
               ),
               const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Platform Fee (15%)', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
-                  Text('- ${historyItem.formattedPlatformFee}', style: const TextStyle(fontFamily: 'Microgramma', fontSize: 11.5, fontWeight: FontWeight.w700, color: Color(0xFFDC2626))),
+                  const Text('Platform Fee (15%)', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F))),
+                  Text('- ${historyItem.formattedPlatformFee}', style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFFD94B45))),
                 ],
               ),
             ],
@@ -366,15 +367,15 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Net Payout (85%)', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
-                Text(tx.formattedAmount, style: const TextStyle(fontFamily: 'Microgramma', fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF16A34A))),
+                const Text('Net Payout (85%)', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F))),
+                Text(tx.formattedAmount, style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF23865A))),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Status', style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF7E9E97))),
+                const Text('Status', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F))),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
@@ -386,12 +387,12 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   child: Text(
                     tx.status,
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
                       color: tx.isDebit
-                          ? const Color(0xFFD97706)
-                          : (tx.status == 'Paid Out' ? const Color(0xFF16A34A) : const Color(0xFF0284C7)),
+                          ? const Color(0xFFE99A35)
+                          : (tx.status == 'Paid Out' ? const Color(0xFF23865A) : const Color(0xFF0284C7)),
                     ),
                   ),
                 ),
@@ -442,19 +443,19 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                           icon: const Icon(
                             Icons.download_rounded,
                             size: 16,
-                            color: Color(0xFF1A817F),
+                            color: Color(0xFF2A2720),
                           ),
                           label: const Text(
                             'DOWNLOAD',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF2A2720),
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFF1A817F)),
+                            side: const BorderSide(color: Color(0xFF2A2720)),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(22),
                             ),
@@ -474,20 +475,20 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                           icon: const Icon(
                             Icons.share_rounded,
                             size: 16,
-                            color: Colors.white,
+                            color: Color(0xFF2A2720),
                           ),
                           label: const Text(
                             'SHARE',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A817F),
-                            foregroundColor: Colors.white,
+                            backgroundColor: const Color(0xFFD5E24A),
+                            foregroundColor: const Color(0xFF2A2720),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(22),
@@ -514,7 +515,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
       backgroundColor: AppColors.scaffoldCanvas,
       appBar: _buildAppBar(),
       body: RefreshIndicator(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFF2A2720),
         onRefresh: () => ref.read(earningsProvider.notifier).refresh(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(
@@ -551,7 +552,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
       leading: IconButton(
         icon: const Icon(
           Icons.arrow_back_ios_new_rounded,
-          color: Color(0xFF1F2937),
+          color: Color(0xFF263431),
           size: 20,
         ),
         onPressed: () {
@@ -566,8 +567,8 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
       title: const Text(
         'Earnings',
         style: TextStyle(
-          fontFamily: 'Microgramma',
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          color: Color(0xFF263431),
           fontWeight: FontWeight.w900,
           fontSize: 18,
           letterSpacing: 0.5,
@@ -580,7 +581,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
             IconButton(
               icon: const Icon(
                 Icons.notifications_none_rounded,
-                color: Color(0xFF1F2937),
+                color: Color(0xFF263431),
                 size: 24,
               ),
               onPressed: () {
@@ -598,7 +599,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   width: 8,
                   height: 8,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFEF4444),
+                    color: Color(0xFFD94B45),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -633,9 +634,9 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 const Text(
                   'Estimated Fare',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFFD4EBE4),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF2A2720),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -646,10 +647,10 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   child: Text(
                     earnings.formattedEstimatedFare,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF2A2720),
                       letterSpacing: 0.2,
                     ),
                   ),
@@ -664,16 +665,16 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: const Color(0xFF2A2720),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
                       'Withdraw',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFFD5E24A),
                       ),
                     ),
                   ),
@@ -686,7 +687,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
           Container(
             height: 60,
             width: 1,
-            color: Colors.white.withValues(alpha: 0.2),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.22),
             margin: const EdgeInsets.symmetric(horizontal: 8),
           ),
 
@@ -700,9 +701,9 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 const Text(
                   'Total Earning',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFFD4EBE4),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF263431),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -713,10 +714,10 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   child: Text(
                     earnings.formattedTotalEarnings,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF2A2720),
                       letterSpacing: 0.2,
                     ),
                   ),
@@ -729,7 +730,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
           Container(
             height: 60,
             width: 1,
-            color: Colors.white.withValues(alpha: 0.2),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.22),
             margin: const EdgeInsets.symmetric(horizontal: 8),
           ),
 
@@ -743,9 +744,9 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 const Text(
                   'This Week',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFFD4EBE4),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF263431),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -756,10 +757,10 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   child: Text(
                     earnings.formattedThisWeekEarnings,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF2A2720),
                       letterSpacing: 0.2,
                     ),
                   ),
@@ -781,12 +782,12 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFE2EFEA),
+          color: const Color(0x38839D92),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -810,17 +811,17 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFF1A817F) : Colors.transparent,
+                        color: isSelected ? const Color(0xFFD5E24A) : Colors.transparent,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         period.displayName,
                         style: TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 10.5,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 11.5,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                          color: isSelected ? Colors.white : const Color(0xFF64748B),
+                          color: isSelected ? const Color(0xFF2A2720) : const Color(0xFF78857F),
                         ),
                       ),
                     ),
@@ -840,7 +841,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 icon: const Icon(
                   Icons.arrow_back_ios_new_rounded,
                   size: 15,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
                 onPressed: () {
                   ref.read(earningsProvider.notifier).previousPeriod();
@@ -849,17 +850,17 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
               Text(
                 earnings.selectedDateRange,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                 ),
               ),
               IconButton(
                 icon: const Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 15,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
                 onPressed: () {
                   ref.read(earningsProvider.notifier).nextPeriod();
@@ -891,10 +892,10 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
         const Text(
           'Recent Transactions',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.2,
           ),
         ),
@@ -907,7 +908,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: const Color(0xFFE2EFEA),
+                color: const Color(0x38839D92),
                 width: 1.2,
               ),
             ),
@@ -916,16 +917,16 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                 Icon(
                   Icons.receipt_long_outlined,
                   size: 38,
-                  color: Color(0xFF7E9E97),
+                  color: Color(0xFF78857F),
                 ),
                 SizedBox(height: 10),
                 Text(
                   'No transactions yet',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(height: 4),
@@ -933,9 +934,9 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                   'Completed trips will automatically credit earnings here',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFF7E9E97),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF78857F),
                   ),
                 ),
               ],
@@ -948,12 +949,12 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
-                color: const Color(0xFFE2EFEA),
+                color: const Color(0x38839D92),
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                  color: const Color(0xFF2A2720).withValues(alpha: 0.03),
                   blurRadius: 10,
                   offset: const Offset(0, 3),
                 ),
@@ -993,7 +994,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                               decoration: BoxDecoration(
                                 color: tx.isDebit
                                     ? const Color(0xFFFEF3C7)
-                                    : const Color(0xFFE8F7F3),
+                                    : const Color(0x38839D92),
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -1002,8 +1003,8 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                                     : Icons.work_outline_rounded,
                                 size: 19,
                                 color: tx.isDebit
-                                    ? const Color(0xFFD97706)
-                                    : const Color(0xFF1A817F),
+                                    ? const Color(0xFFE99A35)
+                                    : const Color(0xFF2A2720),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -1016,19 +1017,19 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                                   Text(
                                     tx.title,
                                     style: const TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF1A817F),
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF2A2720),
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     tx.timestamp,
                                     style: const TextStyle(
-                                      fontFamily: 'Michroma',
-                                      fontSize: 9.5,
-                                      color: Color(0xFF7E9E97),
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 10.5,
+                                      color: Color(0xFF78857F),
                                     ),
                                   ),
                                 ],
@@ -1042,25 +1043,25 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                                 Text(
                                   tx.formattedAmount,
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w900,
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
                                     color: tx.isDebit
-                                        ? const Color(0xFF1A817F)
-                                        : const Color(0xFF16A34A),
+                                        ? const Color(0xFF2A2720)
+                                        : const Color(0xFF23865A),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   tx.status,
                                   style: TextStyle(
-                                    fontFamily: 'Michroma',
-                                    fontSize: 9,
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w600,
                                     color: tx.isDebit
-                                        ? const Color(0xFFE67E22)
+                                        ? const Color(0xFFE99A35)
                                         : (tx.status == 'Paid Out'
-                                            ? const Color(0xFF16A34A)
+                                            ? const Color(0xFF23865A)
                                             : const Color(0xFF0284C7)),
                                   ),
                                 ),
@@ -1074,7 +1075,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                       const Divider(
                         height: 1,
                         thickness: 1,
-                        color: Color(0xFFEDF5F1),
+                        color: Color(0x38839D92),
                       ),
                   ],
                 );

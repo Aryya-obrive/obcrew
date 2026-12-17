@@ -33,12 +33,12 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
         color: const Color(0xFFE8F3EF),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: const Color(0xFF1A817F).withValues(alpha: 0.3),
+          color: const Color(0xFF2A2720).withValues(alpha: 0.3),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.04),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -76,7 +76,7 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
                   color: Colors.white.withValues(alpha: 0.95),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: const Color(0xFF1A817F).withValues(alpha: 0.25),
+                    color: const Color(0xFF2A2720).withValues(alpha: 0.25),
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -93,7 +93,7 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
                       width: 7,
                       height: 7,
                       decoration: const BoxDecoration(
-                        color: Color(0xFF10B981),
+                        color: Color(0xFF23865A),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -101,10 +101,10 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
                     Text(
                       '${widget.city.name} Operational Zone',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF263431),
                       ),
                     ),
                   ],
@@ -125,7 +125,7 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
                     color: Colors.white,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFF1A817F).withValues(alpha: 0.25),
+                      color: const Color(0xFF2A2720).withValues(alpha: 0.25),
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -138,7 +138,7 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
                   child: const Icon(
                     Icons.my_location_rounded,
                     size: 18,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                 ),
               ),
@@ -207,11 +207,11 @@ class _ServiceAreaMapPainter extends CustomPainter {
       ..close();
 
     final zoneFill = Paint()
-      ..color = const Color(0xFF1A817F).withValues(alpha: 0.14)
+      ..color = const Color(0xFF2A2720).withValues(alpha: 0.14)
       ..style = PaintingStyle.fill;
 
     final zoneBorder = Paint()
-      ..color = const Color(0xFF1A817F)
+      ..color = const Color(0xFF2A2720)
       ..strokeWidth = 2.2
       ..style = PaintingStyle.stroke;
 
@@ -220,7 +220,7 @@ class _ServiceAreaMapPainter extends CustomPainter {
 
     // Active Driver Location Marker (Center)
     final ripplePaint = Paint()
-      ..color = const Color(0xFF1A817F).withValues(alpha: 0.25)
+      ..color = const Color(0xFF2A2720).withValues(alpha: 0.25)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset.zero, 18, ripplePaint);
 
@@ -230,7 +230,7 @@ class _ServiceAreaMapPainter extends CustomPainter {
     canvas.drawCircle(Offset.zero, 9, markerBg);
 
     final markerCore = Paint()
-      ..color = const Color(0xFF1A817F)
+      ..color = const Color(0xFF2A2720)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(Offset.zero, 6, markerCore);
 
@@ -244,7 +244,7 @@ class _ServiceAreaMapPainter extends CustomPainter {
 
   void _drawHotspot(Canvas canvas, Offset offset, String label) {
     final pinPaint = Paint()
-      ..color = const Color(0xFF10B981)
+      ..color = const Color(0xFF23865A)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(offset, 4.5, pinPaint);
 

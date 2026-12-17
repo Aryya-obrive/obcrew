@@ -28,8 +28,8 @@ class CreateBillStepper extends StatelessWidget {
                 child: Container(
                   height: 2.5,
                   color: currentStep >= 1
-                      ? const Color(0xFF1A817F)
-                      : const Color(0xFFE2EFEA),
+                      ? const Color(0xFF2A2720)
+                      : const Color(0x38839D92),
                 ),
               ),
               _buildStepCircle(
@@ -42,8 +42,8 @@ class CreateBillStepper extends StatelessWidget {
                 child: Container(
                   height: 2.5,
                   color: currentStep >= 2
-                      ? const Color(0xFF1A817F)
-                      : const Color(0xFFE2EFEA),
+                      ? const Color(0xFF2A2720)
+                      : const Color(0x38839D92),
                 ),
               ),
               _buildStepCircle(
@@ -76,11 +76,11 @@ class CreateBillStepper extends StatelessWidget {
   }) {
     final isCurrent = currentStep == stepIndex;
     final bgColor = isCurrent || isCompleted
-        ? const Color(0xFF1A817F)
-        : const Color(0xFFE2EFEA);
+        ? const Color(0xFF2A2720)
+        : const Color(0x38839D92);
     final textColor = isCurrent || isCompleted
         ? Colors.white
-        : const Color(0xFF94A3B8);
+        : const Color(0xFF78857F);
 
     return GestureDetector(
       onTap: () {
@@ -99,8 +99,8 @@ class CreateBillStepper extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 12,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 14,
             fontWeight: FontWeight.w700,
             color: textColor,
           ),
@@ -116,12 +116,12 @@ class CreateBillStepper extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontFamily: 'Michroma',
-          fontSize: 8.5,
+          fontFamily: 'HelveticaNeue',
+          fontSize: 9.5,
           fontWeight: isCurrent ? FontWeight.w700 : FontWeight.w500,
           color: isCurrent
-              ? const Color(0xFF1A817F)
-              : const Color(0xFF94A3B8),
+              ? const Color(0xFF2A2720)
+              : const Color(0xFF78857F),
         ),
       ),
     );

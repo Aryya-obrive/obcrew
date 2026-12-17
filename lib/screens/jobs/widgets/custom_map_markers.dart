@@ -33,7 +33,7 @@ class CustomMapMarkers {
   /// Solid green pickup pin with an inner white circle. Cached.
   static Future<BitmapDescriptor> pickupMarker() async {
     _pickupMarkerCache ??= BitmapDescriptor.bytes(await _renderPin(
-      fillColor: const Color(0xFF10B981),
+      fillColor: const Color(0xFF23865A),
       innerColor: Colors.white,
       labelChar: 'P',
     ));
@@ -43,7 +43,7 @@ class CustomMapMarkers {
   /// Solid red dropoff flag pin with an inner white circle. Cached.
   static Future<BitmapDescriptor> dropoffMarker() async {
     _dropoffMarkerCache ??= BitmapDescriptor.bytes(await _renderPin(
-      fillColor: const Color(0xFFEF4444),
+      fillColor: const Color(0xFFD94B45),
       innerColor: Colors.white,
       labelChar: 'D',
     ));
@@ -182,7 +182,7 @@ class CustomMapMarkers {
           text: TextSpan(
             text: labelChar,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
               color: fillColor,
             ),

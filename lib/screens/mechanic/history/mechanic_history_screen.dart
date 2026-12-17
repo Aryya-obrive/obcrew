@@ -14,7 +14,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
     final notifier = ref.read(serviceHistoryProvider.notifier);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -22,7 +22,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF2A2720),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -30,10 +30,10 @@ class MechanicHistoryScreen extends ConsumerWidget {
         title: const Text(
           'Service History',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -42,7 +42,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(
               Icons.support_agent_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 24,
             ),
             onPressed: () => showMechanicSupportSheet(
@@ -94,14 +94,14 @@ class MechanicHistoryScreen extends ConsumerWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1A817F), Color(0xFF1A817F)],
+          colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.15),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -118,7 +118,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.05),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -135,7 +135,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
                         vertical: 3.5,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: const Color(0xFF2A2720).withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Row(
@@ -144,16 +144,16 @@ class MechanicHistoryScreen extends ConsumerWidget {
                           Icon(
                             Icons.history_rounded,
                             size: 11,
-                            color: Color(0xFFB9F1DC),
+                            color: Color(0xFF2A2720),
                           ),
                           SizedBox(width: 4),
                           Text(
                             'AUDITED RECORDS',
                             style: TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 7.5,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 9.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFFB9F1DC),
+                              color: Color(0xFF2A2720),
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -164,10 +164,10 @@ class MechanicHistoryScreen extends ConsumerWidget {
                     const Text(
                       'Your Service\nJourney',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         height: 1.25,
                         letterSpacing: 0.3,
                       ),
@@ -176,9 +176,10 @@ class MechanicHistoryScreen extends ConsumerWidget {
                     const Text(
                       'Track all your past service records and verified tax invoices.',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFFD1FAE5),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF263431),
                         height: 1.35,
                       ),
                     ),
@@ -194,12 +195,12 @@ class MechanicHistoryScreen extends ConsumerWidget {
                     height: 76,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.12),
+                      color: const Color(0xFF2A2720).withValues(alpha: 0.14),
                     ),
                     child: const Center(
                       child: Icon(
                         Icons.calendar_month_rounded,
-                        color: Colors.white,
+                        color: Color(0xFF2A2720),
                         size: 38,
                       ),
                     ),
@@ -238,18 +239,18 @@ class MechanicHistoryScreen extends ConsumerWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF1A817F) : Colors.white,
+                  color: isSelected ? const Color(0xFF2A2720) : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isSelected
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFFE2EFEA),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0x38839D92),
                     width: 1.2,
                   ),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: const Color(0xFF1A817F).withValues(alpha: 0.22),
+                            color: const Color(0xFF2A2720).withValues(alpha: 0.22),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -259,10 +260,10 @@ class MechanicHistoryScreen extends ConsumerWidget {
                 child: Text(
                   cat.label,
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
                     fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                    color: isSelected ? Colors.white : const Color(0xFF64748B),
+                    color: isSelected ? Colors.white : const Color(0xFF78857F),
                   ),
                 ),
               ),
@@ -281,10 +282,10 @@ class MechanicHistoryScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -299,40 +300,49 @@ class MechanicHistoryScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE6F5F1),
+                  color: const Color(0x38839D92),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   record.vehicleIcon,
-                  color: const Color(0xFF1A817F),
+                  color: const Color(0xFF2A2720),
                   size: 20,
                 ),
               ),
               const SizedBox(width: 10),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDF4),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFB9F1DC)),
-                ),
-                child: Text(
-                  record.status,
-                  style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0FDF4),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFB9F1DC)),
+                  ),
+                  child: Text(
+                    record.status,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263431),
+                    ),
                   ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                record.dateFormatted,
-                style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 9,
-                  color: Color(0xFF94A3B8),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  record.dateFormatted,
+                  textAlign: TextAlign.right,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10,
+                    color: Color(0xFF78857F),
+                  ),
                 ),
               ),
             ],
@@ -362,10 +372,10 @@ class MechanicHistoryScreen extends ConsumerWidget {
                       Text(
                         record.title,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                           letterSpacing: 0.2,
                         ),
                       ),
@@ -373,9 +383,9 @@ class MechanicHistoryScreen extends ConsumerWidget {
                       Text(
                         record.invoiceNumber,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 9.5,
-                          color: Color(0xFF64748B),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
+                          color: Color(0xFF78857F),
                         ),
                       ),
                     ],
@@ -383,7 +393,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
                 ),
                 const Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF94A3B8),
+                  color: Color(0xFF78857F),
                   size: 22,
                 ),
               ],
@@ -392,7 +402,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
           const SizedBox(height: 14),
 
           // Divider
-          const Divider(height: 1, color: Color(0xFFE2EFEA)),
+          const Divider(height: 1, color: Color(0x38839D92)),
           const SizedBox(height: 12),
 
           // Row 3: Total Price + "View Invoice" CTA Button
@@ -402,10 +412,10 @@ class MechanicHistoryScreen extends ConsumerWidget {
               Text(
                 record.formattedPrice,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   letterSpacing: 0.3,
                 ),
               ),
@@ -422,9 +432,9 @@ class MechanicHistoryScreen extends ConsumerWidget {
                 },
                 style: OutlinedButton.styleFrom(
                   backgroundColor: const Color(0xFFF0FDF4),
-                  foregroundColor: const Color(0xFF1A817F),
+                  foregroundColor: const Color(0xFF2A2720),
                   side: const BorderSide(
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     width: 1.2,
                   ),
                   shape: RoundedRectangleBorder(
@@ -438,9 +448,9 @@ class MechanicHistoryScreen extends ConsumerWidget {
                 child: const Text(
                   'View Invoice',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.3,
                   ),
                 ),
@@ -463,7 +473,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Showing all recorded service history.'),
-            backgroundColor: Color(0xFF1A817F),
+            backgroundColor: Color(0xFF2A2720),
             duration: Duration(seconds: 2),
           ),
         );
@@ -474,10 +484,10 @@ class MechanicHistoryScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2EFEA)),
+          border: Border.all(color: const Color(0x38839D92)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -488,12 +498,12 @@ class MechanicHistoryScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFE6F5F1),
+                color: const Color(0x38839D92),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
                 Icons.bar_chart_rounded,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF2A2720),
                 size: 22,
               ),
             ),
@@ -505,19 +515,19 @@ class MechanicHistoryScreen extends ConsumerWidget {
                   Text(
                     'View All Service History',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
                     'Access complete service records.',
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      color: Color(0xFF64748B),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                 ],
@@ -525,7 +535,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF94A3B8),
+              color: Color(0xFF78857F),
               size: 22,
             ),
           ],
@@ -541,13 +551,13 @@ class MechanicHistoryScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EFEA)),
+        border: Border.all(color: const Color(0x38839D92)),
       ),
       child: Column(
         children: const [
           Icon(
             Icons.history_edu_rounded,
-            color: Color(0xFF94A3B8),
+            color: Color(0xFF78857F),
             size: 32,
           ),
           SizedBox(height: 12),
@@ -555,9 +565,9 @@ class MechanicHistoryScreen extends ConsumerWidget {
             'No history found for this category.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: Color(0xFF78857F),
             ),
           ),
         ],

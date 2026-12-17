@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,7 +63,7 @@ class _BankDetailsBottomSheetState
   }
 
   void _showChequePickerModal() {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
@@ -78,7 +79,7 @@ class _BankDetailsBottomSheetState
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD4EBE4),
+                  color: const Color(0xFFA3B197),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -86,24 +87,24 @@ class _BankDetailsBottomSheetState
               const Text(
                 'Upload Passbook or Cheque',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 14,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
               ),
               const SizedBox(height: 16),
               ListTile(
-                leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF1A817F)),
-                title: const Text('Take Photo', style: TextStyle(fontFamily: 'Michroma', fontSize: 12)),
+                leading: const Icon(Icons.camera_alt_outlined, color: Color(0xFF2A2720)),
+                title: const Text('Take Photo', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickChequeImage(true);
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF1A817F)),
-                title: const Text('Choose from Gallery', style: TextStyle(fontFamily: 'Michroma', fontSize: 12)),
+                leading: const Icon(Icons.photo_library_outlined, color: Color(0xFF2A2720)),
+                title: const Text('Choose from Gallery', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickChequeImage(false);
@@ -185,7 +186,7 @@ class _BankDetailsBottomSheetState
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD4EBE4),
+                    color: const Color(0xFFA3B197),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -198,12 +199,12 @@ class _BankDetailsBottomSheetState
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1A817F).withValues(alpha: 0.1),
+                      color: const Color(0xFF2A2720).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.account_balance_rounded,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                       size: 24,
                     ),
                   ),
@@ -215,19 +216,19 @@ class _BankDetailsBottomSheetState
                         Text(
                           'Bank Account Details',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                         SizedBox(height: 4),
                         Text(
                           'For earnings payouts and trip settlements',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 10.5,
-                            color: Color(0xFF7E9E97),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11.5,
+                            color: Color(0xFF78857F),
                           ),
                         ),
                       ],
@@ -242,7 +243,7 @@ class _BankDetailsBottomSheetState
               const SizedBox(height: 6),
               TextFormField(
                 controller: _accountNameController,
-                style: const TextStyle(fontFamily: 'Michroma', fontSize: 13),
+                style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 15),
                 decoration: _inputDecoration('e.g. Rajesh Kumar'),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) return 'Enter account holder name';
@@ -258,7 +259,7 @@ class _BankDetailsBottomSheetState
                 controller: _accountNumberController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: const TextStyle(fontFamily: 'Michroma', fontSize: 13),
+                style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 15),
                 decoration: _inputDecoration('8 to 18 digits'),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) return 'Enter account number';
@@ -277,7 +278,7 @@ class _BankDetailsBottomSheetState
                 controller: _confirmNumberController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: const TextStyle(fontFamily: 'Michroma', fontSize: 13),
+                style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 15),
                 decoration: _inputDecoration('Re-enter account number'),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) return 'Re-enter account number';
@@ -292,7 +293,7 @@ class _BankDetailsBottomSheetState
               TextFormField(
                 controller: _ifscController,
                 textCapitalization: TextCapitalization.characters,
-                style: const TextStyle(fontFamily: 'Michroma', fontSize: 13),
+                style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 15),
                 decoration: _inputDecoration('e.g. HDFC0001234'),
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) return 'Enter IFSC code';
@@ -314,15 +315,15 @@ class _BankDetailsBottomSheetState
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FAF7),
+                    color: const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF1A817F).withValues(alpha: 0.3)),
+                    border: Border.all(color: const Color(0xFF2A2720).withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         _chequeFilePath != null ? Icons.check_circle_rounded : Icons.attach_file_rounded,
-                        color: const Color(0xFF1A817F),
+                        color: const Color(0xFF2A2720),
                         size: 20,
                       ),
                       const SizedBox(width: 10),
@@ -332,11 +333,11 @@ class _BankDetailsBottomSheetState
                               ? 'File selected: ${_chequeFilePath!.split(RegExp(r'[\\/]')).last}'
                               : 'Tap to attach passbook or cheque photo',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 11,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
                             color: _chequeFilePath != null
-                                ? const Color(0xFF1A817F)
-                                : const Color(0xFF7E9E97),
+                                ? const Color(0xFF2A2720)
+                                : const Color(0xFF78857F),
                             fontWeight: _chequeFilePath != null
                                 ? FontWeight.bold
                                 : FontWeight.normal,
@@ -363,9 +364,9 @@ class _BankDetailsBottomSheetState
                   child: Text(
                     _errorMessage!,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 11,
-                      color: Color(0xFFDC2626),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 12,
+                      color: Color(0xFFD94B45),
                     ),
                   ),
                 ),
@@ -380,7 +381,8 @@ class _BankDetailsBottomSheetState
                 child: ElevatedButton(
                   onPressed: _isSubmitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A817F),
+                    backgroundColor: const Color(0xFFD5E24A),
+                    foregroundColor: const Color(0xFF2A2720),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -391,17 +393,17 @@ class _BankDetailsBottomSheetState
                           width: 22,
                           height: 22,
                           child: CircularProgressIndicator(
-                            color: Colors.white,
+                            color: Color(0xFF2A2720),
                             strokeWidth: 2,
                           ),
                         )
                       : const Text(
                           'Save Bank Details',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 14,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                 ),
@@ -417,8 +419,8 @@ class _BankDetailsBottomSheetState
     return Text(
       text,
       style: const TextStyle(
-        fontFamily: 'Microgramma',
-        fontSize: 12,
+        fontFamily: 'HelveticaNeue',
+        fontSize: 14,
         fontWeight: FontWeight.w700,
         color: Color(0xFF2C3E3B),
       ),
@@ -429,8 +431,8 @@ class _BankDetailsBottomSheetState
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(
-        fontFamily: 'Michroma',
-        fontSize: 11.5,
+        fontFamily: 'HelveticaNeue',
+        fontSize: 12.5,
         color: Color(0xFFB0C4BF),
       ),
       filled: true,
@@ -438,15 +440,15 @@ class _BankDetailsBottomSheetState
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD4EBE4)),
+        borderSide: const BorderSide(color: Color(0xFFA3B197)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFD4EBE4)),
+        borderSide: const BorderSide(color: Color(0xFFA3B197)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.8),
+        borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.8),
       ),
     );
   }

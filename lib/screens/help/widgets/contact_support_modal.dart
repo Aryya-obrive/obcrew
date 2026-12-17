@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../providers/help_center_provider.dart';
 
 void showContactSupportModal(BuildContext context) {
-  showModalBottomSheet(
+  showLiquidGlassBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
@@ -56,7 +57,7 @@ class _ContactSupportModalContentState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Helpline number $phoneNumber copied to clipboard!'),
-            backgroundColor: const Color(0xFF1A817F),
+            backgroundColor: const Color(0xFF2A2720),
           ),
         );
       }
@@ -76,7 +77,7 @@ class _ContactSupportModalContentState
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Opening WhatsApp Desk or copied support contact.'),
-            backgroundColor: Color(0xFF1A817F),
+            backgroundColor: Color(0xFF2A2720),
           ),
         );
       }
@@ -103,7 +104,7 @@ class _ContactSupportModalContentState
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x201A817F),
+            color: Color(0x202A2720),
             blurRadius: 20,
             offset: Offset(0, -6),
           ),
@@ -122,7 +123,7 @@ class _ContactSupportModalContentState
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2EFEA),
+                    color: const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -135,12 +136,12 @@ class _ContactSupportModalContentState
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE6F5F1),
+                      color: const Color(0x38839D92),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.support_agent_rounded,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                       size: 24,
                     ),
                   ),
@@ -152,19 +153,19 @@ class _ContactSupportModalContentState
                         Text(
                           'OBCrew Support Desk',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                         SizedBox(height: 2),
                         Text(
                           'Dedicated assistance for drivers & mechanics',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
-                            color: Color(0xFF64748B),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            color: Color(0xFF78857F),
                           ),
                         ),
                       ],
@@ -173,7 +174,7 @@ class _ContactSupportModalContentState
                   IconButton(
                     icon: const Icon(
                       Icons.close_rounded,
-                      color: Color(0xFF94A3B8),
+                      color: Color(0xFF78857F),
                       size: 22,
                     ),
                     onPressed: () => Navigator.pop(context),
@@ -221,7 +222,7 @@ class _ContactSupportModalContentState
                   children: [
                     IconButton(
                       icon: const Icon(Icons.arrow_back_rounded, size: 20),
-                      color: const Color(0xFF1A817F),
+                      color: const Color(0xFF2A2720),
                       onPressed: () {
                         setState(() {
                           _isTicketFormOpen = false;
@@ -231,10 +232,10 @@ class _ContactSupportModalContentState
                     const Text(
                       'Raise Support Ticket',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                   ],
@@ -245,10 +246,10 @@ class _ContactSupportModalContentState
                 const Text(
                   'Select Issue Category',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF263431),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -257,16 +258,16 @@ class _ContactSupportModalContentState
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE2EFEA)),
+                    border: Border.all(color: const Color(0x38839D92)),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: _selectedCategory,
                       isExpanded: true,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 10.5,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11.5,
+                        color: Color(0xFF263431),
                       ),
                       items: _categories.map((c) {
                         return DropdownMenuItem(
@@ -290,26 +291,26 @@ class _ContactSupportModalContentState
                 const Text(
                   'Subject',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF263431),
                   ),
                 ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: _subjectController,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 11,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 12,
+                    color: Color(0xFF263431),
                   ),
                   decoration: InputDecoration(
                     hintText: 'e.g. Fare discrepancy on trip #TR-8821',
                     hintStyle: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 10,
-                      color: Color(0xFF94A3B8),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      color: Color(0xFF78857F),
                     ),
                     filled: true,
                     fillColor: Colors.white,
@@ -319,15 +320,15 @@ class _ContactSupportModalContentState
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE2EFEA)),
+                      borderSide: const BorderSide(color: Color(0x38839D92)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE2EFEA)),
+                      borderSide: const BorderSide(color: Color(0x38839D92)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.4),
+                      borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.4),
                     ),
                   ),
                 ),
@@ -337,10 +338,10 @@ class _ContactSupportModalContentState
                 const Text(
                   'Description',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF263431),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -348,16 +349,16 @@ class _ContactSupportModalContentState
                   controller: _descController,
                   maxLines: 3,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 11,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 12,
+                    color: Color(0xFF263431),
                   ),
                   decoration: InputDecoration(
                     hintText: 'Explain the issue in detail...',
                     hintStyle: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 10,
-                      color: Color(0xFF94A3B8),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      color: Color(0xFF78857F),
                     ),
                     filled: true,
                     fillColor: Colors.white,
@@ -367,15 +368,15 @@ class _ContactSupportModalContentState
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE2EFEA)),
+                      borderSide: const BorderSide(color: Color(0x38839D92)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFE2EFEA)),
+                      borderSide: const BorderSide(color: Color(0x38839D92)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.4),
+                      borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.4),
                     ),
                   ),
                 ),
@@ -414,14 +415,14 @@ class _ContactSupportModalContentState
                                 content: Text(
                                   'Ticket $tktId submitted! Our support team will call you within 2 hours.',
                                 ),
-                                backgroundColor: const Color(0xFF1A817F),
+                                backgroundColor: const Color(0xFF2A2720),
                                 duration: const Duration(seconds: 4),
                               ),
                             );
                           },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1A817F),
-                      foregroundColor: Colors.white,
+                      backgroundColor: const Color(0xFFD5E24A),
+                      foregroundColor: const Color(0xFF2A2720),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
@@ -433,15 +434,15 @@ class _ContactSupportModalContentState
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: Color(0xFF2A2720),
                             ),
                           )
                         : const Text(
                             'Submit Ticket',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: 0.3,
                             ),
                           ),
@@ -470,10 +471,10 @@ class _ContactSupportModalContentState
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2EFEA)),
+          border: Border.all(color: const Color(0x38839D92)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -484,10 +485,10 @@ class _ContactSupportModalContentState
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFE6F5F1),
+                color: const Color(0x38839D92),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: const Color(0xFF1A817F), size: 22),
+              child: Icon(icon, color: const Color(0xFF2A2720), size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -499,10 +500,10 @@ class _ContactSupportModalContentState
                       Text(
                         title,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -519,10 +520,10 @@ class _ContactSupportModalContentState
                         child: Text(
                           badge,
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 7.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF263431),
                           ),
                         ),
                       ),
@@ -532,9 +533,9 @@ class _ContactSupportModalContentState
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      color: Color(0xFF64748B),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                 ],
@@ -542,7 +543,7 @@ class _ContactSupportModalContentState
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF94A3B8),
+              color: Color(0xFF78857F),
               size: 20,
             ),
           ],

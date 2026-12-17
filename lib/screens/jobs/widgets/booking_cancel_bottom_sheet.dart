@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 
 /// Shows an interactive bottom sheet for cancelling an unstarted booking.
 /// Returns the selected or entered cancellation reason, or null if dismissed.
@@ -7,7 +8,7 @@ Future<String?> showBookingCancelBottomSheet(
   required String bookingCode,
   String? bookingId,
 }) {
-  return showModalBottomSheet<String>(
+  return showLiquidGlassBottomSheet<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.white,
@@ -69,7 +70,7 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD4EBE4),
+                    color: const Color(0xFFA3B197),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -86,16 +87,16 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFFDC2626),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFD94B45),
                       ),
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close_rounded,
-                        color: Color(0xFF64748B), size: 20),
+                        color: Color(0xFF78857F), size: 20),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -113,14 +114,14 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
             child: const Row(
               children: [
                 Icon(Icons.warning_amber_rounded,
-                    color: Color(0xFFDC2626), size: 18),
+                    color: Color(0xFFD94B45), size: 18),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Cancelling an accepted request may affect your partner acceptance score.',
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
                       color: Color(0xFF991B1B),
                       height: 1.3,
                     ),
@@ -134,10 +135,10 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
           const Text(
             'Select Reason for Cancellation',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 11.5,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1E293B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 8),
@@ -160,8 +161,8 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFFDC2626)
-                              : const Color(0xFFCBD5E1),
+                              ? const Color(0xFFD94B45)
+                              : const Color(0xFFA3B197),
                           width: isSelected ? 6 : 1.5,
                         ),
                       ),
@@ -170,14 +171,14 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                       child: Text(
                         reason,
                         style: TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 10,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 11,
                           fontWeight: isSelected
                               ? FontWeight.w700
                               : FontWeight.w500,
                           color: isSelected
-                              ? const Color(0xFF1E293B)
-                              : const Color(0xFF64748B),
+                              ? const Color(0xFF263431)
+                              : const Color(0xFF78857F),
                         ),
                       ),
                     ),
@@ -194,21 +195,21 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
               controller: _customReasonController,
               autofocus: true,
               maxLines: 2,
-              style: const TextStyle(fontFamily: 'Michroma', fontSize: 11),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
               decoration: InputDecoration(
                 hintText: 'Please specify the exact reason...',
                 hintStyle:
-                    const TextStyle(fontFamily: 'Michroma', fontSize: 10),
+                    const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFD4EBE4)),
+                  borderSide: const BorderSide(color: Color(0xFFA3B197)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide:
-                      const BorderSide(color: Color(0xFFDC2626), width: 1.5),
+                      const BorderSide(color: Color(0xFFD94B45), width: 1.5),
                 ),
               ),
             ),
@@ -222,7 +223,7 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF64748B)),
+                    side: const BorderSide(color: Color(0xFF78857F)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -231,10 +232,10 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                   child: const Text(
                     'KEEP JOB',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF64748B),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                 ),
@@ -250,7 +251,7 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                     Navigator.pop(context, finalReason);
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFDC2626),
+                    backgroundColor: const Color(0xFFD94B45),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -261,9 +262,9 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                   child: const Text(
                     'CONFIRM CANCEL',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),

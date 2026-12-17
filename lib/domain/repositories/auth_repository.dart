@@ -60,6 +60,7 @@ abstract class AuthRepository {
     required String city,
     required String email,
     required String serviceType,
+    String? phoneNumber,
   });
 
   /// Requests an OTP to change personal phone number (POST /profile/phone/send-otp).

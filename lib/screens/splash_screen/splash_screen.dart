@@ -304,25 +304,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Image.asset(
-                          'assets/app logo/obcrew logo (2).png',
+                          'assets/app logo/App icon.png',
                           width: 118,
                           height: 118,
                           fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Image.asset(
-                              'assets/images/obcrew_main_app_icon.png',
-                              width: 118,
-                              height: 118,
-                              fit: BoxFit.contain,
-                            );
-                          },
                         ),
                         const SizedBox(height: 14),
                         const Text(
                           'OBCREW',
                           style: TextStyle(
                             fontFamily: 'Microgramma',
-                            color: Color(0xFF1A817F),
+                            color: Color(0xFF2A2720),
                             fontSize: 26,
                             fontWeight: FontWeight.w900,
                             letterSpacing: 1.8,
@@ -350,10 +342,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           'DRIVE. FIX. MOVE',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 1.6,
                           ),
                         ),
@@ -362,9 +354,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           'Powered by AI/AR',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Michroma',
+                            fontFamily: 'HelveticaNeue',
                             color: Colors.white,
-                            fontSize: 13,
+                            fontSize: 15,
                             fontWeight: FontWeight.w400,
                             letterSpacing: 1.1,
                           ),

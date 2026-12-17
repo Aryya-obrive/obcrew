@@ -165,6 +165,7 @@ class PushNotificationService {
 
   static void _handleRemoteMessage(Ref ref, RemoteMessage message) {
     try {
+      unawaited(ref.read(notificationProvider.notifier).loadNotifications());
       final offer = parseFcmJobOffer(message.data);
       if (offer != null) {
         ref.read(activeBookingProvider.notifier).receiveJobOffer(offer);

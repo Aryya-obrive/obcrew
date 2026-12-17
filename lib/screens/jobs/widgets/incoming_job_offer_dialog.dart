@@ -78,7 +78,7 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(err),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: const Color(0xFFD94B45),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -148,14 +148,14 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.18),
+                              color: const Color(0xFF2A2720).withValues(alpha: 0.14),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               isMechanic
                                   ? Icons.build_circle_rounded
                                   : Icons.directions_car_rounded,
-                              color: Colors.white,
+                              color: const Color(0xFF2A2720),
                               size: 22,
                             ),
                           ),
@@ -170,10 +170,10 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                                     ? 'NEW SERVICE REQUEST'
                                     : 'NEW RIDE REQUEST',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF2A2720),
                                   letterSpacing: 0.4,
                                 ),
                               ),
@@ -183,9 +183,9 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontFamily: 'Michroma',
-                                  fontSize: 9.5,
-                                  color: Color(0xFFDDF3EF),
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 10.5,
+                                  color: Color(0xFF2A2720),
                                 ),
                               ),
                             ],
@@ -198,17 +198,19 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                           ),
                           decoration: BoxDecoration(
                             color: _secondsLeft <= 10
-                                ? const Color(0xFFEF4444)
-                                : Colors.white.withValues(alpha: 0.20),
+                                ? const Color(0xFFD94B45)
+                                : const Color(0xFF2A2720).withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
                             '${_secondsLeft}s',
-                            style: const TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: _secondsLeft <= 10
+                                  ? Colors.white
+                                  : const Color(0xFF2A2720),
                             ),
                           ),
                         ),
@@ -252,7 +254,7 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                       const SizedBox(height: 10),
                       _LocationRow(
                         icon: Icons.flag_rounded,
-                        iconColor: const Color(0xFFEF4444),
+                        iconColor: const Color(0xFFD94B45),
                         title: 'Drop-off',
                         address: booking.displayDropoff,
                       ),
@@ -332,9 +334,9 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                           'VIEW ON MAP',
                           maxLines: 1,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -360,7 +362,7 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                             child: OutlinedButton(
                               onPressed: _isAccepting ? null : _handleDecline,
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFFEF4444),
+                                foregroundColor: const Color(0xFFD94B45),
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 8),
                                 side: const BorderSide(
@@ -377,9 +379,9 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                                   'DECLINE',
                                   maxLines: 1,
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -394,8 +396,8 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                             child: ElevatedButton(
                               onPressed: _isAccepting ? null : _handleAccept,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
+                                backgroundColor: AppColors.brandLime,
+                                foregroundColor: AppColors.brandTeal,
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 10),
                                 shape: RoundedRectangleBorder(
@@ -408,7 +410,7 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                                       height: 18,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Colors.white,
+                                        color: AppColors.brandTeal,
                                       ),
                                     )
                                   : FittedBox(
@@ -419,9 +421,9 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                                             : 'ACCEPT TRIP',
                                         maxLines: 1,
                                         style: const TextStyle(
-                                          fontFamily: 'Microgramma',
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w900,
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                       ),
                                     ),
@@ -476,9 +478,9 @@ class _LocationRow extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w800,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textBrandMuted,
                 ),
               ),
@@ -488,8 +490,8 @@ class _LocationRow extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
                   color: AppColors.textPrimary,
                   height: 1.3,
                 ),
@@ -519,8 +521,8 @@ class _MetricTile extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 8.5,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 9.5,
             color: AppColors.textBrandMuted,
           ),
         ),
@@ -530,9 +532,9 @@ class _MetricTile extends StatelessWidget {
           child: Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 11.5,
-              fontWeight: FontWeight.w900,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
               color: AppColors.primary,
             ),
           ),

@@ -62,7 +62,7 @@ class _ServiceRequirementScreenState
               ? '${_selected.length} repair requirement(s) added to bill'
               : 'Requirements updated',
         ),
-        backgroundColor: const Color(0xFF1A817F),
+        backgroundColor: const Color(0xFF2A2720),
       ),
     );
 
@@ -72,23 +72,23 @@ class _ServiceRequirementScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Service Requirement',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 16,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -96,7 +96,7 @@ class _ServiceRequirementScreenState
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_alt_outlined, size: 22),
-            color: const Color(0xFF1A817F),
+            color: const Color(0xFF2A2720),
             onPressed: () {},
           ),
           const SizedBox(width: 4),
@@ -113,10 +113,10 @@ class _ServiceRequirementScreenState
               const Text(
                 'What needs to be repaired?',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   letterSpacing: 0.2,
                 ),
               ),
@@ -134,12 +134,12 @@ class _ServiceRequirementScreenState
                       children: [
                         Checkbox(
                           value: isChecked,
-                          activeColor: const Color(0xFF1A817F),
+                          activeColor: const Color(0xFF2A2720),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(4),
                           ),
                           side: const BorderSide(
-                            color: Color(0xFF94A3B8),
+                            color: Color(0xFF78857F),
                             width: 1.2,
                           ),
                           onChanged: (val) => _onCategoryToggled(cat, val),
@@ -148,13 +148,13 @@ class _ServiceRequirementScreenState
                         Text(
                           cat,
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 11,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
                             fontWeight:
                                 isChecked ? FontWeight.w700 : FontWeight.w500,
                             color: isChecked
-                                ? const Color(0xFF1A817F)
-                                : const Color(0xFF475569),
+                                ? const Color(0xFF2A2720)
+                                : const Color(0xFF78857F),
                           ),
                         ),
                       ],
@@ -168,10 +168,10 @@ class _ServiceRequirementScreenState
               const Text(
                 'Add more details (Optional)',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                 ),
               ),
               const SizedBox(height: 8),
@@ -181,22 +181,22 @@ class _ServiceRequirementScreenState
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
+                  border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
                 ),
                 child: TextField(
                   controller: _notesController,
                   maxLines: 4,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 11,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 12,
+                    color: Color(0xFF263431),
                   ),
                   decoration: const InputDecoration(
                     hintText: 'e.g. Engine Noise, Oil Leakage, AC not working',
                     hintStyle: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      color: Color(0xFF94A3B8),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      color: Color(0xFF78857F),
                     ),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.all(14),
@@ -212,8 +212,8 @@ class _ServiceRequirementScreenState
                 child: ElevatedButton(
                   onPressed: _onSaveAndAdd,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A817F),
-                    foregroundColor: Colors.white,
+                    backgroundColor: const Color(0xFFD5E24A),
+                    foregroundColor: const Color(0xFF2A2720),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -222,10 +222,10 @@ class _ServiceRequirementScreenState
                   child: const Text(
                     'Add To Bill',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                       letterSpacing: 0.4,
                     ),
                   ),

@@ -109,10 +109,26 @@ class HttpProfileRepository implements ProfileRepository {
           ? user!.city!
           : (prefs.getString('obcrew_city_$cleanDigits') ?? _profile.city);
 
+      final rawKyc = kycData?['data'];
+      final kycPayload = rawKyc is Map<String, dynamic> ? rawKyc : kycData;
+      final parsedRating = PartnerProfile.parseRating(
+        kycPayload?['avgRating'] ?? kycPayload?['rating'],
+        fallback: _profile.rating,
+      );
+      final parsedTotalRatings =
+          (kycPayload?['totalRatings'] as num?)?.toInt() ??
+              (kycPayload?['totalJobsCompleted'] as num?)?.toInt() ??
+              _profile.ratingTripsCount;
+      final parsedTotalJobs =
+          (kycPayload?['totalJobsCompleted'] as num?)?.toInt() ??
+              _profile.telemetry.totalTrips;
+
       _profile = _profile.copyWith(
         partnerId: user?.id.isNotEmpty == true ? user!.id : partnerId,
         fullName: name,
         partnerTypeLabel: roleLabel,
+        rating: parsedRating,
+        ratingTripsCount: parsedTotalRatings,
         phoneNumber: user?.phoneNumber.isNotEmpty == true
             ? user!.phoneNumber
             : _profile.phoneNumber,
@@ -123,6 +139,10 @@ class HttpProfileRepository implements ProfileRepository {
         kycStatus: kycStatus,
         isDocumentsVerified: isApproved,
         isPersonalInfoVerified: true,
+        telemetry: _profile.telemetry.copyWith(
+          rating: parsedRating,
+          totalTrips: parsedTotalJobs,
+        ),
       );
 
       _controller.add(_profile);

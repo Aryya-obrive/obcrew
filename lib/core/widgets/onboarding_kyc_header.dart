@@ -42,13 +42,13 @@ class KycStepProgressIndicator extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: (isDone || isActive)
-            ? const Color(0xFF1A817F)
+            ? const Color(0xFF2A2720)
             : Colors.transparent,
         border: Border.all(
           color: (isDone || isActive)
-              ? const Color(0xFF1A817F)
-              : const Color(0xFFD1D5DB),
-          width: 1.2,
+              ? const Color(0xFF2A2720)
+              : const Color(0xFFA3B197),
+          width: 1.4,
         ),
       ),
       alignment: Alignment.center,
@@ -61,10 +61,10 @@ class KycStepProgressIndicator extends StatelessWidget {
           : Text(
               '$step',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: isActive ? Colors.white : const Color(0xFF9CA3AF),
+                color: isActive ? Colors.white : const Color(0xFF78857F),
               ),
             ),
     );
@@ -77,7 +77,7 @@ class KycStepProgressIndicator extends StatelessWidget {
       child: Container(
         height: 1.2,
         margin: const EdgeInsets.symmetric(horizontal: 4),
-        color: isDone ? const Color(0xFF1A817F) : const Color(0xFFE5E7EB),
+        color: isDone ? const Color(0xFF2A2720) : const Color(0xFFA3B197),
       ),
     );
   }
@@ -111,10 +111,10 @@ class KycHeaderSection extends StatelessWidget {
                 Text(
                   badgeText!,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                     letterSpacing: 0.3,
                   ),
                 ),
@@ -123,10 +123,10 @@ class KycHeaderSection extends StatelessWidget {
               Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 20,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 22,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                   height: 1.2,
                   letterSpacing: 0.4,
                 ),
@@ -135,9 +135,9 @@ class KycHeaderSection extends StatelessWidget {
               Text(
                 subtitle,
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
-                  color: Color(0xFF7E9E97),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  color: Color(0xFF78857F),
                   height: 1.45,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.2,

@@ -59,7 +59,7 @@ class ReceiptService {
                 ? 'Receipt saved to $savedLocation'
                 : 'Receipt PDF downloaded!',
           ),
-          backgroundColor: const Color(0xFF1A817F),
+          backgroundColor: const Color(0xFF2A2720),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -69,7 +69,7 @@ class ReceiptService {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not download receipt: $e'),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: const Color(0xFFD94B45),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -88,7 +88,7 @@ class ReceiptService {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Could not share receipt: $e'),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: const Color(0xFFD94B45),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),

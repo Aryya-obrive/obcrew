@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../domain/entities/booking_models.dart';
 import '../../../../providers/booking_provider.dart';
@@ -10,7 +11,7 @@ Future<RepairQuoteResult?> showMechanicQuoteBottomSheet(
   required String bookingId,
   required String bookingCode,
 }) async {
-  return showModalBottomSheet<RepairQuoteResult>(
+  return showLiquidGlassBottomSheet<RepairQuoteResult>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.white,
@@ -194,7 +195,7 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
           content: Text(
             'Repair quote of ₹${result.totalQuoteAmount.toStringAsFixed(0)} submitted for customer approval.',
           ),
-          backgroundColor: const Color(0xFF1A817F),
+          backgroundColor: const Color(0xFF2A2720),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -230,7 +231,7 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFCBD5E1),
+                color: const Color(0xFFA3B197),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -251,10 +252,10 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 16.5,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 18.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -262,9 +263,9 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     Text(
                       'Itemize parts & labor for customer approval',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10,
+                        color: Color(0xFF78857F),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -278,7 +279,7 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE6F5F2),
+                    color: const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFFB4E3DA)),
                   ),
@@ -287,10 +288,10 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263431),
                     ),
                   ),
                 ),
@@ -343,14 +344,14 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                           label: const Text(
                             'ADD PART',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF1A817F),
-                            side: const BorderSide(color: Color(0xFF1A817F)),
+                            foregroundColor: const Color(0xFF2A2720),
+                            side: const BorderSide(color: Color(0xFF2A2720)),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -365,9 +366,9 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                           label: const Text(
                             'ADD LABOR',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
@@ -386,28 +387,28 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                   // Notes TextField
                   TextField(
                     controller: _notesController,
-                    style: const TextStyle(fontFamily: 'Michroma', fontSize: 10.5),
+                    style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5),
                     decoration: InputDecoration(
                       hintText: 'Notes for customer (e.g. OEM parts with 6-month warranty)...',
                       hintStyle: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF94A3B8),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF78857F),
                       ),
                       filled: true,
-                      fillColor: const Color(0xFFF8FAFC),
+                      fillColor: const Color(0xFFD0DDD4),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        borderSide: const BorderSide(color: Color(0xFFA3B197)),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                        borderSide: const BorderSide(color: Color(0xFFA3B197)),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.2),
+                        borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                       ),
                     ),
                   ),
@@ -435,9 +436,9 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     Text(
                       'Parts: ₹${_totalPartsCost.toStringAsFixed(0)}  •  Labor: ₹${_totalLaborCost.toStringAsFixed(0)}',
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF78857F),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -445,9 +446,9 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     const Text(
                       'ESTIMATED TOTAL',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 9,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10,
+                        color: Color(0xFF263431),
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -456,10 +457,10 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                 Text(
                   '₹ ${_totalAmount.toStringAsFixed(2)}',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
               ],
@@ -479,15 +480,15 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded, size: 16, color: Color(0xFFDC2626)),
+                  const Icon(Icons.error_outline_rounded, size: 16, color: Color(0xFFD94B45)),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _errorMessage!,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFFDC2626),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFFD94B45),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -505,8 +506,8 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
             child: ElevatedButton(
               onPressed: _isSubmitting ? null : _handleSubmit,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A817F),
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFD5E24A),
+                foregroundColor: const Color(0xFF2A2720),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
                 ),
@@ -518,15 +519,15 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: Color(0xFF2A2720),
                       ),
                     )
                   : const Text(
                       'SEND ESTIMATE TO CUSTOMER',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -559,10 +560,10 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
         child: Text(
           '$label (₹${price.toInt()})',
           style: TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 8.5,
-            fontWeight: FontWeight.w700,
-            color: isSparePart ? const Color(0xFF047857) : const Color(0xFF0369A1),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 9.5,
+            fontWeight: FontWeight.w600,
+            color: isSparePart ? const Color(0xFF23865A) : const Color(0xFF0369A1),
           ),
         ),
       ),
@@ -605,15 +606,15 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
                   decoration: BoxDecoration(
-                    color: item.isSparePart ? const Color(0xFF10B981) : const Color(0xFF0EA5E9),
+                    color: item.isSparePart ? const Color(0xFF23865A) : const Color(0xFF0EA5E9),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
                     item.isSparePart ? 'PART' : 'LABOR',
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
@@ -626,18 +627,18 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                 child: TextField(
                   controller: item.titleController,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1F2937),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                   onChanged: (_) => setState(() => _errorMessage = null),
                   decoration: const InputDecoration(
                     hintText: 'Item / Service description',
                     hintStyle: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 10,
-                      color: Color(0xFF94A3B8),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      color: Color(0xFF78857F),
                     ),
                     isDense: true,
                     contentPadding: EdgeInsets.symmetric(vertical: 4),
@@ -652,13 +653,13 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                 borderRadius: BorderRadius.circular(14),
                 child: const Padding(
                   padding: EdgeInsets.all(4),
-                  child: Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFF94A3B8)),
+                  child: Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFF78857F)),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 6),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const Divider(height: 1, color: Color(0x38839D92)),
           const SizedBox(height: 6),
 
           // Bottom Row: Stepper (if part) + Price Input
@@ -672,9 +673,9 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     const Text(
                       'Qty: ',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10,
+                        color: Color(0xFF78857F),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -690,10 +691,10 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                       child: Container(
                         padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: const Color(0x38839D92),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Icon(Icons.remove, size: 13, color: Color(0xFF475569)),
+                        child: const Icon(Icons.remove, size: 13, color: Color(0xFF78857F)),
                       ),
                     ),
                     Padding(
@@ -701,9 +702,9 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                       child: Text(
                         '${item.quantity}',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -715,10 +716,10 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                       child: Container(
                         padding: const EdgeInsets.all(3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: const Color(0x38839D92),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: const Icon(Icons.add, size: 13, color: Color(0xFF475569)),
+                        child: const Icon(Icons.add, size: 13, color: Color(0xFF78857F)),
                       ),
                     ),
                   ],
@@ -727,9 +728,9 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                 const Text(
                   'Service / Labor Charge',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9,
-                    color: Color(0xFF64748B),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10,
+                    color: Color(0xFF78857F),
                   ),
                 ),
 
@@ -740,10 +741,10 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                   const Text(
                     'Unit ₹',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263431),
                     ),
                   ),
                   const SizedBox(width: 4),
@@ -752,12 +753,12 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     height: 28,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: const Color(0xFFD0DDD4),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
                         color: hasPriceError
-                            ? const Color(0xFFEF4444)
-                            : (item.unitPrice > 0 ? const Color(0xFFB4E3DA) : const Color(0xFFCBD5E1)),
+                            ? const Color(0xFFD94B45)
+                            : (item.unitPrice > 0 ? const Color(0xFFB4E3DA) : const Color(0xFFA3B197)),
                       ),
                     ),
                     child: TextField(
@@ -766,17 +767,17 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                       onChanged: (_) => setState(() => _errorMessage = null),
                       textAlign: TextAlign.right,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                       decoration: const InputDecoration(
                         hintText: '0',
                         hintStyle: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 10.5,
-                          color: Color(0xFF94A3B8),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 11.5,
+                          color: Color(0xFF78857F),
                         ),
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(vertical: 5),
@@ -789,10 +790,10 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     Text(
                       '= ₹${item.totalPrice.toStringAsFixed(0)}',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],

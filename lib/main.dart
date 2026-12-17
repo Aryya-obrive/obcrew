@@ -63,14 +63,51 @@ class OBCrewApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
-        fontFamily: 'Michroma',
-        scaffoldBackgroundColor: Colors.white,
+        fontFamily: 'HelveticaNeue',
+        textTheme: ThemeData.light().textTheme
+            .apply(
+              fontFamily: 'HelveticaNeue',
+              bodyColor: AppColors.textPrimary,
+              displayColor: AppColors.brandTeal,
+            )
+            .copyWith(
+              titleLarge: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.brandTeal,
+              ),
+              titleMedium: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.brandTeal,
+              ),
+              bodyMedium: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 15,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textPrimary,
+              ),
+              bodySmall: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textSecondary,
+              ),
+            ),
+        scaffoldBackgroundColor: AppColors.scaffoldCanvas,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
-          primary: AppColors.primary,
-          secondary: AppColors.primaryDeep,
+          seedColor: AppColors.brandTeal,
+          primary: AppColors.brandLime,
+          onPrimary: AppColors.brandTeal,
+          secondary: AppColors.brandTeal,
+          onSecondary: Colors.white,
           surface: Colors.white,
           surfaceContainerLowest: Colors.white,
+          error: AppColors.error,
+          onError: Colors.white,
+          outline: AppColors.cardBorder,
         ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.transparent,
@@ -104,8 +141,8 @@ class OBCrewApp extends StatelessWidget {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: AppColors.brandLime,
+            foregroundColor: AppColors.brandTeal,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             shape: RoundedRectangleBorder(
@@ -113,10 +150,40 @@ class OBCrewApp extends StatelessWidget {
             ),
           ),
         ),
+        floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          backgroundColor: AppColors.brandLime,
+          foregroundColor: AppColors.brandTeal,
+          elevation: 2,
+        ),
+        switchTheme: SwitchThemeData(
+          thumbColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return AppColors.brandTeal;
+            }
+            return Colors.white;
+          }),
+          trackColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return AppColors.brandLime;
+            }
+            return AppColors.cardBorder;
+          }),
+          trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.selected)) {
+              return AppColors.brandLime;
+            }
+            return AppColors.cardBorder;
+          }),
+        ),
+        tabBarTheme: const TabBarThemeData(
+          labelColor: AppColors.brandTeal,
+          unselectedLabelColor: AppColors.textSecondary,
+          indicatorColor: AppColors.brandLime,
+        ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.primary, width: 1.3),
+            foregroundColor: AppColors.brandTeal,
+            side: const BorderSide(color: AppColors.brandTeal, width: 1.3),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -124,11 +191,11 @@ class OBCrewApp extends StatelessWidget {
         ),
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
+            foregroundColor: AppColors.brandTeal,
           ),
         ),
         snackBarTheme: SnackBarThemeData(
-          backgroundColor: AppColors.primaryDeep,
+          backgroundColor: AppColors.darkBackground,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

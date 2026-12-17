@@ -50,13 +50,13 @@ class UserAvatar extends ConsumerWidget {
         shape: BoxShape.circle,
         border: border ??
             Border.all(
-              color: const Color(0xFFD4EBE4),
+              color: const Color(0xFFA3B197),
               width: size > 60 ? 2.5 : 1.5,
             ),
         boxShadow: boxShadow ??
             [
               BoxShadow(
-                color: const Color(0xFF1A817F).withValues(alpha: 0.08),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.08),
                 blurRadius: size > 60 ? 8 : 4,
                 offset: const Offset(0, 2),
               ),
@@ -81,12 +81,12 @@ class UserAvatar extends ConsumerWidget {
                 color: Colors.white,
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFFE2EFEA),
+                  color: const Color(0x38839D92),
                   width: 1.2,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF1A817F).withValues(alpha: 0.15),
+                    color: const Color(0xFF2A2720).withValues(alpha: 0.15),
                     blurRadius: 4,
                     offset: const Offset(0, 1.5),
                   ),
@@ -96,7 +96,7 @@ class UserAvatar extends ConsumerWidget {
                 child: Icon(
                   Icons.camera_alt_rounded,
                   size: badgeSize * 0.58,
-                  color: const Color(0xFF1A817F),
+                  color: const Color(0xFF2A2720),
                 ),
               ),
             ),
@@ -184,8 +184,8 @@ class UserAvatar extends ConsumerWidget {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Color(0xFF1A817F),
-            Color(0xFF1A817F),
+            Color(0xFF2A2720),
+            Color(0xFF2A2720),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -195,7 +195,7 @@ class UserAvatar extends ConsumerWidget {
         child: Text(
           initials,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: fontSize,
             fontWeight: FontWeight.w900,
             color: Colors.white,

@@ -11,6 +11,7 @@ import 'auth_provider.dart';
 import 'booking_provider.dart';
 import 'duty_provider.dart';
 import 'location_provider.dart';
+import 'notification_provider.dart';
 
 /// Coordinates real-time Socket.IO connections for:
 /// 1. `NEW_JOB_OFFER` alerts from `ob-park-backend` (`notification:alert`).
@@ -97,6 +98,9 @@ class CrewSocketCoordinator extends Notifier<void> {
         },
         onQuoteStatusChanged: (alert) {
           ref.read(activeBookingProvider.notifier).handleQuoteStatusAlert(alert);
+        },
+        onAnyNotification: () {
+          unawaited(ref.read(notificationProvider.notifier).loadNotifications());
         },
       );
       unawaited(PushNotificationService.syncAndListen(ref));

@@ -21,7 +21,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF2A2720),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -29,10 +29,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
         title: const Text(
           'Refer & Earn',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -41,7 +41,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(
               Icons.support_agent_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 24,
             ),
             onPressed: () => showMechanicSupportSheet(
@@ -101,7 +101,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.18),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.18),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -114,11 +114,11 @@ class ReferAndEarnScreen extends ConsumerWidget {
             // Banner background image covering the entire container
             Positioned.fill(
               child: Image.asset(
-                'assets/images/refer and earn.png',
+                'assets/images/Refer and gift.png',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Image.asset(
-                    'assets/images/refer_and_earn.png',
+                    'assets/images/Refer and gift.png',
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
@@ -180,9 +180,9 @@ class ReferAndEarnScreen extends ConsumerWidget {
                               Text(
                                 'UNLIMITED CASHBACK',
                                 style: TextStyle(
-                                  fontFamily: 'Michroma',
-                                  fontSize: 7.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 8.5,
+                                  fontWeight: FontWeight.w600,
                                   color: Color(0xFFB9F1DC),
                                   letterSpacing: 0.4,
                                 ),
@@ -194,7 +194,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
                         const Text(
                           'Refer Friends\nEarn Rewards',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                             color: Colors.white,
@@ -213,8 +213,8 @@ class ReferAndEarnScreen extends ConsumerWidget {
                         Text(
                           'Share OBCrew and get\nup to $bonusText for each friend!',
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
                             color: Color(0xFFD1FAE5),
                             height: 1.35,
                             shadows: [
@@ -247,10 +247,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -263,11 +263,11 @@ class ReferAndEarnScreen extends ConsumerWidget {
             height: 48,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: Color(0xFFE6F5F1),
+              color: Color(0x38839D92),
             ),
             child: const Icon(
               Icons.groups_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 26,
             ),
           ),
@@ -279,19 +279,19 @@ class ReferAndEarnScreen extends ConsumerWidget {
                 Text(
                   'Community Referral',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   'Invite drivers & mechanics to expand our verified partner network.',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9,
-                    color: Color(0xFF64748B),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10,
+                    color: Color(0xFF78857F),
                     height: 1.3,
                   ),
                 ),
@@ -312,20 +312,20 @@ class ReferAndEarnScreen extends ConsumerWidget {
                 Text(
                   bonusText,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 const SizedBox(height: 2),
                 const Text(
                   'per referral',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF263431),
                   ),
                 ),
               ],
@@ -344,10 +344,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
         const Text(
           'How It Works?',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 15,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.2,
           ),
         ),
@@ -358,10 +358,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+            border: Border.all(color: const Color(0x38839D92), width: 1.1),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.03),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -410,15 +410,15 @@ class ReferAndEarnScreen extends ConsumerWidget {
               height: 28,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF2A2720),
               ),
               child: Center(
                 child: Text(
                   stepNumber,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
                   ),
                 ),
@@ -428,7 +428,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
               Container(
                 width: 2,
                 height: 38,
-                color: const Color(0xFF1A817F),
+                color: const Color(0xFF2A2720),
               ),
           ],
         ),
@@ -442,19 +442,19 @@ class ReferAndEarnScreen extends ConsumerWidget {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFF64748B),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF78857F),
                   ),
                 ),
               ],
@@ -487,10 +487,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
               const Text(
                 'YOUR REFERRAL CODE',
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 8,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 9,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF263431),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -498,10 +498,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
               Text(
                 code,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   letterSpacing: 1.0,
                 ),
               ),
@@ -514,7 +514,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Referral code copied to clipboard!'),
-                    backgroundColor: Color(0xFF1A817F),
+                    backgroundColor: Color(0xFF2A2720),
                     duration: Duration(seconds: 2),
                   ),
                 );
@@ -526,23 +526,23 @@ class ReferAndEarnScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF1A817F)),
+                border: Border.all(color: const Color(0xFF2A2720)),
               ),
               child: const Row(
                 children: [
                   Icon(
                     Icons.copy_rounded,
                     size: 14,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                   SizedBox(width: 5),
                   Text(
                     'Copy',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263431),
                     ),
                   ),
                 ],
@@ -572,15 +572,15 @@ class ReferAndEarnScreen extends ConsumerWidget {
                 content: Text(
                   'Referral link copied! Share with your friends on WhatsApp or SMS.',
                 ),
-                backgroundColor: Color(0xFF1A817F),
+                backgroundColor: Color(0xFF2A2720),
                 duration: Duration(seconds: 2),
               ),
             );
           }
         },
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1A817F),
-          foregroundColor: Colors.white,
+          backgroundColor: const Color(0xFFD5E24A),
+          foregroundColor: const Color(0xFF2A2720),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
@@ -594,9 +594,9 @@ class ReferAndEarnScreen extends ConsumerWidget {
             Text(
               'Share Referral Link',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 0.3,
               ),
             ),
@@ -614,7 +614,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE6F5F1).withValues(alpha: 0.6),
+        color: const Color(0x38839D92).withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFB9F1DC), width: 1.1),
       ),
@@ -624,10 +624,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
           const Text(
             'Your Referral Stats',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
               letterSpacing: 0.2,
             ),
           ),
@@ -641,10 +641,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
                     Text(
                       '${referralData.totalReferrals}',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -652,9 +652,9 @@ class ReferAndEarnScreen extends ConsumerWidget {
                       'Total Referrals',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 8.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 9.5,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],
@@ -664,7 +664,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
               Container(
                 width: 1,
                 height: 36,
-                color: const Color(0xFFCBD5E1),
+                color: const Color(0xFFA3B197),
               ),
 
               // Successful
@@ -674,10 +674,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
                     Text(
                       '${referralData.successfulReferrals}',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -685,9 +685,9 @@ class ReferAndEarnScreen extends ConsumerWidget {
                       'Successful',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 8.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 9.5,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],
@@ -697,7 +697,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
               Container(
                 width: 1,
                 height: 36,
-                color: const Color(0xFFCBD5E1),
+                color: const Color(0xFFA3B197),
               ),
 
               // Earned
@@ -707,10 +707,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
                     Text(
                       referralData.formattedTotalEarned,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -718,9 +718,9 @@ class ReferAndEarnScreen extends ConsumerWidget {
                       'Earned',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 8.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 9.5,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],
@@ -746,10 +746,10 @@ class ReferAndEarnScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2EFEA)),
+          border: Border.all(color: const Color(0x38839D92)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -761,11 +761,11 @@ class ReferAndEarnScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(8),
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0xFFE6F5F1),
+                color: Color(0x38839D92),
               ),
               child: const Icon(
                 Icons.support_agent_rounded,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF2A2720),
                 size: 22,
               ),
             ),
@@ -777,19 +777,19 @@ class ReferAndEarnScreen extends ConsumerWidget {
                   Text(
                     'Need Help?',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
                     'Contact Support',
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      color: Color(0xFF64748B),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                 ],
@@ -797,7 +797,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF94A3B8),
+              color: Color(0xFF78857F),
               size: 22,
             ),
           ],

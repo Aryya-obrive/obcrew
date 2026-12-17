@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -54,7 +55,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
 
   void _triggerUploadModal(KycDocument doc) {
     if (doc.id == 'bank') {
-      showModalBottomSheet(
+      showLiquidGlassBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
@@ -64,7 +65,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
       return;
     }
 
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -82,7 +83,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFD4EBE4),
+                    color: const Color(0xFFA3B197),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -90,19 +91,19 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                 Text(
                   'Upload ${doc.title}',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   doc.subtitle,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 11,
-                    color: Color(0xFF7E9E97),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 12,
+                    color: Color(0xFF78857F),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -167,10 +168,10 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
             title: const Text(
               'Missing Documents',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
               ),
             ),
             content: Column(
@@ -180,9 +181,9 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                 const Text(
                   'Please upload all required documents to proceed with partner activation:',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 11,
-                    color: Color(0xFF4B5563),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 12,
+                    color: Color(0xFF263431),
                     height: 1.4,
                   ),
                 ),
@@ -195,16 +196,16 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                         const Icon(
                           Icons.error_outline,
                           size: 15,
-                          color: Color(0xFFE57373),
+                          color: Color(0xFFD94B45),
                         ),
                         const SizedBox(width: 8),
                         Text(
                           d.title,
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 11,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1F2937),
+                            color: Color(0xFF263431),
                           ),
                         ),
                       ],
@@ -219,9 +220,9 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                 child: const Text(
                   'OK',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                 ),
               ),
@@ -267,9 +268,9 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
           SnackBar(
             content: Text(
               next.errorMessage!,
-              style: const TextStyle(fontFamily: 'Michroma', fontSize: 11),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
             ),
-            backgroundColor: const Color(0xFFDC2626),
+            backgroundColor: const Color(0xFFD94B45),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -279,9 +280,9 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
           SnackBar(
             content: Text(
               next.successMessage!,
-              style: const TextStyle(fontFamily: 'Michroma', fontSize: 11),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
             ),
-            backgroundColor: const Color(0xFF1A817F),
+            backgroundColor: const Color(0xFF2A2720),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -289,7 +290,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
     });
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -297,7 +298,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF2A2720),
             size: 20,
           ),
           onPressed: () => Navigator.maybePop(context),
@@ -317,15 +318,15 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
             icon: const Icon(
               Icons.logout_rounded,
               size: 16,
-              color: Color(0xFFEF4444),
+              color: Color(0xFFD94B45),
             ),
             label: const Text(
               'Sign Out',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFFEF4444),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFFD94B45),
               ),
             ),
           ),
@@ -390,10 +391,10 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                         const Text(
                           'Required Documents',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                             letterSpacing: 0.4,
                           ),
                         ),
@@ -434,21 +435,21 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2FAF7),
+        color: const Color(0x38839D92),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFD4EBE4), width: 1.0),
+        border: Border.all(color: const Color(0xFFA3B197), width: 1.0),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(7),
             decoration: const BoxDecoration(
-              color: Color(0xFFD8F2EA),
+              color: Color(0xFFA3B197),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.verified_user_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 18,
             ),
           ),
@@ -460,20 +461,20 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                 Text(
                   'Your document are 100% secure.',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   'We use industry-standard encryption to protect your data.',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w400,
-                    color: Color(0xFF7E9E97),
+                    color: Color(0xFF78857F),
                     height: 1.35,
                   ),
                 ),
@@ -506,7 +507,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
         children: [
           const Icon(
             Icons.error_outline_rounded,
-            color: Color(0xFFDC2626),
+            color: Color(0xFFD94B45),
             size: 20,
           ),
           const SizedBox(width: 10),
@@ -517,18 +518,18 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                 const Text(
                   'KYC Verification Rejected',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFFDC2626),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFD94B45),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   reasonText,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
                     color: Color(0xFF7F1D1D),
                     height: 1.4,
                   ),
@@ -555,17 +556,17 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isRejected
-              ? const Color(0xFFEF4444)
+              ? const Color(0xFFD94B45)
               : (isUploaded
-                    ? const Color(0xFF1A817F)
+                    ? const Color(0xFF2A2720)
                     : (doc.uploadError != null
                           ? const Color(0xFFFCA5A5)
-                          : const Color(0xFFE2EFEA))),
+                          : const Color(0x38839D92))),
           width: (isUploaded || isRejected) ? 1.4 : 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -581,7 +582,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
               color: isRejected || doc.uploadError != null
                   ? const Color(0xFFFEF2F2)
                   : (isUploaded
-                        ? const Color(0xFFE8F7F3)
+                        ? const Color(0x38839D92)
                         : const Color(0xFFF2F9F6)),
               shape: BoxShape.circle,
             ),
@@ -591,8 +592,8 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                   : (isUploaded ? Icons.check_circle_rounded : doc.icon),
               size: 20,
               color: isRejected || doc.uploadError != null
-                  ? const Color(0xFFDC2626)
-                  : const Color(0xFF1A817F),
+                  ? const Color(0xFFD94B45)
+                  : const Color(0xFF2A2720),
             ),
           ),
 
@@ -611,10 +612,10 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                       child: Text(
                         doc.title,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                           letterSpacing: 0.2,
                         ),
                         maxLines: 1,
@@ -635,10 +636,10 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                         child: const Text(
                           'Required',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 7.5,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 8.5,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1A817F),
+                            color: Color(0xFF263431),
                           ),
                         ),
                       ),
@@ -654,13 +655,13 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                             ? 'Uploaded: ${doc.uploadedFileName}'
                             : doc.subtitle),
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
                     fontWeight: isRejected ? FontWeight.w600 : FontWeight.w400,
                     color: isRejected
-                        ? const Color(0xFFDC2626)
+                        ? const Color(0xFFD94B45)
                         : (doc.uploadedFileName != null
-                              ? const Color(0xFF1A817F)
+                              ? const Color(0xFF2A2720)
                               : const Color(0xFF8FAEA7)),
                   ),
                   maxLines: 2,
@@ -671,10 +672,10 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                   Text(
                     doc.uploadError!,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9.5,
                       fontWeight: FontWeight.w500,
-                      color: Color(0xFFDC2626),
+                      color: Color(0xFFD94B45),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -697,7 +698,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                       height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                       ),
                     )
                   : Row(
@@ -708,12 +709,12 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                               ? 'Re-upload'
                               : (isUploaded ? 'UPLOADED' : 'Upload'),
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
                             color: isRejected
-                                ? const Color(0xFFDC2626)
-                                : const Color(0xFF1A817F),
+                                ? const Color(0xFFD94B45)
+                                : const Color(0xFF2A2720),
                           ),
                         ),
                         const SizedBox(width: 2),
@@ -723,8 +724,8 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                               : (isUploaded ? Icons.done : Icons.chevron_right),
                           size: 14,
                           color: isRejected
-                              ? const Color(0xFFDC2626)
-                              : const Color(0xFF1A817F),
+                              ? const Color(0xFFD94B45)
+                              : const Color(0xFF2A2720),
                         ),
                       ],
                     ),
@@ -756,7 +757,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
             ),
             child: const Icon(
               Icons.work_outline_rounded,
-              color: Color(0xFFE67E22),
+              color: Color(0xFFE99A35),
               size: 18,
             ),
           ),
@@ -768,18 +769,18 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
                 Text(
                   'Verification usually take 24 - 48 hours',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   "You'll be notified once your account is approved.",
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w400,
                     color: Color(0xFF8C7A6B),
                     height: 1.35,
@@ -799,11 +800,11 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
       width: double.infinity,
       height: 52,
       decoration: BoxDecoration(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFFD5E24A),
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.28),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.20),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),
@@ -818,10 +819,10 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
             child: Text(
               'Submit for verification',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: Colors.white,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
                 letterSpacing: 0.6,
               ),
             ),
@@ -841,33 +842,33 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
       leading: Container(
         padding: const EdgeInsets.all(10),
         decoration: const BoxDecoration(
-          color: Color(0xFFEBF6F2),
+          color: Color(0x38839D92),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: const Color(0xFF1A817F)),
+        child: Icon(icon, color: const Color(0xFF2A2720)),
       ),
       title: Text(
         title,
         style: const TextStyle(
-          fontFamily: 'Michroma',
-          fontSize: 13,
+          fontFamily: 'HelveticaNeue',
+          fontSize: 15,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1A817F),
+          color: Color(0xFF263431),
         ),
       ),
       subtitle: Text(
         subtitle,
         style: const TextStyle(
-          fontFamily: 'Michroma',
-          fontSize: 10.5,
-          color: Color(0xFF7E9E97),
+          fontFamily: 'HelveticaNeue',
+          fontSize: 11.5,
+          color: Color(0xFF78857F),
         ),
       ),
-      trailing: const Icon(Icons.chevron_right, color: Color(0xFF7E9E97)),
+      trailing: const Icon(Icons.chevron_right, color: Color(0xFF78857F)),
       onTap: onTap,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFFE2EFEA)),
+        side: const BorderSide(color: Color(0x38839D92)),
       ),
     );
   }

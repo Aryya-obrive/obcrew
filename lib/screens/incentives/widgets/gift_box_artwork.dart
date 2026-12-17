@@ -52,7 +52,7 @@ class _GiftBoxPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF00B49F), Color(0xFF1A817F), Color(0xFF1A817F)],
+        colors: [Color(0xFF00B49F), Color(0xFF2A2720), Color(0xFF2A2720)],
       ).createShader(boxRect);
     canvas.drawRRect(boxRRect, boxPaint);
 
@@ -63,7 +63,7 @@ class _GiftBoxPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFF2DD4BF), Color(0xFF1A817F)],
+        colors: [Color(0xFF2DD4BF), Color(0xFF2A2720)],
       ).createShader(lidRect);
     canvas.drawRRect(lidRRect, lidPaint);
 
@@ -73,7 +73,7 @@ class _GiftBoxPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
-        colors: [Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFD97706)],
+        colors: [Color(0xFFFDE047), Color(0xFFE99A35), Color(0xFFE99A35)],
       ).createShader(vertRibbonRect);
     canvas.drawRect(vertRibbonRect, ribbonPaint);
 
@@ -83,7 +83,7 @@ class _GiftBoxPainter extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFFFEF08A), Color(0xFFF59E0B)],
+        colors: [Color(0xFFFEF08A), Color(0xFFE99A35)],
       ).createShader(horizRibbonRect);
     canvas.drawRect(horizRibbonRect, horizRibbonPaint);
 
@@ -93,7 +93,7 @@ class _GiftBoxPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final bowShadowPaint = Paint()
-      ..color = const Color(0xFFD97706)
+      ..color = const Color(0xFFE99A35)
       ..style = PaintingStyle.fill;
 
     // Left bow loop
@@ -113,7 +113,7 @@ class _GiftBoxPainter extends CustomPainter {
     canvas.drawCircle(Offset(w * 0.66, h * 0.26), 2.5, bowShadowPaint);
 
     // Bow Center Knot
-    canvas.drawCircle(Offset(w * 0.5, h * 0.32), 6, Paint()..color = const Color(0xFFF59E0B));
+    canvas.drawCircle(Offset(w * 0.5, h * 0.32), 6, Paint()..color = const Color(0xFFE99A35));
     canvas.drawCircle(Offset(w * 0.5, h * 0.32), 4, Paint()..color = const Color(0xFFFEF08A));
   }
 

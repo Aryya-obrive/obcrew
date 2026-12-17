@@ -18,23 +18,23 @@ class InvoiceDetailsScreen extends StatelessWidget {
     final vehicle = invoice.vehicle;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Invoice',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -59,10 +59,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
                           child: Text(
                             'Customer Details',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -85,10 +85,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
                           child: Text(
                             invoice.invoiceNumber,
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF263431),
                             ),
                           ),
                         ),
@@ -111,19 +111,19 @@ class InvoiceDetailsScreen extends StatelessWidget {
                               Text(
                                 customer.name,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF1A817F),
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF2A2720),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 customer.phoneNumber,
                                 style: const TextStyle(
-                                  fontFamily: 'Michroma',
-                                  fontSize: 9.5,
-                                  color: Color(0xFF64748B),
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 10.5,
+                                  color: Color(0xFF78857F),
                                 ),
                               ),
                             ],
@@ -157,19 +157,19 @@ class InvoiceDetailsScreen extends StatelessWidget {
                                     ? vehicle.vehicleNumber
                                     : 'MH 12 AB 1234',
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFF1A817F),
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF2A2720),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 '${vehicle.brand ?? 'Maruti Suzuki'} ${vehicle.model ?? 'Baleno'} - ${vehicle.year ?? '2022'} - ${vehicle.fuelType ?? 'Petrol'}',
                                 style: const TextStyle(
-                                  fontFamily: 'Michroma',
-                                  fontSize: 9,
-                                  color: Color(0xFF64748B),
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 10,
+                                  color: Color(0xFF78857F),
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -192,10 +192,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
                     const Text(
                       'Mechanic Details',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -213,19 +213,19 @@ class InvoiceDetailsScreen extends StatelessWidget {
                               Text(
                                 invoice.mechanicName,
                                 style: const TextStyle(
-                                  fontFamily: 'Microgramma',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF1A817F),
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF2A2720),
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 invoice.mechanicPhone,
                                 style: const TextStyle(
-                                  fontFamily: 'Michroma',
-                                  fontSize: 9.5,
-                                  color: Color(0xFF64748B),
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 10.5,
+                                  color: Color(0xFF78857F),
                                 ),
                               ),
                             ],
@@ -246,10 +246,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
                     const Text(
                       'Bill Items',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -258,10 +258,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
                     Text(
                       'Services (${invoice.services.length})',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -271,16 +271,16 @@ class InvoiceDetailsScreen extends StatelessWidget {
                       return _buildLineItemRow(idx, it);
                     }),
 
-                    const Divider(height: 22, color: Color(0xFFF1F5F9)),
+                    const Divider(height: 22, color: Color(0x38839D92)),
 
                     // Parts
                     Text(
                       'Parts (${invoice.parts.length})',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -302,10 +302,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
                     const Text(
                       'Price Summary',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -317,19 +317,19 @@ class InvoiceDetailsScreen extends StatelessWidget {
                     _buildSummaryRow(
                       label: 'Discount',
                       amount: invoice.formattedDiscount,
-                      valueColor: const Color(0xFF16A34A),
+                      valueColor: const Color(0xFF23865A),
                     ),
                     const SizedBox(height: 6),
                     _buildSummaryRow(
                       label: 'GST (18%)',
                       amount: invoice.formattedGst,
                     ),
-                    const Divider(height: 18, color: Color(0xFFF1F5F9)),
+                    const Divider(height: 18, color: Color(0x38839D92)),
                     _buildSummaryRow(
                       label: 'Total Amount',
                       amount: invoice.formattedTotal,
                       isBold: true,
-                      valueColor: const Color(0xFF1A817F),
+                      valueColor: const Color(0xFF2A2720),
                     ),
                   ],
                 ),
@@ -344,19 +344,19 @@ class InvoiceDetailsScreen extends StatelessWidget {
                     const Text(
                       'Payment Method',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     Text(
                       invoice.paymentMethod.label,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                   ],
@@ -400,7 +400,7 @@ class InvoiceDetailsScreen extends StatelessWidget {
                           ),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
-                            side: const BorderSide(color: Color(0xFF1A817F), width: 1.2),
+                            side: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -408,10 +408,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
                           child: const Text(
                             'Download',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                             ),
                           ),
                         ),
@@ -425,8 +425,8 @@ class InvoiceDetailsScreen extends StatelessWidget {
                           ),
                           style: ElevatedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(vertical: 14),
-                            backgroundColor: const Color(0xFF1A817F),
-                            foregroundColor: Colors.white,
+                            backgroundColor: const Color(0xFFD5E24A),
+                            foregroundColor: const Color(0xFF2A2720),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -434,10 +434,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
                           child: const Text(
                             'Share',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                             ),
                           ),
                         ),
@@ -461,10 +461,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -484,9 +484,9 @@ class InvoiceDetailsScreen extends StatelessWidget {
             child: Text(
               '$index. ${item.name}',
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 9.5,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 10.5,
+                color: Color(0xFF263431),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -498,9 +498,9 @@ class InvoiceDetailsScreen extends StatelessWidget {
               '${item.quantity} x ${item.unitPrice.toInt()}',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 9,
-                color: Color(0xFF64748B),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 10,
+                color: Color(0xFF78857F),
               ),
             ),
           ),
@@ -510,10 +510,10 @@ class InvoiceDetailsScreen extends StatelessWidget {
               '₹ ${item.grossTotal.toStringAsFixed(2)}',
               textAlign: TextAlign.right,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF263431),
               ),
             ),
           ),
@@ -537,16 +537,16 @@ class InvoiceDetailsScreen extends StatelessWidget {
             fontFamily: isBold ? 'Microgramma' : 'Michroma',
             fontSize: isBold ? 11.5 : 9.5,
             fontWeight: isBold ? FontWeight.w900 : FontWeight.w500,
-            color: isBold ? const Color(0xFF1A817F) : const Color(0xFF64748B),
+            color: isBold ? const Color(0xFF2A2720) : const Color(0xFF78857F),
           ),
         ),
         Text(
           amount,
           style: TextStyle(
-            fontFamily: 'Microgramma',
+            fontFamily: 'HelveticaNeue',
             fontSize: isBold ? 13.5 : 10.5,
             fontWeight: isBold ? FontWeight.w900 : FontWeight.w700,
-            color: valueColor ?? (isBold ? const Color(0xFF1A817F) : const Color(0xFF1A817F)),
+            color: valueColor ?? (isBold ? const Color(0xFF2A2720) : const Color(0xFF2A2720)),
           ),
         ),
       ],

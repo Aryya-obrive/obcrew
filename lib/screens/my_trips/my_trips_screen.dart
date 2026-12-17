@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/obcrew_loading_view.dart';
@@ -182,7 +183,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
   }
 
   void _showFilterModal() {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -200,10 +201,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 const Text(
                   'Filter Trips',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 IconButton(
@@ -215,7 +216,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             const SizedBox(height: 12),
             const Text(
               'Trip Type',
-              style: TextStyle(fontFamily: 'Michroma', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1A817F)),
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF2A2720)),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -229,7 +230,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             const SizedBox(height: 16),
             const Text(
               'Vehicle Category',
-              style: TextStyle(fontFamily: 'Michroma', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1A817F)),
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF2A2720)),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -248,11 +249,11 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
               child: ElevatedButton(
                 onPressed: () => Navigator.pop(ctx),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A817F),
-                  foregroundColor: Colors.white,
+                  backgroundColor: const Color(0xFFD5E24A),
+                  foregroundColor: const Color(0xFF2A2720),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text('APPLY FILTERS', style: TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.w900, fontSize: 13)),
+                child: const Text('APPLY FILTERS', style: TextStyle(fontFamily: 'HelveticaNeue', fontWeight: FontWeight.w700, fontSize: 15)),
               ),
             ),
           ],
@@ -266,24 +267,24 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
       label: Text(label),
       selected: isSelected,
       onSelected: (_) {},
-      selectedColor: const Color(0xFFE8F5F1),
+      selectedColor: const Color(0x38839D92),
       labelStyle: TextStyle(
-        fontFamily: 'Michroma',
-        fontSize: 10,
+        fontFamily: 'HelveticaNeue',
+        fontSize: 11,
         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        color: isSelected ? const Color(0xFF1A817F) : AppColors.textSecondary,
+        color: isSelected ? const Color(0xFF2A2720) : AppColors.textSecondary,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: isSelected ? const Color(0xFF1A817F) : const Color(0xFFE5E7EB),
+          color: isSelected ? const Color(0xFF2A2720) : const Color(0xFFA3B197),
         ),
       ),
     );
   }
 
   void _showSupportModal() {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -298,16 +299,16 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             const Text(
               'Trip Support & Assistance',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
               ),
             ),
             const SizedBox(height: 6),
             const Text(
               'Have an issue with route, payment, or passenger behavior? Connect with our 24/7 dedicated support desk.',
-              style: TextStyle(fontFamily: 'Michroma', fontSize: 10.5, color: Color(0xFF7E9E97), height: 1.4),
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5, color: Color(0xFF78857F), height: 1.4),
             ),
             const SizedBox(height: 20),
             ListTile(
@@ -315,13 +316,13 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 width: 42,
                 height: 42,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE8F5F1),
+                  color: Color(0x38839D92),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.phone_rounded, color: Color(0xFF1A817F)),
+                child: const Icon(Icons.phone_rounded, color: Color(0xFF2A2720)),
               ),
-              title: const Text('Call Partner Helpline', style: TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.bold, fontSize: 12.5)),
-              subtitle: const Text('Toll Free: 1800-209-4455', style: TextStyle(fontFamily: 'Michroma', fontSize: 9.5)),
+              title: const Text('Call Partner Helpline', style: TextStyle(fontFamily: 'HelveticaNeue', fontWeight: FontWeight.bold, fontSize: 14.5)),
+              subtitle: const Text('Toll Free: 1800-209-4455', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10.5)),
               trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
               onTap: () {
                 Navigator.pop(ctx);
@@ -336,13 +337,13 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 width: 42,
                 height: 42,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE8F5F1),
+                  color: Color(0x38839D92),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF1A817F)),
+                child: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF2A2720)),
               ),
-              title: const Text('Live Support Chat', style: TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.bold, fontSize: 12.5)),
-              subtitle: const Text('Average response time: 2 mins', style: TextStyle(fontFamily: 'Michroma', fontSize: 9.5)),
+              title: const Text('Live Support Chat', style: TextStyle(fontFamily: 'HelveticaNeue', fontWeight: FontWeight.bold, fontSize: 14.5)),
+              subtitle: const Text('Average response time: 2 mins', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10.5)),
               trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
               onTap: () {
                 Navigator.pop(ctx);
@@ -370,11 +371,11 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
         allBookings.where((b) => b.status == BookingStatus.cancelled).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: _buildAppBar(),
       body: RefreshIndicator(
         onRefresh: () => ref.read(myBookingsProvider.notifier).refresh(),
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFF2A2720),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -448,10 +449,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 Row(
@@ -460,17 +461,17 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                     Text(
                       tripCountText,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 11,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF10B981),
+                        color: Color(0xFF23865A),
                       ),
                     ),
                     const SizedBox(width: 4),
                     Icon(
                       isExpanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,
                       size: 18,
-                      color: const Color(0xFF10B981),
+                      color: const Color(0xFF23865A),
                     ),
                   ],
                 ),
@@ -494,15 +495,15 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+                border: Border.all(color: const Color(0x38839D92), width: 1.1),
               ),
               child: const Center(
                 child: Text(
                   'No trips found for this category',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10,
-                    color: Color(0xFF7E9E97),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    color: Color(0xFF78857F),
                   ),
                 ),
               ),
@@ -518,8 +519,8 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
     final isCancelled = booking.status == BookingStatus.cancelled;
     final isCompleted = booking.status == BookingStatus.completed;
     final statusColor = isCancelled
-        ? const Color(0xFFEF4444)
-        : (isCompleted ? const Color(0xFF10B981) : const Color(0xFF2563EB));
+        ? const Color(0xFFD94B45)
+        : (isCompleted ? const Color(0xFF23865A) : const Color(0xFF2563EB));
     final statusBg = isCancelled
         ? const Color(0xFFFEE2E2)
         : (isCompleted ? const Color(0xFFE8F8F0) : const Color(0xFFEFF6FF));
@@ -533,10 +534,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+          border: Border.all(color: const Color(0x38839D92), width: 1.1),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -565,10 +566,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 Text(
                   booking.shortId,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 const Spacer(),
@@ -581,9 +582,9 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                   child: Text(
                     booking.status.displayName,
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w700,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
                       color: statusColor,
                     ),
                   ),
@@ -594,10 +595,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             Text(
               booking.displayPickup,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1F2937),
+                color: Color(0xFF263431),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -607,9 +608,9 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
               Text(
                 '→ ${booking.dropoffAddress!}',
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 9.5,
-                  color: Color(0xFF7E9E97),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 10.5,
+                  color: Color(0xFF78857F),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -624,9 +625,9 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                       ? booking.relativeTime
                       : booking.serviceType.rawValue,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9,
-                    color: Color(0xFF94A3B8),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10,
+                    color: Color(0xFF78857F),
                   ),
                 ),
                 Text(
@@ -634,10 +635,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                       ? booking.fare.formattedCrewEarning
                       : booking.fare.formattedFare,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
               ],
@@ -654,7 +655,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF1F2937), size: 19),
+        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF263431), size: 19),
         onPressed: () {
           if (widget.onBack != null) {
             widget.onBack!();
@@ -667,8 +668,8 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
       title: const Text(
         'My Trip',
         style: TextStyle(
-          fontFamily: 'Microgramma',
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          color: Color(0xFF263431),
           fontWeight: FontWeight.w900,
           fontSize: 18,
           letterSpacing: 0.5,
@@ -676,7 +677,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.filter_alt_outlined, color: Color(0xFF1A817F), size: 24),
+          icon: const Icon(Icons.filter_alt_outlined, color: Color(0xFF2A2720), size: 24),
           onPressed: _showFilterModal,
         ),
         const SizedBox(width: 4),
@@ -691,7 +692,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
       decoration: const BoxDecoration(
         color: Colors.transparent,
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE2EFEA), width: 1.2),
+          bottom: BorderSide(color: Color(0x38839D92), width: 1.2),
         ),
       ),
       child: Row(
@@ -705,7 +706,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: isSelected ? const Color(0xFF1A817F) : Colors.transparent,
+                      color: isSelected ? const Color(0xFF2A2720) : Colors.transparent,
                       width: 2.5,
                     ),
                   ),
@@ -716,10 +717,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 10.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11.5,
                       fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                      color: isSelected ? const Color(0xFF1A817F) : const Color(0xFF9EABA7),
+                      color: isSelected ? const Color(0xFF2A2720) : const Color(0xFF78857F),
                     ),
                   ),
                 ),
@@ -749,35 +750,35 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
           children: [
             _buildStatCard(
               width: cardWidth,
-              cubeColor: const Color(0xFF1A817F),
+              cubeColor: const Color(0xFF2A2720),
               value: '$total',
               label: 'Total Trips',
               footer: 'All bookings',
-              footerColor: const Color(0xFF10B981),
+              footerColor: const Color(0xFF23865A),
             ),
             _buildStatCard(
               width: cardWidth,
-              cubeColor: const Color(0xFF1A817F),
+              cubeColor: const Color(0xFF2A2720),
               value: '$completed',
               label: 'Completed',
               footer: '$successRate% Success rate',
-              footerColor: const Color(0xFF10B981),
+              footerColor: const Color(0xFF23865A),
             ),
             _buildStatCard(
               width: cardWidth,
-              cubeColor: const Color(0xFF1A817F),
+              cubeColor: const Color(0xFF2A2720),
               value: '$upcoming',
               label: 'Upcoming',
               footer: upcoming > 0 ? 'Active now' : 'None active',
-              footerColor: const Color(0xFF10B981),
+              footerColor: const Color(0xFF23865A),
             ),
             _buildStatCard(
               width: cardWidth,
-              cubeColor: const Color(0xFFEF4444),
+              cubeColor: const Color(0xFFD94B45),
               value: '$cancelled',
               label: 'Cancelled',
               footer: '$cancelRate% cancel rate',
-              footerColor: const Color(0xFFEF4444),
+              footerColor: const Color(0xFFD94B45),
             ),
           ],
         );
@@ -793,7 +794,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
     required String footer,
     required Color footerColor,
   }) {
-    final isCancelled = cubeColor == const Color(0xFFEF4444);
+    final isCancelled = cubeColor == const Color(0xFFD94B45);
 
     return Container(
       width: width,
@@ -802,12 +803,12 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFE2EFEA),
+          color: const Color(0x38839D92),
           width: 1.1,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.02),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.02),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -820,15 +821,15 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             width: 34,
             height: 34,
             decoration: BoxDecoration(
-              color: isCancelled ? const Color(0xFFFEE2E2) : const Color(0xFFE2F6EE),
+              color: isCancelled ? const Color(0xFFFEE2E2) : const Color(0x38839D92),
               shape: BoxShape.circle,
             ),
             child: Center(
               child: CustomPaint(
                 size: const Size(18, 18),
                 painter: IsometricCubePainter(
-                  primaryColor: isCancelled ? const Color(0xFFEF4444) : const Color(0xFF1A817F),
-                  secondaryColor: isCancelled ? const Color(0xFFB91C1C) : const Color(0xFF1A817F),
+                  primaryColor: isCancelled ? const Color(0xFFD94B45) : const Color(0xFF2A2720),
+                  secondaryColor: isCancelled ? const Color(0xFFD94B45) : const Color(0xFF2A2720),
                   topColor: isCancelled ? const Color(0xFFFCA5A5) : const Color(0xFF34D399),
                 ),
               ),
@@ -838,10 +839,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
           Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 2),
@@ -851,10 +852,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 8,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 9,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF7E9E97),
+              color: Color(0xFF78857F),
             ),
           ),
           const SizedBox(height: 3),
@@ -864,9 +865,9 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 6.8,
-              fontWeight: FontWeight.w700,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 7.8,
+              fontWeight: FontWeight.w600,
               color: footerColor,
             ),
           ),
@@ -882,14 +883,14 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1A817F), Color(0xFF1A817F)],
+          colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.25),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.18),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -902,12 +903,12 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.18),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.military_tech_rounded,
-              color: Color(0xFF6EE7B7),
+              color: Color(0xFF2A2720),
               size: 24,
             ),
           ),
@@ -919,10 +920,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 Text(
                   'Keep going, $name!',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    color: Colors.white,
+                    fontFamily: 'HelveticaNeue',
+                    color: Color(0xFF2A2720),
                     fontSize: 12.5,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -931,9 +932,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                       ? 'Go online to accept your first trip and start earning.'
                       : 'You have completed $completedCount ${completedCount == 1 ? 'trip' : 'trips'} on OBCREW.',
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    color: Colors.white70,
+                    fontFamily: 'HelveticaNeue',
+                    color: Color(0xFF263431),
                     fontSize: 8.5,
+                    fontWeight: FontWeight.w500,
                     height: 1.3,
                   ),
                 ),
@@ -945,12 +947,12 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.emoji_events_rounded,
-              color: Color(0xFFFBBF24),
+              color: Color(0xFF2A2720),
               size: 22,
             ),
           ),
@@ -966,10 +968,10 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.02),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.02),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -981,12 +983,12 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             width: 38,
             height: 38,
             decoration: const BoxDecoration(
-              color: Color(0xFFE2F6EE),
+              color: Color(0x38839D92),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.headset_mic_outlined,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 22,
             ),
           ),
@@ -998,19 +1000,19 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 Text(
                   'Need help with a trip?',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(height: 3),
                 Text(
                   'Our support team is here to help you.',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
-                    color: Color(0xFF7E9E97),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9.5,
+                    color: Color(0xFF78857F),
                   ),
                 ),
               ],
@@ -1020,7 +1022,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
           OutlinedButton(
             onPressed: _showSupportModal,
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFF1A817F), width: 1.1),
+              side: const BorderSide(color: Color(0xFF2A2720), width: 1.1),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               minimumSize: Size.zero,
@@ -1032,17 +1034,17 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                 Text(
                   'Contact Support',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(width: 3),
                 Icon(
                   Icons.chevron_right,
                   size: 14,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
               ],
             ),

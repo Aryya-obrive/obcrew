@@ -31,8 +31,8 @@ class ServiceStatusStepper extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
                     color: isLineFilled
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFFE2EFEA),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(1.5),
                   ),
                 ),
@@ -49,18 +49,18 @@ class ServiceStatusStepper extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: isCompleted || isActive
-                      ? const Color(0xFF1A817F)
+                      ? const Color(0xFF2A2720)
                       : Colors.white,
                   border: Border.all(
                     color: isCompleted || isActive
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFFCBD5E1),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0xFFA3B197),
                     width: 2,
                   ),
                   boxShadow: isActive
                       ? [
                           BoxShadow(
-                            color: const Color(0xFF1A817F).withValues(alpha: 0.35),
+                            color: const Color(0xFF2A2720).withValues(alpha: 0.35),
                             blurRadius: 6,
                             spreadRadius: 1,
                           ),
@@ -88,7 +88,7 @@ class ServiceStatusStepper extends StatelessWidget {
                               height: 6,
                               decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: Color(0xFFCBD5E1),
+                                color: Color(0xFFA3B197),
                               ),
                             ),
                 ),
@@ -114,12 +114,12 @@ class ServiceStatusStepper extends StatelessWidget {
                 steps[index],
                 textAlign: align,
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 9.5,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 10.5,
                   fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
                   color: isCompleted || isActive
-                      ? const Color(0xFF1A817F)
-                      : const Color(0xFF94A3B8),
+                      ? const Color(0xFF2A2720)
+                      : const Color(0xFF78857F),
                   height: 1.25,
                 ),
               ),

@@ -12,13 +12,13 @@ class IncentiveLeaderboardTab extends StatelessWidget {
   Color _getRankColor(int rank) {
     switch (rank) {
       case 1:
-        return const Color(0xFFF59E0B);
+        return const Color(0xFFE99A35);
       case 2:
-        return const Color(0xFF94A3B8);
+        return const Color(0xFF78857F);
       case 3:
-        return const Color(0xFFD97706);
+        return const Color(0xFFE99A35);
       default:
-        return const Color(0xFF1A817F);
+        return const Color(0xFF2A2720);
     }
   }
 
@@ -35,13 +35,13 @@ class IncentiveLeaderboardTab extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelf
-                  ? const Color(0xFF1A817F)
-                  : const Color(0xFFE2EFEA),
+                  ? const Color(0xFF2A2720)
+                  : const Color(0x38839D92),
               width: isSelf ? 1.5 : 1.0,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.03),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -55,7 +55,7 @@ class IncentiveLeaderboardTab extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   color: isSelf
-                      ? const Color(0xFF1A817F)
+                      ? const Color(0xFF2A2720)
                       : _getRankColor(driver.rank).withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
@@ -63,9 +63,9 @@ class IncentiveLeaderboardTab extends StatelessWidget {
                 child: Text(
                   '#${driver.rank}',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
                     color: isSelf ? Colors.white : _getRankColor(driver.rank),
                   ),
                 ),
@@ -76,14 +76,14 @@ class IncentiveLeaderboardTab extends StatelessWidget {
               CircleAvatar(
                 radius: 16,
                 backgroundColor: isSelf
-                    ? const Color(0xFF1A817F)
-                    : const Color(0xFFCBD5E1),
+                    ? const Color(0xFF2A2720)
+                    : const Color(0xFFA3B197),
                 child: Text(
                   driver.avatarInitials,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
                     color: Colors.white,
                   ),
                 ),
@@ -98,21 +98,21 @@ class IncentiveLeaderboardTab extends StatelessWidget {
                     Text(
                       driver.name,
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 12,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 14,
                         fontWeight: isSelf ? FontWeight.w900 : FontWeight.w700,
                         color: isSelf
-                            ? const Color(0xFF1A817F)
-                            : const Color(0xFF1E293B),
+                            ? const Color(0xFF2A2720)
+                            : const Color(0xFF263431),
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${driver.completedTrips} trips this month',
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 8.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 9.5,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],
@@ -123,12 +123,12 @@ class IncentiveLeaderboardTab extends StatelessWidget {
               Text(
                 '₹ ${driver.bonusEarned.toStringAsFixed(0)}',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                   color: isSelf
-                      ? const Color(0xFF1A817F)
-                      : const Color(0xFF1A817F),
+                      ? const Color(0xFF2A2720)
+                      : const Color(0xFF2A2720),
                 ),
               ),
             ],

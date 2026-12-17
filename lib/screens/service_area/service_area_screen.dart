@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../domain/entities/service_area_models.dart';
@@ -18,7 +19,7 @@ class ServiceAreaScreen extends ConsumerWidget {
     List<ServiceCity> cities,
     ServiceCity? currentCity,
   ) {
-    showModalBottomSheet(
+    showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -41,10 +42,10 @@ class ServiceAreaScreen extends ConsumerWidget {
         title: const Text(
           'Expand Operational Area',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 15,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
           ),
         ),
         content: Column(
@@ -54,9 +55,9 @@ class ServiceAreaScreen extends ConsumerWidget {
             const Text(
               'Suggest a neighborhood, town, or transit hub where you would like OBCrew to expand dispatch coverage:',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10,
-                color: Color(0xFF64748B),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                color: Color(0xFF78857F),
                 height: 1.35,
               ),
             ),
@@ -64,30 +65,30 @@ class ServiceAreaScreen extends ConsumerWidget {
             TextField(
               controller: controller,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 12,
-                color: Color(0xFF1E293B),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 14,
+                color: Color(0xFF263431),
               ),
               decoration: InputDecoration(
                 hintText: 'e.g. Sarjapur Road, Bangalore',
                 hintStyle: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
-                  color: Color(0xFF94A3B8),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  color: Color(0xFF78857F),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
                 ),
                 filled: true,
-                fillColor: const Color(0xFFF8FAFC),
+                fillColor: const Color(0xFFD0DDD4),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                  borderSide: const BorderSide(color: Color(0xFFA3B197)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.5),
+                  borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
                 ),
               ),
             ),
@@ -99,8 +100,8 @@ class ServiceAreaScreen extends ConsumerWidget {
             child: const Text(
               'Cancel',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                color: Color(0xFF64748B),
+                fontFamily: 'HelveticaNeue',
+                color: Color(0xFF78857F),
               ),
             ),
           ),
@@ -115,7 +116,7 @@ class ServiceAreaScreen extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Expansion request for "$loc" received!'),
-                    backgroundColor: const Color(0xFF1A817F),
+                    backgroundColor: const Color(0xFF2A2720),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -125,8 +126,8 @@ class ServiceAreaScreen extends ConsumerWidget {
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1A817F),
-              foregroundColor: Colors.white,
+              backgroundColor: const Color(0xFFD5E24A),
+              foregroundColor: const Color(0xFF2A2720),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -134,8 +135,8 @@ class ServiceAreaScreen extends ConsumerWidget {
             child: const Text(
               'Submit',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 11,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -169,7 +170,7 @@ class ServiceAreaScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF263431),
             size: 20,
           ),
           onPressed: () => Navigator.of(context).pop(),
@@ -178,10 +179,10 @@ class ServiceAreaScreen extends ConsumerWidget {
         title: const Text(
           'Service Area',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -192,7 +193,7 @@ class ServiceAreaScreen extends ConsumerWidget {
               IconButton(
                 icon: const Icon(
                   Icons.notifications_none_rounded,
-                  color: Color(0xFF1F2937),
+                  color: Color(0xFF263431),
                   size: 24,
                 ),
                 onPressed: () {
@@ -212,7 +213,7 @@ class ServiceAreaScreen extends ConsumerWidget {
                     width: 8,
                     height: 8,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFEF4444),
+                      color: Color(0xFFD94B45),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -246,7 +247,7 @@ class ServiceAreaScreen extends ConsumerWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: const Color(0xFFCBD5E1),
+                    color: const Color(0xFFA3B197),
                     width: 1.1,
                   ),
                 ),
@@ -254,7 +255,7 @@ class ServiceAreaScreen extends ConsumerWidget {
                   children: [
                     const Icon(
                       Icons.location_on_rounded,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                       size: 20,
                     ),
                     const SizedBox(width: 10),
@@ -262,16 +263,16 @@ class ServiceAreaScreen extends ConsumerWidget {
                       child: Text(
                         city.displayName,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 11,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                         ),
                       ),
                     ),
                     const Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFF475569),
+                      color: Color(0xFF78857F),
                       size: 22,
                     ),
                   ],
@@ -288,7 +289,7 @@ class ServiceAreaScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF0FAF7),
+                color: const Color(0x38839D92),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: const Color(0xFFBBE5D8),
@@ -301,7 +302,7 @@ class ServiceAreaScreen extends ConsumerWidget {
                     width: 36,
                     height: 36,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -319,10 +320,10 @@ class ServiceAreaScreen extends ConsumerWidget {
                           details?.activeStatusTitle ??
                               'Currently Active in Your Area',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -330,9 +331,9 @@ class ServiceAreaScreen extends ConsumerWidget {
                           details?.activeStatusSubtitle ??
                               'You can accept trips in this region.',
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9,
-                            color: Color(0xFF64748B),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10,
+                            color: Color(0xFF78857F),
                           ),
                         ),
                       ],
@@ -347,10 +348,10 @@ class ServiceAreaScreen extends ConsumerWidget {
             const Text(
               'Service Coverage',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
                 letterSpacing: 0.2,
               ),
             ),
@@ -423,12 +424,12 @@ class ServiceAreaScreen extends ConsumerWidget {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: const Color(0xFFE2EFEA),
+                    color: const Color(0x38839D92),
                     width: 1.1,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                      color: const Color(0xFF2A2720).withValues(alpha: 0.03),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -440,12 +441,12 @@ class ServiceAreaScreen extends ConsumerWidget {
                       width: 36,
                       height: 36,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFE6F5F1),
+                        color: Color(0x38839D92),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.work_outline_rounded,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                         size: 18,
                       ),
                     ),
@@ -457,19 +458,19 @@ class ServiceAreaScreen extends ConsumerWidget {
                           Text(
                             slot.title,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                             ),
                           ),
                           const SizedBox(height: 3),
                           Text(
                             slot.formattedDisplay,
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 9,
-                              color: Color(0xFF64748B),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10,
+                              color: Color(0xFF78857F),
                             ),
                           ),
                         ],
@@ -502,12 +503,12 @@ class ServiceAreaScreen extends ConsumerWidget {
                       width: 36,
                       height: 36,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFE6F5F1),
+                        color: Color(0x38839D92),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.headset_mic_rounded,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                         size: 20,
                       ),
                     ),
@@ -519,19 +520,19 @@ class ServiceAreaScreen extends ConsumerWidget {
                           Text(
                             'Expand your area',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                             ),
                           ),
                           SizedBox(height: 3),
                           Text(
                             'Help us grow in more locations.',
                             style: TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 9,
-                              color: Color(0xFF64748B),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10,
+                              color: Color(0xFF78857F),
                             ),
                           ),
                         ],
@@ -539,7 +540,7 @@ class ServiceAreaScreen extends ConsumerWidget {
                     ),
                     const Icon(
                       Icons.chevron_right_rounded,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                       size: 24,
                     ),
                   ],

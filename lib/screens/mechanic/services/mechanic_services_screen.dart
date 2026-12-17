@@ -22,7 +22,7 @@ class MechanicServicesScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -30,7 +30,7 @@ class MechanicServicesScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF2A2720),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -38,10 +38,10 @@ class MechanicServicesScreen extends ConsumerWidget {
         title: const Text(
           'My Service',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -50,7 +50,7 @@ class MechanicServicesScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(
               Icons.support_agent_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 24,
             ),
             onPressed: () => showMechanicSupportSheet(context),
@@ -115,14 +115,14 @@ class MechanicServicesScreen extends ConsumerWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1A817F), Color(0xFF1A817F)],
+          colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.15),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -140,7 +140,7 @@ class MechanicServicesScreen extends ConsumerWidget {
               height: 110,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.05),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -157,7 +157,7 @@ class MechanicServicesScreen extends ConsumerWidget {
                         vertical: 3.5,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: const Color(0xFF2A2720).withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Row(
@@ -166,17 +166,21 @@ class MechanicServicesScreen extends ConsumerWidget {
                           Icon(
                             Icons.shield_rounded,
                             size: 11,
-                            color: Color(0xFFB9F1DC),
+                            color: Color(0xFF2A2720),
                           ),
                           SizedBox(width: 4),
-                          Text(
-                            'GUARANTEED QUALITY',
-                            style: TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 7.5,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFB9F1DC),
-                              letterSpacing: 0.4,
+                          Flexible(
+                            child: Text(
+                              'GUARANTEED QUALITY',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF2A2720),
+                                letterSpacing: 0.4,
+                              ),
                             ),
                           ),
                         ],
@@ -186,10 +190,10 @@ class MechanicServicesScreen extends ConsumerWidget {
                     const Text(
                       'Your Vehicle\nOur Priority',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         height: 1.25,
                         letterSpacing: 0.3,
                       ),
@@ -198,9 +202,10 @@ class MechanicServicesScreen extends ConsumerWidget {
                     const Text(
                       'Book, Track and Manage your service requests seamlessly.',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFFD1FAE5),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF263431),
                         height: 1.35,
                       ),
                     ),
@@ -220,11 +225,11 @@ class MechanicServicesScreen extends ConsumerWidget {
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: const Color(0xFF2A2720).withValues(alpha: 0.14),
                         ),
                         child: const Icon(
                           Icons.directions_car_filled_rounded,
-                          color: Colors.white,
+                          color: Color(0xFF2A2720),
                           size: 40,
                         ),
                       );
@@ -261,19 +266,19 @@ class MechanicServicesScreen extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? const Color(0xFF1A817F)
+                      ? const Color(0xFF2A2720)
                       : Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: isSelected
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFFE2EFEA),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0x38839D92),
                     width: 1.2,
                   ),
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: const Color(0xFF1A817F).withValues(alpha: 0.22),
+                            color: const Color(0xFF2A2720).withValues(alpha: 0.22),
                             blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
@@ -286,13 +291,13 @@ class MechanicServicesScreen extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
                       fontWeight:
                           isSelected ? FontWeight.w800 : FontWeight.w600,
                       color: isSelected
                           ? Colors.white
-                          : const Color(0xFF64748B),
+                          : const Color(0xFF78857F),
                     ),
                   ),
                 ),
@@ -316,10 +321,10 @@ class MechanicServicesScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.04),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -347,17 +352,17 @@ class MechanicServicesScreen extends ConsumerWidget {
                       height: 7,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Color(0xFFD97706),
+                        color: Color(0xFFE99A35),
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
                       service.status.label,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFB45309),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFE99A35),
                       ),
                     ),
                   ],
@@ -366,10 +371,10 @@ class MechanicServicesScreen extends ConsumerWidget {
               Text(
                 service.id,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF64748B),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF78857F),
                 ),
               ),
             ],
@@ -380,10 +385,10 @@ class MechanicServicesScreen extends ConsumerWidget {
           Text(
             service.title,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
               letterSpacing: 0.2,
             ),
           ),
@@ -394,17 +399,21 @@ class MechanicServicesScreen extends ConsumerWidget {
             children: [
               const Icon(
                 Icons.directions_car_rounded,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF2A2720),
                 size: 16,
               ),
               const SizedBox(width: 6),
-              Text(
-                '${service.vehicleName} • ${service.vehiclePlate}',
-                style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF64748B),
+              Expanded(
+                child: Text(
+                  '${service.vehicleName} • ${service.vehiclePlate}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF78857F),
+                  ),
                 ),
               ),
             ],
@@ -430,7 +439,7 @@ class MechanicServicesScreen extends ConsumerWidget {
               children: [
                 const Icon(
                   Icons.access_time_rounded,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                   size: 18,
                 ),
                 const SizedBox(width: 8),
@@ -439,16 +448,16 @@ class MechanicServicesScreen extends ConsumerWidget {
                     text: TextSpan(
                       text: 'Estimated Completion: ',
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF263431),
                       ),
                       children: [
                         TextSpan(
                           text: service.estimatedCompletion,
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF1A817F),
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                       ],
@@ -467,8 +476,8 @@ class MechanicServicesScreen extends ConsumerWidget {
             child: ElevatedButton(
               onPressed: () => showServiceTrackModal(context, service),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A817F),
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFD5E24A),
+                foregroundColor: const Color(0xFF2A2720),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -480,9 +489,9 @@ class MechanicServicesScreen extends ConsumerWidget {
                   Text(
                     'Track Service',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -510,10 +519,10 @@ class MechanicServicesScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EFEA)),
+        border: Border.all(color: const Color(0x38839D92)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -541,21 +550,21 @@ class MechanicServicesScreen extends ConsumerWidget {
                 child: Text(
                   service.status.label,
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w600,
                     color: isCompleted
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFFDC2626),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0xFFD94B45),
                   ),
                 ),
               ),
               Text(
                 service.dateFormatted,
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 9,
-                  color: Color(0xFF94A3B8),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 10,
+                  color: Color(0xFF78857F),
                 ),
               ),
             ],
@@ -564,19 +573,19 @@ class MechanicServicesScreen extends ConsumerWidget {
           Text(
             service.title,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 4),
           Text(
             '${service.vehicleName} • ${service.vehiclePlate}',
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 9.5,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 10.5,
+              color: Color(0xFF78857F),
             ),
           ),
         ],
@@ -592,10 +601,10 @@ class MechanicServicesScreen extends ConsumerWidget {
         const Text(
           'Need a New Service?',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.2,
           ),
         ),
@@ -640,10 +649,10 @@ class MechanicServicesScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2EFEA)),
+          border: Border.all(color: const Color(0x38839D92)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -654,12 +663,12 @@ class MechanicServicesScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFFE6F5F1),
+                color: const Color(0x38839D92),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
                 icon,
-                color: const Color(0xFF1A817F),
+                color: const Color(0xFF2A2720),
                 size: 22,
               ),
             ),
@@ -671,19 +680,19 @@ class MechanicServicesScreen extends ConsumerWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      color: Color(0xFF64748B),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                 ],
@@ -691,7 +700,7 @@ class MechanicServicesScreen extends ConsumerWidget {
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF94A3B8),
+              color: Color(0xFF78857F),
               size: 22,
             ),
           ],
@@ -707,19 +716,19 @@ class MechanicServicesScreen extends ConsumerWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EFEA)),
+        border: Border.all(color: const Color(0x38839D92)),
       ),
       child: Column(
         children: [
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFE6F5F1),
+              color: const Color(0x38839D92),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
               Icons.inbox_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 28,
             ),
           ),
@@ -728,9 +737,9 @@ class MechanicServicesScreen extends ConsumerWidget {
             message,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: Color(0xFF78857F),
               height: 1.4,
             ),
           ),

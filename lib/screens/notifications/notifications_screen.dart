@@ -26,7 +26,7 @@ class NotificationsScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF263431),
             size: 20,
           ),
           onPressed: () => Navigator.of(context).pop(),
@@ -35,10 +35,10 @@ class NotificationsScreen extends ConsumerWidget {
         title: const Text(
           'Notification',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -51,10 +51,10 @@ class NotificationsScreen extends ConsumerWidget {
               child: const Text(
                 'Read All',
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF2A2720),
                 ),
               ),
             ),
@@ -68,13 +68,13 @@ class NotificationsScreen extends ConsumerWidget {
           const Divider(
             height: 1,
             thickness: 1,
-            color: Color(0xFFE5E7EB),
+            color: Color(0xFFA3B197),
           ),
 
           // ── Notification Items Scrollable List ────────────────────────────
           Expanded(
             child: RefreshIndicator(
-              color: const Color(0xFF1A817F),
+              color: const Color(0xFF2A2720),
               onRefresh: () =>
                   ref.read(notificationProvider.notifier).loadNotifications(),
               child: ListView(
@@ -132,7 +132,7 @@ class NotificationsScreen extends ConsumerWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: const Color(0xFF1A817F).withValues(alpha: 0.5),
+                        color: const Color(0xFF2A2720).withValues(alpha: 0.5),
                         width: 1.2,
                       ),
                     ),
@@ -197,7 +197,7 @@ class NotificationsScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: isSelected ? const Color(0xFF1A817F) : Colors.transparent,
+              color: isSelected ? const Color(0xFF2A2720) : Colors.transparent,
               width: 2.2,
             ),
           ),
@@ -205,10 +205,10 @@ class NotificationsScreen extends ConsumerWidget {
         child: Text(
           title,
           style: TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 12,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 14,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? const Color(0xFF1A817F) : const Color(0xFF94A3B8),
+            color: isSelected ? const Color(0xFF2A2720) : const Color(0xFF78857F),
           ),
         ),
       ),
@@ -224,12 +224,12 @@ class NotificationsScreen extends ConsumerWidget {
             width: 56,
             height: 56,
             decoration: const BoxDecoration(
-              color: Color(0xFFE6F5F1),
+              color: Color(0x38839D92),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.notifications_off_outlined,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 28,
             ),
           ),
@@ -237,19 +237,19 @@ class NotificationsScreen extends ConsumerWidget {
           const Text(
             'No notifications here',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 14,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 6),
           const Text(
             'We will alert you when new updates arrive.',
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10,
-              color: Color(0xFF7E9E97),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: Color(0xFF78857F),
             ),
           ),
         ],

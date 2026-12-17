@@ -20,14 +20,14 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
     final currentStep = draft.currentStep;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           onPressed: () {
             if (currentStep > 0) {
               ref.read(billDraftProvider.notifier).previousStep();
@@ -39,10 +39,10 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
         title: const Text(
           'Create Bill',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -50,12 +50,12 @@ class _CreateBillScreenState extends ConsumerState<CreateBillScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_alt_outlined, size: 22),
-            color: const Color(0xFF1A817F),
+            color: const Color(0xFF2A2720),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Filter options'),
-                  backgroundColor: Color(0xFF1A817F),
+                  backgroundColor: Color(0xFF2A2720),
                 ),
               );
             },

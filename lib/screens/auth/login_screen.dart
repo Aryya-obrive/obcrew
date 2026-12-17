@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -250,7 +251,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     bool isSubmitting = false;
     String? dialogError;
 
-    await showModalBottomSheet(
+    await showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -275,10 +276,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const Text(
                     'Email Authentication',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                   IconButton(
@@ -291,9 +292,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               Text(
                 'Signing in as: $email',
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
-                  color: Color(0xFF7E9E97),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  color: Color(0xFF78857F),
                 ),
               ),
               const SizedBox(height: 18),
@@ -304,11 +305,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   labelText: 'Password',
                   hintText: 'Enter account password',
                   prefixIcon: const Icon(Icons.lock_outline_rounded,
-                      color: Color(0xFF1A817F)),
+                      color: Color(0xFF2A2720)),
                   suffixIcon: IconButton(
                     icon: Icon(
                       isObscured ? Icons.visibility_off : Icons.visibility,
-                      color: const Color(0xFF7E9E97),
+                      color: const Color(0xFF78857F),
                     ),
                     onPressed: () =>
                         setModalState(() => isObscured = !isObscured),
@@ -318,7 +319,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: const BorderSide(
-                        color: Color(0xFF1A817F), width: 1.8),
+                        color: Color(0xFF2A2720), width: 1.8),
                   ),
                 ),
               ),
@@ -327,9 +328,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Text(
                   dialogError!,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10.5,
-                    color: Color(0xFFDC2626),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11.5,
+                    color: Color(0xFFD94B45),
                   ),
                 ),
               ],
@@ -390,7 +391,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           }
                         },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A817F),
+                    backgroundColor: const Color(0xFFD5E24A),
+                    foregroundColor: const Color(0xFF2A2720),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14)),
                   ),
@@ -399,15 +401,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                              color: Colors.white, strokeWidth: 2),
+                              color: Color(0xFF2A2720), strokeWidth: 2),
                         )
                       : const Text(
                           'Continue with Email',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: Colors.white,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                 ),
@@ -519,7 +521,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     required String roleToUse,
     bool startInSmsMode = false,
   }) async {
-    await showModalBottomSheet(
+    await showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -611,10 +613,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       'Sign in to continue',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 18,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -651,7 +653,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       icon: const Icon(
                         Icons.phone_iphone_rounded,
                         size: 22,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                       ),
                       isSelected: _inputMode == AuthInputMode.phone,
                       onTap: () {
@@ -683,8 +685,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: Text(
                             _errorMessage!,
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 11,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: Color(0xFFD32F2F),
                             ),
@@ -720,29 +722,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Image.asset(
-          'assets/app logo/obcrew logo (2).png',
-          width: 56,
-          height: 56,
+          'assets/app logo/App icon.png',
+          width: 64,
+          height: 64,
           fit: BoxFit.contain,
-          errorBuilder: (context, error, stackTrace) {
-            return Image.asset(
-              'assets/images/obcrew_main_app_icon.png',
-              width: 56,
-              height: 56,
-              fit: BoxFit.contain,
-            );
-          },
         ),
         const SizedBox(height: 14),
         const Text(
           'Welcome to OBCREW',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontFamilyFallback: ['Roboto', 'sans-serif'],
-            fontSize: 26,
+            fontSize: 28,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF0A322D),
+            color: Color(0xFF2A2720),
             letterSpacing: -0.3,
           ),
         ),
@@ -751,11 +745,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           'Your journey starts here.',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: 'Inter',
+            fontFamily: 'HelveticaNeue',
             fontFamilyFallback: ['Roboto', 'sans-serif'],
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: FontWeight.w400,
-            color: Color(0xFF1F5456),
+            color: Color(0xFF78857F),
             letterSpacing: 0.1,
           ),
         ),
@@ -767,17 +761,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _buildHeroArtwork() {
     return Center(
       child: Image.asset(
-        'assets/images/signinpage_hero.png',
-        height: 170,
+        'assets/images/app_onboarding/sign_in_page.png',
+        height: 185,
         fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) {
-          // Fallback to onboarding illustration if hero asset is missing
-          return Image.asset(
-            'assets/images/app_onboarding/onboarding3.png',
-            height: 170,
-            fit: BoxFit.contain,
-          );
-        },
       ),
     );
   }
@@ -797,10 +783,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: Text(
             'OR',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 11,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF6B9B92),
+              color: Color(0xFF78857F),
               letterSpacing: 1.0,
             ),
           ),
@@ -826,13 +812,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         borderRadius: BorderRadius.circular(26),
         border: Border.all(
           color: _errorMessage != null
-              ? const Color(0xFFE57373)
+              ? const Color(0xFFD94B45)
               : const Color(0xFFBCE8DE),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.04),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -844,17 +830,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           Icon(
             isEmail ? Icons.mail_outline_rounded : Icons.phone_android_rounded,
             size: 20,
-            color: const Color(0xFF6B9B92),
+            color: const Color(0xFF78857F),
           ),
           const SizedBox(width: 12),
           if (!isEmail) ...[
             const Text(
               '+91',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 13,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF263431),
               ),
             ),
             const SizedBox(width: 8),
@@ -875,10 +861,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _handleDirectSubmit(),
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 13,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 15,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF263431),
               ),
               decoration: InputDecoration(
                 border: InputBorder.none,
@@ -887,8 +873,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ? 'Enter your email address'
                     : 'Enter mobile number (e.g. 93627 361xx)',
                 hintStyle: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 12,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14,
                   fontWeight: FontWeight.w400,
                   color: Color(0xFF88B3AA),
                 ),
@@ -922,11 +908,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       width: double.infinity,
       height: 52,
       decoration: BoxDecoration(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFF2A2720),
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.28),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.28),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),
@@ -950,8 +936,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 : Text(
                     label,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 14,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.white,
                       letterSpacing: 0.6,
@@ -973,10 +959,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             'By continuing, you agree to our',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 11,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 12,
               fontWeight: FontWeight.w400,
-              color: Color(0xFF6B9B92),
+              color: Color(0xFF78857F),
               height: 1.4,
             ),
           ),
@@ -989,10 +975,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: const Text(
                   'Terms of Service',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 11,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -1000,10 +986,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const Text(
                 ' and ',
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF6B9B92),
+                  color: Color(0xFF78857F),
                 ),
               ),
               GestureDetector(
@@ -1011,10 +997,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: const Text(
                   'Privacy Policy',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 11,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -1022,10 +1008,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               const Text(
                 '.',
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF6B9B92),
+                  color: Color(0xFF78857F),
                 ),
               ),
             ],
@@ -1060,13 +1046,13 @@ class _SocialPillButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
         border: Border.all(
           color: isSelected
-              ? const Color(0xFF1A817F)
+              ? const Color(0xFF2A2720)
               : const Color(0xFFDCEFEA),
           width: isSelected ? 1.4 : 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.05),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -1094,10 +1080,10 @@ class _SocialPillButton extends StatelessWidget {
                     child: Text(
                       label,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 13,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF263431),
                         letterSpacing: 0.4,
                       ),
                     ),

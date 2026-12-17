@@ -247,23 +247,23 @@ class _JobInteractiveMapWidgetState
                   Icon(
                     _useGoogleMaps ? Icons.map_rounded : Icons.layers_outlined,
                     size: 13,
-                    color: const Color(0xFF1A817F),
+                    color: const Color(0xFF2A2720),
                   ),
                   const SizedBox(width: 5),
                   Text(
                     _useGoogleMaps ? 'Google Maps' : 'Interactive Map',
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263431),
                     ),
                   ),
                   const SizedBox(width: 4),
                   const Icon(
                     Icons.swap_horiz_rounded,
                     size: 14,
-                    color: Color(0xFF7E9E97),
+                    color: Color(0xFF78857F),
                   ),
                 ],
               ),
@@ -441,7 +441,7 @@ class _JobInteractiveMapWidgetState
         Polyline(
           polylineId: const PolylineId('job_route'),
           points: points,
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           width: 4,
           jointType: JointType.round,
           startCap: Cap.roundCap,

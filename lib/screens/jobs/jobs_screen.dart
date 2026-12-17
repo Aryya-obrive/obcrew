@@ -129,31 +129,31 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         title: const Text(
           'Complete Trip?',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontWeight: FontWeight.w900,
-            fontSize: 15,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontWeight: FontWeight.w700,
+            fontSize: 17,
+            color: Color(0xFF2A2720),
           ),
         ),
         content: const Text(
           'Confirm that the service has been fully delivered to the customer.',
-          style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF64748B)),
+          style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Cancel',
-                style: TextStyle(fontFamily: 'Michroma', color: Color(0xFF64748B))),
+                style: TextStyle(fontFamily: 'HelveticaNeue', color: Color(0xFF78857F))),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1A817F),
-              foregroundColor: Colors.white,
+              backgroundColor: const Color(0xFFD5E24A),
+              foregroundColor: const Color(0xFF2A2720),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             child: const Text('Complete',
-                style: TextStyle(fontFamily: 'Microgramma', fontWeight: FontWeight.w900)),
+                style: TextStyle(fontFamily: 'HelveticaNeue', fontWeight: FontWeight.w900)),
           ),
         ],
       ),
@@ -214,7 +214,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text('Booking cancelled successfully.'),
-            backgroundColor: const Color(0xFF1A817F),
+            backgroundColor: const Color(0xFF2A2720),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -246,7 +246,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFFEF4444),
+        backgroundColor: const Color(0xFFD94B45),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -268,10 +268,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: _buildAppBar(),
       body: activeState.isLoading && booking == null
-          ? const ObCrewLoadingView(backgroundColor: Color(0xFFFBFDFB))
+          ? const ObCrewLoadingView(backgroundColor: Color(0xFFD0DDD4))
           : booking != null && booking.isActive
               ? _buildActiveJobView(booking, isDriver)
               : _buildIdleView(bookingsState, isDriver),
@@ -287,7 +287,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       scrolledUnderElevation: 0,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1F2937), size: 20),
+            color: Color(0xFF263431), size: 20),
         onPressed: () {
           if (widget.onBack != null) {
             widget.onBack!();
@@ -300,8 +300,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       title: const Text(
         'Jobs',
         style: TextStyle(
-          fontFamily: 'Microgramma',
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          color: Color(0xFF263431),
           fontWeight: FontWeight.w900,
           fontSize: 18,
           letterSpacing: 0.5,
@@ -313,7 +313,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           children: [
             IconButton(
               icon: const Icon(Icons.notifications_none_rounded,
-                  color: Color(0xFF1F2937), size: 24),
+                  color: Color(0xFF263431), size: 24),
               onPressed: () {
                 Navigator.push(context,
                     MaterialPageRoute(builder: (_) => const NotificationsScreen()));
@@ -327,7 +327,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   width: 8,
                   height: 8,
                   decoration: const BoxDecoration(
-                      color: Color(0xFFEF4444), shape: BoxShape.circle),
+                      color: Color(0xFFD94B45), shape: BoxShape.circle),
                 ),
               ),
           ],
@@ -340,7 +340,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   // ── Idle State: No Active Booking ─────────────────────────────────────────
   Widget _buildIdleView(MyBookingsState bookingsState, bool isDriver) {
     return RefreshIndicator(
-      color: const Color(0xFF1A817F),
+      color: const Color(0xFF2A2720),
       onRefresh: () => ref.read(myBookingsProvider.notifier).refresh(),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -352,7 +352,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               _buildInfoBanner(
                 icon: Icons.error_outline,
                 message: bookingsState.errorMessage!,
-                color: const Color(0xFFEF4444),
+                color: const Color(0xFFD94B45),
               ),
 
             // Waiting for dispatch
@@ -374,11 +374,11 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFFD5E24A),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.22),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.16),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),
@@ -390,19 +390,19 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.15),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.14),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.search_rounded, color: Colors.white, size: 28),
+            child: const Icon(Icons.search_rounded, color: Color(0xFF2A2720), size: 28),
           ),
           const SizedBox(height: 14),
           const Text(
             'Waiting for Requests',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              color: Colors.white,
+              fontFamily: 'HelveticaNeue',
+              color: Color(0xFF2A2720),
               fontSize: 16,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 6),
@@ -412,9 +412,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 : 'Stay online. Nearby service requests will appear here.',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              color: Color(0xFFB8E8DF),
+              fontFamily: 'HelveticaNeue',
+              color: Color(0xFF263431),
               fontSize: 10.5,
+              fontWeight: FontWeight.w500,
               height: 1.4,
             ),
           ),
@@ -476,11 +477,11 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFF2A2720),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.25),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.25),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -499,7 +500,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                       ? 'Driver Request'
                       : 'Mechanic Request',
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
+                    fontFamily: 'HelveticaNeue',
                     color: Color(0xFF8CD8C9),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
@@ -509,10 +510,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 Text(
                   isDeclined ? 'Request Declined' : booking.status.displayName,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
+                    fontFamily: 'HelveticaNeue',
                     color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.3,
                   ),
                   maxLines: 1,
@@ -527,7 +528,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFDDF5EE),
+                color: const Color(0xFFA3B197),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
@@ -536,13 +537,13 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.timer_outlined, color: Color(0xFF1A817F), size: 15),
+                      const Icon(Icons.timer_outlined, color: Color(0xFF2A2720), size: 15),
                       const SizedBox(width: 4),
                       Text(
                         '${_secondsRemaining}s',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          color: Color(0xFF263431),
                           fontWeight: FontWeight.w900,
                           fontSize: 13.5,
                         ),
@@ -553,8 +554,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   const Text(
                     'Auto decline in',
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      color: Color(0xFF263431),
                       fontSize: 8,
                     ),
                   ),
@@ -567,12 +568,12 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFDDF5EE),
+                color: const Color(0xFFA3B197),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 _statusIcon(booking.status),
-                color: const Color(0xFF1A817F),
+                color: const Color(0xFF2A2720),
                 size: 22,
               ),
             ),
@@ -625,10 +626,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.2),
+        border: Border.all(color: const Color(0x38839D92), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -646,14 +647,14 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   value: booking.fare.formattedFare,
                 ),
               ),
-              Container(height: 38, width: 1, color: const Color(0xFFE5E7EB), margin: const EdgeInsets.symmetric(horizontal: 4)),
+              Container(height: 38, width: 1, color: const Color(0xFFA3B197), margin: const EdgeInsets.symmetric(horizontal: 4)),
               Expanded(
                 child: _buildEstimateColumn(
                   label: 'Booking ID',
                   value: booking.shortId,
                 ),
               ),
-              Container(height: 38, width: 1, color: const Color(0xFFE5E7EB), margin: const EdgeInsets.symmetric(horizontal: 4)),
+              Container(height: 38, width: 1, color: const Color(0xFFA3B197), margin: const EdgeInsets.symmetric(horizontal: 4)),
               Expanded(
                 child: _buildEstimateColumn(
                   label: 'Your Earn',
@@ -663,7 +664,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(color: Color(0xFFEDF5F1), thickness: 1, height: 1),
+          const Divider(color: Color(0x38839D92), thickness: 1, height: 1),
           const SizedBox(height: 10),
 
           // Location rows
@@ -716,9 +717,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                       ? 'NAVIGATE TO DROP-OFF'
                       : 'NAVIGATE TO PICKUP',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
                   ),
                 ),
@@ -761,7 +762,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       children: [
         Text(label,
             style: const TextStyle(
-                fontFamily: 'Michroma', fontSize: 9.5, color: AppColors.textBrandMuted),
+                fontFamily: 'HelveticaNeue', fontSize: 10.5, color: AppColors.textBrandMuted),
             maxLines: 1,
             overflow: TextOverflow.ellipsis),
         const SizedBox(height: 4),
@@ -769,10 +770,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           fit: BoxFit.scaleDown,
           child: Text(value,
               style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F))),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720))),
         ),
       ],
     );
@@ -795,8 +796,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 width: 38,
                 height: 38,
                 decoration: const BoxDecoration(
-                    color: Color(0xFFE5F6F1), shape: BoxShape.circle),
-                child: Icon(icon, size: 19, color: const Color(0xFF1A817F)),
+                    color: Color(0x38839D92), shape: BoxShape.circle),
+                child: Icon(icon, size: 19, color: const Color(0xFF2A2720)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -805,16 +806,16 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1A817F))),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720))),
                     const SizedBox(height: 2),
                     Text(value,
                         style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 10,
-                            color: Color(0xFF7E9E97)),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11,
+                            color: Color(0xFF78857F)),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis),
                     if (badgeText != null) ...[
@@ -823,16 +824,16 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE5F6F1),
+                          color: const Color(0x38839D92),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           badgeText,
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF263431),
                           ),
                         ),
                       ),
@@ -844,7 +845,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           ),
         ),
         if (showDivider)
-          const Divider(color: Color(0xFFEDF5F1), thickness: 1, height: 1),
+          const Divider(color: Color(0x38839D92), thickness: 1, height: 1),
       ],
     );
   }
@@ -865,9 +866,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.14), shape: BoxShape.circle),
             child: const Icon(Icons.account_balance_wallet_rounded,
-                color: Colors.white, size: 22),
+                color: Color(0xFF2A2720), size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -876,13 +877,13 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               children: [
                 const Text('Your Earnings',
                     style: TextStyle(
-                        fontFamily: 'Michroma',
-                        color: Color(0xFFB8E8DF),
+                        fontFamily: 'HelveticaNeue',
+                        color: Color(0xFF2A2720),
                         fontSize: 10)),
                 Text(booking.fare.formattedCrewEarning,
                     style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        color: Colors.white,
+                        fontFamily: 'HelveticaNeue',
+                        color: Color(0xFF263431),
                         fontSize: 20,
                         fontWeight: FontWeight.w900)),
               ],
@@ -893,14 +894,15 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             children: [
               const Text('Platform Fee',
                   style: TextStyle(
-                      fontFamily: 'Michroma',
-                      color: Color(0xFFB8E8DF),
+                      fontFamily: 'HelveticaNeue',
+                      color: Color(0xFF263431),
                       fontSize: 9)),
               Text(booking.fare.formattedPlatformFee,
                   style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      color: Colors.white,
-                      fontSize: 11)),
+                      fontFamily: 'HelveticaNeue',
+                      color: Color(0xFF263431),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600)),
             ],
           ),
         ],
@@ -914,9 +916,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2FAF7),
+        color: const Color(0x38839D92),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFD4EBE4), width: 1.1),
+        border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
       ),
       child: Row(
         children: [
@@ -924,7 +926,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             width: 40,
             height: 40,
             decoration: const BoxDecoration(
-                color: Color(0xFF1A817F), shape: BoxShape.circle),
+                color: Color(0xFF2A2720), shape: BoxShape.circle),
             child: const Icon(Icons.star_rounded, color: Colors.white, size: 20),
           ),
           const SizedBox(width: 12),
@@ -935,17 +937,17 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               children: [
                 Text('Pro Tip',
                     style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F))),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720))),
                 SizedBox(height: 3),
                 Text(
                   'Respond within 30 seconds to boost your acceptance rate and unlock bonuses.',
                   style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9.5,
-                      color: Color(0xFF7E9E97),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10.5,
+                      color: Color(0xFF78857F),
                       height: 1.35),
                 ),
               ],
@@ -978,7 +980,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           Expanded(
             child: Text(message,
                 style: TextStyle(
-                    fontFamily: 'Michroma', fontSize: 10.5, color: color)),
+                    fontFamily: 'HelveticaNeue', fontSize: 11.5, color: color)),
           ),
         ],
       ),
@@ -1067,7 +1069,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: const Color(0xFF1A817F), width: 1.2),
+              border: Border.all(color: const Color(0xFF2A2720), width: 1.2),
               boxShadow: [
                 BoxShadow(
                     color: Colors.black.withValues(alpha: 0.02),
@@ -1086,17 +1088,17 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                     children: [
                       Text(leftLabel,
                           style: const TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                               letterSpacing: 0.4)),
                       const SizedBox(height: 2),
                       Text(leftSub,
                           style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 8.5,
-                              color: Color(0xFF7E9E97))),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 9.5,
+                              color: Color(0xFF78857F))),
                     ],
                   ),
                 ),
@@ -1109,11 +1111,11 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           child: Container(
             height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFF1A817F),
+              color: const Color(0xFFD5E24A),
               borderRadius: BorderRadius.circular(26),
               boxShadow: [
                 BoxShadow(
-                    color: const Color(0xFF1A817F).withValues(alpha: 0.28),
+                    color: const Color(0xFF2A2720).withValues(alpha: 0.22),
                     blurRadius: 12,
                     offset: const Offset(0, 5)),
               ],
@@ -1129,17 +1131,18 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                     children: [
                       Text(rightLabel,
                           style: const TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                               letterSpacing: 0.4)),
                       const SizedBox(height: 2),
                       Text(rightSub,
                           style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 8.5,
-                              color: Color(0xFFD4F1E8))),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF2A2720))),
                     ],
                   ),
                 ),
@@ -1169,7 +1172,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
                 height: 18,
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
-                  color: Colors.white,
+                  color: Color(0xFF2A2720),
                 ),
               )
             : Icon(icon, size: 20),
@@ -1179,22 +1182,23 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           children: [
             Text(label,
                 style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.4)),
             Text(subtitle,
                 style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9,
-                    color: Color(0xFFD4F1E8))),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF2A2720))),
           ],
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF1A817F),
-          foregroundColor: Colors.white,
+          backgroundColor: const Color(0xFFD5E24A),
+          foregroundColor: const Color(0xFF2A2720),
           elevation: 4,
-          shadowColor: const Color(0xFF1A817F).withValues(alpha: 0.35),
+          shadowColor: const Color(0xFF2A2720).withValues(alpha: 0.35),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
           padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
@@ -1208,19 +1212,19 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       height: 48,
       child: OutlinedButton.icon(
         onPressed: () => _handleCancel(booking),
-        icon: const Icon(Icons.cancel_outlined, size: 18, color: Color(0xFFEF4444)),
+        icon: const Icon(Icons.cancel_outlined, size: 18, color: Color(0xFFD94B45)),
         label: const Text(
           'CANCEL TRIP',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 11.5,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFFEF4444),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFFD94B45),
             letterSpacing: 0.4,
           ),
         ),
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFEF4444), width: 1.2),
+          side: const BorderSide(color: Color(0xFFD94B45), width: 1.2),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         ),
       ),
@@ -1237,19 +1241,19 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           bookingId: booking.id,
           bookingCode: booking.shortId,
         ),
-        icon: const Icon(Icons.flag_outlined, size: 17, color: Color(0xFFD97706)),
+        icon: const Icon(Icons.flag_outlined, size: 17, color: Color(0xFFE99A35)),
         label: const Text(
           'REPORT ISSUE',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFFD97706),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFFE99A35),
             letterSpacing: 0.4,
           ),
         ),
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFD97706), width: 1.1),
+          side: const BorderSide(color: Color(0xFFE99A35), width: 1.1),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
       ),

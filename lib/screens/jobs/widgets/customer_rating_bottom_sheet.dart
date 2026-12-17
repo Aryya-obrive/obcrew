@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../domain/entities/booking_models.dart';
 import '../../../../providers/booking_provider.dart';
@@ -10,7 +11,7 @@ Future<bool> showCustomerRatingBottomSheet(
   required String bookingCode,
   String? customerName,
 }) async {
-  final result = await showModalBottomSheet<bool>(
+  final result = await showLiquidGlassBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.white,
@@ -95,9 +96,9 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
           SnackBar(
             content: Text(
               result?.message ?? 'Customer rating submitted! Thank you.',
-              style: const TextStyle(fontFamily: 'Michroma', fontSize: 10.5),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5),
             ),
-            backgroundColor: const Color(0xFF1A817F),
+            backgroundColor: const Color(0xFF2A2720),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -111,7 +112,7 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.message),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: const Color(0xFFD94B45),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -122,7 +123,7 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to submit rating: $e'),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: const Color(0xFFD94B45),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -151,7 +152,7 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFD4EBE4),
+              color: const Color(0xFFA3B197),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -165,10 +166,10 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
                 child: Text(
                   'Rate $name (${widget.bookingCode})',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -176,7 +177,7 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
               ),
               IconButton(
                 icon: const Icon(Icons.close_rounded,
-                    color: Color(0xFF64748B), size: 20),
+                    color: Color(0xFF78857F), size: 20),
                 onPressed: () => Navigator.pop(context),
               ),
             ],
@@ -186,9 +187,9 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
           const Text(
             'How was your experience with this customer?',
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: Color(0xFF78857F),
             ),
           ),
           const SizedBox(height: 16),
@@ -207,8 +208,8 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
                     isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
                     size: 38,
                     color: isFilled
-                        ? const Color(0xFFF59E0B)
-                        : const Color(0xFFCBD5E1),
+                        ? const Color(0xFFE99A35)
+                        : const Color(0xFFA3B197),
                   ),
                 ),
               );
@@ -220,10 +221,10 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
           Text(
             _getScoreLabel(_score),
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 16),
@@ -240,22 +241,22 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
                   label: Text(
                     chip,
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10,
                       fontWeight:
                           isSelected ? FontWeight.w700 : FontWeight.w500,
                       color: isSelected
                           ? Colors.white
-                          : const Color(0xFF1A817F),
+                          : const Color(0xFF2A2720),
                     ),
                   ),
                   backgroundColor: isSelected
-                      ? const Color(0xFF1A817F)
-                      : const Color(0xFFF0FAF7),
+                      ? const Color(0xFF2A2720)
+                      : const Color(0x38839D92),
                   side: BorderSide(
                     color: isSelected
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFFD4EBE4),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0xFFA3B197),
                   ),
                   onPressed: () {
                     setState(() {
@@ -281,24 +282,24 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
           TextField(
             controller: _commentController,
             maxLines: 2,
-            style: const TextStyle(fontFamily: 'Michroma', fontSize: 11),
+            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
             decoration: InputDecoration(
               hintText: 'Additional feedback (optional)...',
               hintStyle: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10,
-                color: Color(0xFF94A3B8),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                color: Color(0xFF78857F),
               ),
               contentPadding:
                   const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFD4EBE4)),
+                borderSide: const BorderSide(color: Color(0xFFA3B197)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide:
-                    const BorderSide(color: Color(0xFF1A817F), width: 1.5),
+                    const BorderSide(color: Color(0xFF2A2720), width: 1.5),
               ),
             ),
           ),
@@ -311,8 +312,8 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
             child: ElevatedButton(
               onPressed: _isSubmitting ? null : _submitRating,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A817F),
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFD5E24A),
+                foregroundColor: const Color(0xFF2A2720),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
                 ),
@@ -324,15 +325,15 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: Color(0xFF2A2720),
                       ),
                     )
                   : const Text(
                       'SUBMIT RATING',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                       ),
                     ),

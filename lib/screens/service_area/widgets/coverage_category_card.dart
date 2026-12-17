@@ -19,12 +19,12 @@ class CoverageCategoryCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFE2EFEA),
+          color: const Color(0x38839D92),
           width: 1.1,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -36,7 +36,7 @@ class CoverageCategoryCard extends StatelessWidget {
           Icon(
             category.icon,
             size: 22,
-            color: const Color(0xFF1A817F),
+            color: const Color(0xFF2A2720),
           ),
           const SizedBox(height: 5),
           Text(
@@ -45,9 +45,9 @@ class CoverageCategoryCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 8,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 9,
+              color: Color(0xFF263431),
               fontWeight: FontWeight.w600,
               height: 1.15,
             ),

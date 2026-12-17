@@ -132,11 +132,12 @@ class BookingCustomer {
           : firstName;
 
   factory BookingCustomer.fromJson(Map<String, dynamic> json) {
+    final rawPhone = (json['phoneNumber'] as String?)?.trim();
     return BookingCustomer(
       id: json['id'] as String? ?? '',
       firstName: json['firstName'] as String? ?? 'Customer',
       lastName: json['lastName'] as String?,
-      phoneNumber: json['phoneNumber'] as String?,
+      phoneNumber: (rawPhone != null && rawPhone.isNotEmpty) ? rawPhone : null,
       profileImage: json['profileImage'] as String?,
     );
   }
@@ -710,10 +711,12 @@ class MechanicCustomerContact {
     return MechanicCustomerContact(
       bookingCode: data['bookingCode'] as String? ?? '',
       status: data['status'] as String? ?? '',
-      customerName: customer?['name'] as String? ?? 'Customer',
-      customerPhone: customer?['phone'] as String? ?? '',
-      mechanicName: mechanic?['name'] as String?,
-      mechanicPhone: mechanic?['phone'] as String?,
+      customerName: (customer?['name'] as String?)?.trim().isNotEmpty == true
+          ? (customer!['name'] as String).trim()
+          : 'Customer',
+      customerPhone: (customer?['phone'] as String?)?.trim() ?? '',
+      mechanicName: (mechanic?['name'] as String?)?.trim(),
+      mechanicPhone: (mechanic?['phone'] as String?)?.trim(),
     );
   }
 }

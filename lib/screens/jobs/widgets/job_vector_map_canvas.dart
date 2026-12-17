@@ -118,7 +118,7 @@ class _JobVectorMapCanvasState extends State<JobVectorMapCanvas> {
                   child: _buildPin(
                     label: 'PICKUP',
                     sublabel: 'S.G. Highway',
-                    color: const Color(0xFF1A817F),
+                    color: const Color(0xFF2A2720),
                     icon: Icons.storefront_rounded,
                   ),
                 ),
@@ -130,7 +130,7 @@ class _JobVectorMapCanvasState extends State<JobVectorMapCanvas> {
                   child: _buildPin(
                     label: 'DROPOFF',
                     sublabel: 'Vadodara Station',
-                    color: const Color(0xFF1A817F),
+                    color: const Color(0xFF2A2720),
                     icon: Icons.flag_rounded,
                   ),
                 ),
@@ -156,12 +156,12 @@ class _JobVectorMapCanvasState extends State<JobVectorMapCanvas> {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           shape: BoxShape.circle,
           border: Border.all(color: Colors.white, width: 2.5),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.4),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.4),
               blurRadius: 10,
               spreadRadius: 2,
             ),
@@ -203,9 +203,9 @@ class _JobVectorMapCanvasState extends State<JobVectorMapCanvas> {
           child: Text(
             label,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 8,
-              fontWeight: FontWeight.w900,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 9,
+              fontWeight: FontWeight.w600,
               color: Colors.white,
               letterSpacing: 0.4,
             ),
@@ -334,13 +334,13 @@ class _VectorMapPainter extends CustomPainter {
 
     // 7. Route Polyline (Teal glowing line: Driver -> Pickup -> Dropoff)
     final routeGlow = Paint()
-      ..color = const Color(0xFF1A817F).withValues(alpha: 0.25)
+      ..color = const Color(0xFF2A2720).withValues(alpha: 0.25)
       ..strokeWidth = 8
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
     final routeCore = Paint()
-      ..color = const Color(0xFF1A817F)
+      ..color = const Color(0xFF2A2720)
       ..strokeWidth = 4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -367,7 +367,7 @@ class _VectorMapPainter extends CustomPainter {
     // 8. Pulsing ring around Pickup point
     final pulsePaint = Paint()
       ..color =
-          const Color(0xFF1A817F).withValues(alpha: 0.3 * (1.0 - pulseValue))
+          const Color(0xFF2A2720).withValues(alpha: 0.3 * (1.0 - pulseValue))
       ..style = PaintingStyle.fill;
     canvas.drawCircle(pickupPos, 12 + (pulseValue * 10), pulsePaint);
   }

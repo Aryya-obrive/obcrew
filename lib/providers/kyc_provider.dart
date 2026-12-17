@@ -200,15 +200,26 @@ class KycNotifier extends Notifier<KycState> {
       final serverKycStatus = profile['kycStatus']?.toString().trim().toUpperCase();
       final serverRejection = profile['rejectionReason']?.toString().trim();
 
+      final docMetaByType = <String, Map<String, dynamic>>{};
       final docsList = profile['documents'];
-      if (docsList is List && docsList.isNotEmpty) {
-        final docMetaByType = <String, Map<String, dynamic>>{};
+      if (docsList is List) {
         for (final item in docsList) {
           if (item is Map && item['docType'] != null) {
             final key = item['docType'].toString().trim().toUpperCase();
             docMetaByType[key] = Map<String, dynamic>.from(item);
           }
         }
+      }
+      final rejectedList = profile['rejectedDocuments'];
+      if (rejectedList is List) {
+        for (final item in rejectedList) {
+          if (item is Map && item['docType'] != null) {
+            final key = item['docType'].toString().trim().toUpperCase();
+            docMetaByType[key] = Map<String, dynamic>.from(item);
+          }
+        }
+      }
+      if (docMetaByType.isNotEmpty) {
 
         final updated = state.documents.map((d) {
           final meta = docMetaByType[d.backendDocType.toUpperCase()];

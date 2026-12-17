@@ -79,9 +79,9 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
         child: const Text(
           'No telemetry data available for this timeframe',
           style: TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 10,
-            color: Color(0xFF7E9E97),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 11,
+            color: Color(0xFF78857F),
           ),
         ),
       );
@@ -102,10 +102,10 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           decoration: BoxDecoration(
-            color: const Color(0xFFF4FAF7),
+            color: const Color(0x38839D92),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: const Color(0xFFD4EBE4),
+              color: const Color(0xFFA3B197),
               width: 1.1,
             ),
           ),
@@ -121,10 +121,10 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                     Text(
                       selectedPoint.fullLabel,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF7E9E97),
+                        color: Color(0xFF78857F),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -140,10 +140,10 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                           Text(
                             selectedPoint.formattedAmount,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                               letterSpacing: 0.3,
                             ),
                           ),
@@ -152,9 +152,9 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                             Text(
                               'avg ₹ ${(selectedPoint.amount / selectedPoint.volume).toStringAsFixed(0)} / ${isDriver ? 'trip' : 'job'}',
                               style: const TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 8.5,
-                                color: Color(0xFF7E9E97),
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 9.5,
+                                color: Color(0xFF78857F),
                               ),
                             ),
                           ],
@@ -171,12 +171,12 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFFD5E24A),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFBFE0D7)),
+                  border: Border.all(color: const Color(0xFF2A2720).withValues(alpha: 0.25)),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF1A817F).withValues(alpha: 0.04),
+                      color: const Color(0xFF2A2720).withValues(alpha: 0.08),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -188,16 +188,16 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                     Icon(
                       isDriver ? Icons.directions_car_rounded : Icons.handyman_rounded,
                       size: 13,
-                      color: const Color(0xFF1A817F),
+                      color: const Color(0xFF2A2720),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       '${selectedPoint.volume} $volumeUnit',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                   ],
@@ -218,7 +218,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFEDF5F1),
+              color: const Color(0x38839D92),
               width: 1.1,
             ),
           ),
@@ -274,7 +274,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                                       width: barWidth,
                                       height: chartHeight,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF3F9F6),
+                                        color: const Color(0xFFD0DDD4),
                                         borderRadius: BorderRadius.circular(barWidth / 2),
                                       ),
                                     ),
@@ -292,16 +292,24 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                                                 begin: Alignment.topCenter,
                                                 end: Alignment.bottomCenter,
                                                 colors: [
-                                                  Color(0xFF1A817F),
-                                                  Color(0xFF136160),
+                                                  Color(0xFFD5E24A),
+                                                  Color(0xFFBAC930),
                                                 ],
                                               )
                                             : null,
-                                        color: isSelected ? null : const Color(0xFFB5DFD7),
+                                        color: isSelected
+                                            ? null
+                                            : const Color(0xFF2A2720).withValues(alpha: 0.24),
+                                        border: isSelected
+                                            ? Border.all(
+                                                color: const Color(0xFF2A2720).withValues(alpha: 0.45),
+                                                width: 1,
+                                              )
+                                            : null,
                                         boxShadow: isSelected
                                             ? [
                                                 BoxShadow(
-                                                  color: const Color(0xFF1A817F).withValues(alpha: 0.35),
+                                                  color: const Color(0xFF2A2720).withValues(alpha: 0.22),
                                                   blurRadius: 7,
                                                   offset: const Offset(0, 3),
                                                 ),
@@ -318,7 +326,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                                           width: (barWidth * 0.6).clamp(3.5, 7.0),
                                           height: (barWidth * 0.6).clamp(3.5, 7.0),
                                           decoration: const BoxDecoration(
-                                            color: Colors.white,
+                                            color: Color(0xFF2A2720),
                                             shape: BoxShape.circle,
                                           ),
                                         ),
@@ -342,14 +350,14 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                                         point.label,
                                         maxLines: 1,
                                         style: TextStyle(
-                                          fontFamily: 'Michroma',
+                                          fontFamily: 'HelveticaNeue',
                                           fontSize: isDense
                                               ? (isSelected ? 8.0 : 7.0)
                                               : (isSelected ? 9.5 : 8.5),
                                           fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
                                           color: isSelected
-                                              ? const Color(0xFF1A817F)
-                                              : const Color(0xFF7E9E97),
+                                              ? const Color(0xFF2A2720)
+                                              : const Color(0xFF78857F),
                                           height: 1.0,
                                         ),
                                       ),
@@ -362,7 +370,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                                         width: isDense ? 3.0 : 4.0,
                                         height: isDense ? 3.0 : 4.0,
                                         decoration: const BoxDecoration(
-                                          color: Color(0xFF1A817F),
+                                          color: Color(0xFF2A2720),
                                           shape: BoxShape.circle,
                                         ),
                                       ),
@@ -389,7 +397,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
     return Container(
       width: double.infinity,
       height: 1,
-      color: const Color(0xFFEDF5F1),
+      color: const Color(0x38839D92),
     );
   }
 

@@ -31,7 +31,7 @@ class _MechanicInventoryScreenState
     final hasSelection = selectedCount > 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -39,7 +39,7 @@ class _MechanicInventoryScreenState
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF2A2720),
             size: 20,
           ),
           onPressed: () => Navigator.pop(context),
@@ -47,10 +47,10 @@ class _MechanicInventoryScreenState
         title: const Text(
           'Inventory Request',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -59,7 +59,7 @@ class _MechanicInventoryScreenState
           IconButton(
             icon: const Icon(
               Icons.support_agent_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 24,
             ),
             onPressed: () => showMechanicSupportSheet(
@@ -88,10 +88,10 @@ class _MechanicInventoryScreenState
                     const Text(
                       'Request New Inventory',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         letterSpacing: 0.2,
                       ),
                     ),
@@ -99,9 +99,9 @@ class _MechanicInventoryScreenState
                     const Text(
                       'Select the items you need',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 10,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -146,14 +146,14 @@ class _MechanicInventoryScreenState
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF1A817F), Color(0xFF1A817F)],
+          colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.15),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -170,7 +170,7 @@ class _MechanicInventoryScreenState
               height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.05),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.08),
               ),
             ),
           ),
@@ -187,7 +187,7 @@ class _MechanicInventoryScreenState
                         vertical: 3.5,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
+                        color: const Color(0xFF2A2720).withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Row(
@@ -196,16 +196,16 @@ class _MechanicInventoryScreenState
                           Icon(
                             Icons.verified_rounded,
                             size: 11,
-                            color: Color(0xFFB9F1DC),
+                            color: Color(0xFF2A2720),
                           ),
                           SizedBox(width: 4),
                           Text(
                             'OEM CERTIFIED SPARES',
                             style: TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 7.5,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 9.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFFB9F1DC),
+                              color: Color(0xFF2A2720),
                               letterSpacing: 0.4,
                             ),
                           ),
@@ -216,10 +216,10 @@ class _MechanicInventoryScreenState
                     const Text(
                       'Request Spare\nParts Instantly',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         height: 1.25,
                         letterSpacing: 0.3,
                       ),
@@ -228,9 +228,10 @@ class _MechanicInventoryScreenState
                     const Text(
                       'Get genuine parts for your vehicle delivered direct to bay.',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFFD1FAE5),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF263431),
                         height: 1.35,
                       ),
                     ),
@@ -250,11 +251,11 @@ class _MechanicInventoryScreenState
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.12),
+                          color: const Color(0xFF2A2720).withValues(alpha: 0.14),
                         ),
                         child: const Icon(
                           Icons.inventory_2_rounded,
-                          color: Colors.white,
+                          color: Color(0xFF2A2720),
                           size: 40,
                         ),
                       );
@@ -275,10 +276,10 @@ class _MechanicInventoryScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.2),
+        border: Border.all(color: const Color(0x38839D92), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -288,27 +289,27 @@ class _MechanicInventoryScreenState
         controller: _searchController,
         onChanged: (val) => notifier.setSearchQuery(val),
         style: const TextStyle(
-          fontFamily: 'Michroma',
-          fontSize: 11,
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          fontSize: 12,
+          color: Color(0xFF263431),
         ),
         decoration: InputDecoration(
           hintText: 'Search for parts...',
           hintStyle: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 10.5,
-            color: Color(0xFF94A3B8),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 11.5,
+            color: Color(0xFF78857F),
           ),
           prefixIcon: const Icon(
             Icons.search_rounded,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF263431),
             size: 22,
           ),
           suffixIcon: _searchController.text.isNotEmpty
               ? IconButton(
                   icon: const Icon(
                     Icons.close_rounded,
-                    color: Color(0xFF94A3B8),
+                    color: Color(0xFF78857F),
                     size: 18,
                   ),
                   onPressed: () {
@@ -340,11 +341,11 @@ class _MechanicInventoryScreenState
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(
-          top: BorderSide(color: Color(0xFFE2EFEA), width: 1.1),
+          top: BorderSide(color: Color(0x38839D92), width: 1.1),
         ),
         boxShadow: [
           BoxShadow(
-            color: Color(0x0C1A817F),
+            color: Color(0x0C2A2720),
             blurRadius: 10,
             offset: Offset(0, -3),
           ),
@@ -372,10 +373,10 @@ class _MechanicInventoryScreenState
                     }
                   : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A817F),
-                disabledBackgroundColor: const Color(0xFFCBD5E1),
-                foregroundColor: Colors.white,
-                disabledForegroundColor: Colors.white,
+                backgroundColor: const Color(0xFFD5E24A),
+                disabledBackgroundColor: const Color(0xFFA3B197),
+                foregroundColor: const Color(0xFF2A2720),
+                disabledForegroundColor: const Color(0xFF78857F),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -387,7 +388,7 @@ class _MechanicInventoryScreenState
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: Color(0xFF2A2720),
                       ),
                     )
                   : Row(
@@ -398,9 +399,9 @@ class _MechanicInventoryScreenState
                               ? 'Submit Request ($selectedCount ${selectedCount == 1 ? 'item' : 'items'})'
                               : 'Submit Request',
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: 0.3,
                           ),
                         ),
@@ -422,15 +423,15 @@ class _MechanicInventoryScreenState
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFFBFDFB),
+                color: const Color(0xFFD0DDD4),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2EFEA)),
+                border: Border.all(color: const Color(0x38839D92)),
               ),
               child: Row(
                 children: const [
                   Icon(
                     Icons.info_outline_rounded,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     size: 18,
                   ),
                   SizedBox(width: 10),
@@ -438,16 +439,16 @@ class _MechanicInventoryScreenState
                     child: Text(
                       'Need help with inventory? Our team is here to assist you.',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10,
+                        color: Color(0xFF78857F),
                         height: 1.3,
                       ),
                     ),
                   ),
                   Icon(
                     Icons.chevron_right_rounded,
-                    color: Color(0xFF94A3B8),
+                    color: Color(0xFF78857F),
                     size: 18,
                   ),
                 ],
@@ -466,13 +467,13 @@ class _MechanicInventoryScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EFEA)),
+        border: Border.all(color: const Color(0x38839D92)),
       ),
       child: Column(
         children: const [
           Icon(
             Icons.search_off_rounded,
-            color: Color(0xFF94A3B8),
+            color: Color(0xFF78857F),
             size: 32,
           ),
           SizedBox(height: 12),
@@ -480,9 +481,9 @@ class _MechanicInventoryScreenState
             'No spare parts match your search.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: Color(0xFF78857F),
             ),
           ),
         ],

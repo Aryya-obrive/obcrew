@@ -479,6 +479,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required String city,
     required String email,
     required String serviceType,
+    String? phoneNumber,
   }) async {
     try {
       final repo = ref.read(authRepositoryProvider);
@@ -487,6 +488,7 @@ class AuthNotifier extends Notifier<AuthState> {
         city: city,
         email: email,
         serviceType: serviceType,
+        phoneNumber: phoneNumber,
       );
 
       if (success) {

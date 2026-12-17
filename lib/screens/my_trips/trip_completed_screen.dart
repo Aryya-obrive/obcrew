@@ -80,7 +80,7 @@ class TripCompletedScreen extends ConsumerWidget {
       leading: IconButton(
         icon: const Icon(
           Icons.arrow_back_ios_new_rounded,
-          color: Color(0xFF1F2937),
+          color: Color(0xFF263431),
           size: 20,
         ),
         onPressed: () => Navigator.pop(context),
@@ -89,8 +89,8 @@ class TripCompletedScreen extends ConsumerWidget {
       title: Text(
         _isMechanic ? 'Service Completed' : 'Trip Completed',
         style: const TextStyle(
-          fontFamily: 'Microgramma',
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          color: Color(0xFF263431),
           fontWeight: FontWeight.w900,
           fontSize: 18,
           letterSpacing: 0.5,
@@ -103,7 +103,7 @@ class TripCompletedScreen extends ConsumerWidget {
             IconButton(
               icon: const Icon(
                 Icons.notifications_none_rounded,
-                color: Color(0xFF1F2937),
+                color: Color(0xFF263431),
                 size: 24,
               ),
               onPressed: () {
@@ -121,7 +121,7 @@ class TripCompletedScreen extends ConsumerWidget {
                   width: 8,
                   height: 8,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFEF4444),
+                    color: Color(0xFFD94B45),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -151,10 +151,10 @@ class TripCompletedScreen extends ConsumerWidget {
                     width: 32,
                     height: 32,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFE8F7F3),
+                      color: Color(0x38839D92),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.person, color: Color(0xFF1A817F), size: 18),
+                    child: const Icon(Icons.person, color: Color(0xFF2A2720), size: 18),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -167,10 +167,10 @@ class TripCompletedScreen extends ConsumerWidget {
                             : 'Trip Completed!',
                         maxLines: 1,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                           letterSpacing: 0.3,
                         ),
                       ),
@@ -182,19 +182,19 @@ class TripCompletedScreen extends ConsumerWidget {
               Text(
                 'Great Job, ${details.partnerName}!',
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF7E9E97),
+                  color: Color(0xFF78857F),
                 ),
               ),
               const SizedBox(height: 3),
               const Text(
                 "You've earned",
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
-                  color: Color(0xFF7E9E97),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
+                  color: Color(0xFF78857F),
                 ),
               ),
               const SizedBox(height: 4),
@@ -204,10 +204,10 @@ class TripCompletedScreen extends ConsumerWidget {
                 child: Text(
                   details.formattedEarnedAmount,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 20,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     letterSpacing: 0.4,
                   ),
                 ),
@@ -226,20 +226,20 @@ class TripCompletedScreen extends ConsumerWidget {
                     height: 86,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFE5F6F1), Color(0xFFD0EFE6)],
+                        colors: [Color(0x38839D92), Color(0xFFD0EFE6)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFF1A817F).withValues(alpha: 0.25),
+                        color: const Color(0xFF2A2720).withValues(alpha: 0.25),
                         width: 1.5,
                       ),
                     ),
                     child: const Icon(
                       Icons.build_circle_rounded,
                       size: 46,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                 )
@@ -262,12 +262,12 @@ class TripCompletedScreen extends ConsumerWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFE2EFEA),
+          color: const Color(0x38839D92),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -305,9 +305,9 @@ class TripCompletedScreen extends ConsumerWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontFamily: 'Microgramma',
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
                                     color: AppColors.primary,
                                   ),
                                 ),
@@ -318,8 +318,8 @@ class TripCompletedScreen extends ConsumerWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontFamily: 'Michroma',
-                                      fontSize: 8.5,
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 9.5,
                                       color: AppColors.textMuted,
                                     ),
                                   ),
@@ -347,8 +347,8 @@ class TripCompletedScreen extends ConsumerWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 8.5,
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 9.5,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.textSecondary,
                               ),
@@ -373,8 +373,8 @@ class TripCompletedScreen extends ConsumerWidget {
                             child: Text(
                               details.pickupLocation,
                               style: const TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 8.5,
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 9.5,
                                 color: AppColors.textBrandMuted,
                                 height: 1.25,
                               ),
@@ -396,7 +396,7 @@ class TripCompletedScreen extends ConsumerWidget {
                       height: 8,
                       margin: const EdgeInsets.only(top: 4),
                       decoration: const BoxDecoration(
-                        color: Color(0xFF10B981),
+                        color: Color(0xFF23865A),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -408,19 +408,19 @@ class TripCompletedScreen extends ConsumerWidget {
                           const Text(
                             'Pickup',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF10B981),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF23865A),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             details.pickupLocation,
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 8.5,
-                              color: Color(0xFF7E9E97),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 9.5,
+                              color: Color(0xFF78857F),
                               height: 1.25,
                             ),
                           ),
@@ -433,7 +433,7 @@ class TripCompletedScreen extends ConsumerWidget {
                   width: 1.5,
                   height: 18,
                   margin: const EdgeInsets.only(left: 3),
-                  color: const Color(0xFFD4EBE4),
+                  color: const Color(0xFFA3B197),
                 ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -443,7 +443,7 @@ class TripCompletedScreen extends ConsumerWidget {
                       height: 8,
                       margin: const EdgeInsets.only(top: 4),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFEF4444),
+                        color: Color(0xFFD94B45),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -455,19 +455,19 @@ class TripCompletedScreen extends ConsumerWidget {
                           const Text(
                             'Drop',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFFEF4444),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFD94B45),
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             details.dropLocation,
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 8.5,
-                              color: Color(0xFF7E9E97),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 9.5,
+                              color: Color(0xFF78857F),
                               height: 1.25,
                             ),
                           ),
@@ -491,7 +491,7 @@ class TripCompletedScreen extends ConsumerWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: const Color(0xFF1A817F),
+                  color: const Color(0xFF2A2720),
                   width: 1.2,
                 ),
               ),
@@ -511,10 +511,10 @@ class TripCompletedScreen extends ConsumerWidget {
                 Text(
                   _isMechanic ? 'Job ID' : 'Trip ID',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF263431),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -524,7 +524,7 @@ class TripCompletedScreen extends ConsumerWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Trip ID ${details.tripId} copied to clipboard!'),
-                        backgroundColor: const Color(0xFF1A817F),
+                        backgroundColor: const Color(0xFF2A2720),
                         behavior: SnackBarBehavior.floating,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -535,7 +535,7 @@ class TripCompletedScreen extends ConsumerWidget {
                     decoration: BoxDecoration(
                       color: const Color(0xFFF2F9F6),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFFD4EBE4)),
+                      border: Border.all(color: const Color(0xFFA3B197)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -547,15 +547,15 @@ class TripCompletedScreen extends ConsumerWidget {
                             child: Text(
                               details.tripId,
                               style: const TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 8.5,
-                                color: Color(0xFF64748B),
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 9.5,
+                                color: Color(0xFF78857F),
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 3),
-                        const Icon(Icons.copy_rounded, size: 11, color: Color(0xFF7E9E97)),
+                        const Icon(Icons.copy_rounded, size: 11, color: Color(0xFF78857F)),
                       ],
                     ),
                   ),
@@ -564,9 +564,9 @@ class TripCompletedScreen extends ConsumerWidget {
                 Text(
                   details.timestampText,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8,
-                    color: Color(0xFF7E9E97),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9,
+                    color: Color(0xFF78857F),
                     height: 1.25,
                   ),
                 ),
@@ -574,7 +574,7 @@ class TripCompletedScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2F6EE),
+                    color: const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(5),
                   ),
                   child: FittedBox(
@@ -582,10 +582,10 @@ class TripCompletedScreen extends ConsumerWidget {
                     child: Text(
                       details.rideCategory,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 7.5,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 8.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF263431),
                       ),
                     ),
                   ),
@@ -608,10 +608,10 @@ class TripCompletedScreen extends ConsumerWidget {
         Text(
           details.isMechanicService ? 'Service Summary' : 'Trip Summary',
           style: const TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.2,
           ),
         ),
@@ -623,12 +623,12 @@ class TripCompletedScreen extends ConsumerWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: const Color(0xFFE2EFEA),
+              color: const Color(0x38839D92),
               width: 1.2,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.03),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -705,10 +705,10 @@ class TripCompletedScreen extends ConsumerWidget {
           width: 38,
           height: 38,
           decoration: const BoxDecoration(
-            color: Color(0xFFE5F6F1),
+            color: Color(0x38839D92),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: const Color(0xFF1A817F), size: 18),
+          child: Icon(icon, color: const Color(0xFF2A2720), size: 18),
         ),
         const SizedBox(height: 8),
         FittedBox(
@@ -716,10 +716,10 @@ class TripCompletedScreen extends ConsumerWidget {
           child: Text(
             value,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 12.5,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
         ),
@@ -727,9 +727,9 @@ class TripCompletedScreen extends ConsumerWidget {
         Text(
           label,
           style: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 8.5,
-            color: Color(0xFF7E9E97),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 9.5,
+            color: Color(0xFF78857F),
           ),
         ),
       ],
@@ -745,12 +745,12 @@ class TripCompletedScreen extends ConsumerWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFFE2EFEA),
+          color: const Color(0x38839D92),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -762,10 +762,10 @@ class TripCompletedScreen extends ConsumerWidget {
           Text(
             _isMechanic ? 'Invoice & Earnings Summary' : 'Earnings Breakdown',
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 12.5,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 12),
@@ -776,14 +776,14 @@ class TripCompletedScreen extends ConsumerWidget {
               children: [
                 const Text('Parts Cost',
                     style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 10,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
                         color: AppColors.textBrandMuted)),
                 Text('₹ ${(details.partsCost ?? 0).toStringAsFixed(2)}',
                     style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.primary)),
               ],
             ),
@@ -793,14 +793,14 @@ class TripCompletedScreen extends ConsumerWidget {
               children: [
                 const Text('Labor & Service',
                     style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 10,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
                         color: AppColors.textBrandMuted)),
                 Text('₹ ${(details.laborCost ?? 0).toStringAsFixed(2)}',
                     style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.primary)),
               ],
             ),
@@ -812,23 +812,23 @@ class TripCompletedScreen extends ConsumerWidget {
               Text(
                 _isMechanic ? 'Total Service Bill' : 'Trip Fare',
                 style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
                     color: AppColors.textBrandMuted),
               ),
-              Text(details.formattedTripFare, style: const TextStyle(fontFamily: 'Microgramma', fontSize: 11.5, fontWeight: FontWeight.w800, color: AppColors.primary)),
+              Text(details.formattedTripFare, style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.primary)),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text('Platform Fee', style: TextStyle(fontFamily: 'Michroma', fontSize: 10, color: AppColors.textBrandMuted)),
-              Text(details.formattedPlatformFee, style: const TextStyle(fontFamily: 'Microgramma', fontSize: 11.5, fontWeight: FontWeight.w800, color: Color(0xFF1A817F))),
+              const Text('Platform Fee', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11, color: AppColors.textBrandMuted)),
+              Text(details.formattedPlatformFee, style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 13.5, fontWeight: FontWeight.w700, color: Color(0xFF2A2720))),
             ],
           ),
           const SizedBox(height: 10),
-          const Divider(color: Color(0xFFEDF5F1), thickness: 1),
+          const Divider(color: Color(0x38839D92), thickness: 1),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -836,19 +836,19 @@ class TripCompletedScreen extends ConsumerWidget {
               const Text(
                 'You Earned',
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10.5,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF263431),
                 ),
               ),
               Text(
                 details.formattedEarnedAmount,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                 ),
               ),
             ],
@@ -874,9 +874,9 @@ class TripCompletedScreen extends ConsumerWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFF2FAF7),
+          color: const Color(0x38839D92),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFD4EBE4), width: 1.1),
+          border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
         ),
         child: Row(
           children: [
@@ -884,7 +884,7 @@ class TripCompletedScreen extends ConsumerWidget {
               width: 38,
               height: 38,
               decoration: const BoxDecoration(
-                color: Color(0xFF1A817F),
+                color: Color(0xFF2A2720),
                 shape: BoxShape.circle,
               ),
               child:
@@ -898,25 +898,25 @@ class TripCompletedScreen extends ConsumerWidget {
                   Text(
                     'Rate your experience',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                   SizedBox(height: 2),
                   Text(
                     'Tap to submit customer feedback & rating',
                     style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF7E9E97)),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF78857F)),
                   ),
                 ],
               ),
             ),
             const Icon(Icons.chevron_right_rounded,
-                color: Color(0xFF1A817F), size: 20),
+                color: Color(0xFF2A2720), size: 20),
           ],
         ),
       ),
@@ -969,10 +969,10 @@ class TripCompletedScreen extends ConsumerWidget {
         const Text(
           'Helpful Actions',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.2,
           ),
         ),
@@ -1031,10 +1031,10 @@ class TripCompletedScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+          border: Border.all(color: const Color(0x38839D92), width: 1.1),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.02),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.02),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -1043,16 +1043,16 @@ class TripCompletedScreen extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: const Color(0xFF1A817F), size: 22),
+            Icon(icon, color: const Color(0xFF2A2720), size: 22),
             const SizedBox(height: 4),
             Text(
               label,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 7.5,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 8.5,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF263431),
                 height: 1.2,
               ),
             ),
@@ -1078,10 +1078,10 @@ class TripCompletedScreen extends ConsumerWidget {
             width: 38,
             height: 38,
             decoration: const BoxDecoration(
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFFBBF24), size: 20),
+            child: const Icon(Icons.emoji_events_rounded, color: Color(0xFFE99A35), size: 20),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -1091,16 +1091,16 @@ class TripCompletedScreen extends ConsumerWidget {
                 Text(
                   'Keep it up, ${details.partnerName}',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 const SizedBox(height: 2),
                 const Text(
                   'Complete 5 more trips this week...',
-                  style: TextStyle(fontFamily: 'Michroma', fontSize: 9, color: Color(0xFF7E9E97)),
+                  style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10, color: Color(0xFF78857F)),
                 ),
               ],
             ),
@@ -1108,15 +1108,15 @@ class TripCompletedScreen extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              const Text('This Week', style: TextStyle(fontFamily: 'Michroma', fontSize: 8.5, color: Color(0xFF7E9E97))),
+              const Text('This Week', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 9.5, color: Color(0xFF78857F))),
               const SizedBox(height: 2),
               Text(
                 '${details.milestoneCurrent}/${details.milestoneTarget}',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF263431),
                 ),
               ),
             ],

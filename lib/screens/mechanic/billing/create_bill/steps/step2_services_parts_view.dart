@@ -84,9 +84,9 @@ class _Step2ServicesPartsViewState
                       ? '${draft.serviceRequirement!.selectedCategories.length} Requirements Selected'
                       : 'Check Repair Requirements',
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF263431),
                     fontWeight: FontWeight.w700,
                   ),
                   maxLines: 1,
@@ -108,15 +108,15 @@ class _Step2ServicesPartsViewState
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   child: Row(
                     children: const [
-                      Icon(Icons.checklist_rounded, size: 16, color: Color(0xFF1A817F)),
+                      Icon(Icons.checklist_rounded, size: 16, color: Color(0xFF2A2720)),
                       SizedBox(width: 4),
                       Text(
                         'Requirements',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF263431),
                         ),
                       ),
                     ],
@@ -133,7 +133,7 @@ class _Step2ServicesPartsViewState
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
+              border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
             ),
             child: TextField(
               controller: _searchController,
@@ -143,22 +143,22 @@ class _Step2ServicesPartsViewState
                 });
               },
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10.5,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11.5,
+                color: Color(0xFF263431),
               ),
               decoration: InputDecoration(
                 hintText: _activeTabIndex == 0
                     ? 'Search services by name...'
                     : 'Search parts by name...',
                 hintStyle: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
-                  color: Color(0xFF94A3B8),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
+                  color: Color(0xFF78857F),
                 ),
                 prefixIcon: const Icon(
                   Icons.search_rounded,
-                  color: Color(0xFF94A3B8),
+                  color: Color(0xFF78857F),
                   size: 20,
                 ),
                 suffixIcon: _searchQuery.isNotEmpty
@@ -194,7 +194,7 @@ class _Step2ServicesPartsViewState
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('${billed.name} added to bill'),
-                          backgroundColor: const Color(0xFF1A817F),
+                          backgroundColor: const Color(0xFF2A2720),
                           duration: const Duration(seconds: 2),
                         ),
                       );
@@ -205,7 +205,7 @@ class _Step2ServicesPartsViewState
               loading: () => const Center(
                 child: Padding(
                   padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(color: Color(0xFF1A817F)),
+                  child: CircularProgressIndicator(color: Color(0xFF2A2720)),
                 ),
               ),
               error: (err, _) => Center(child: Text('Error: $err')),
@@ -224,7 +224,7 @@ class _Step2ServicesPartsViewState
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('${billed.name} added to bill'),
-                          backgroundColor: const Color(0xFF1A817F),
+                          backgroundColor: const Color(0xFF2A2720),
                           duration: const Duration(seconds: 2),
                         ),
                       );
@@ -235,7 +235,7 @@ class _Step2ServicesPartsViewState
               loading: () => const Center(
                 child: Padding(
                   padding: EdgeInsets.all(32),
-                  child: CircularProgressIndicator(color: Color(0xFF1A817F)),
+                  child: CircularProgressIndicator(color: Color(0xFF2A2720)),
                 ),
               ),
               error: (err, _) => Center(child: Text('Error: $err')),
@@ -253,7 +253,7 @@ class _Step2ServicesPartsViewState
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Please add at least one service or part'),
-                      backgroundColor: Color(0xFFEF4444),
+                      backgroundColor: Color(0xFFD94B45),
                     ),
                   );
                   return;
@@ -261,8 +261,8 @@ class _Step2ServicesPartsViewState
                 widget.onNext();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A817F),
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFD5E24A),
+                foregroundColor: const Color(0xFF2A2720),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -271,10 +271,10 @@ class _Step2ServicesPartsViewState
               child: const Text(
                 'Next',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -296,10 +296,10 @@ class _Step2ServicesPartsViewState
       child: Container(
         height: 44,
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF1A817F) : Colors.white,
+          color: isSelected ? const Color(0xFF2A2720) : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: const Color(0xFF1A817F),
+            color: const Color(0xFF2A2720),
             width: 1.2,
           ),
         ),
@@ -307,10 +307,10 @@ class _Step2ServicesPartsViewState
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 11.5,
-            fontWeight: FontWeight.w800,
-            color: isSelected ? Colors.white : const Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: isSelected ? Colors.white : const Color(0xFF2A2720),
           ),
         ),
       ),
@@ -340,10 +340,10 @@ class _Step2ServicesPartsViewState
           const Text(
             'Popular Services',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 13.5,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 10),
@@ -358,10 +358,10 @@ class _Step2ServicesPartsViewState
           const Text(
             'All Services',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 13.5,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 10),
@@ -384,10 +384,10 @@ class _Step2ServicesPartsViewState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -400,7 +400,7 @@ class _Step2ServicesPartsViewState
         separatorBuilder: (context, index) => const Divider(
           height: 1,
           thickness: 1,
-          color: Color(0xFFF1F5F9),
+          color: Color(0x38839D92),
         ),
         itemBuilder: (ctx, index) {
           final it = items[index];
@@ -420,7 +420,7 @@ class _Step2ServicesPartsViewState
                   ),
                   child: const Icon(
                     Icons.business_center_rounded,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     size: 20,
                   ),
                 ),
@@ -434,10 +434,10 @@ class _Step2ServicesPartsViewState
                       Text(
                         it.name,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -446,9 +446,9 @@ class _Step2ServicesPartsViewState
                       Text(
                         it.priceRangeFormatted,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 9.5,
-                          color: Color(0xFF64748B),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
+                          color: Color(0xFF78857F),
                         ),
                       ),
                     ],
@@ -465,7 +465,7 @@ class _Step2ServicesPartsViewState
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     side: BorderSide(
                       color: isAdded
-                          ? const Color(0xFF1A817F)
+                          ? const Color(0xFF2A2720)
                           : const Color(0xFF99F6E4),
                       width: 1.2,
                     ),
@@ -483,19 +483,19 @@ class _Step2ServicesPartsViewState
                         const Icon(
                           Icons.check_rounded,
                           size: 13,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                         ),
                         const SizedBox(width: 4),
                       ],
                       Text(
                         isAdded ? 'Added' : 'Add',
                         style: TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
                           color: isAdded
-                              ? const Color(0xFF1A817F)
-                              : const Color(0xFF1A817F),
+                              ? const Color(0xFF2A2720)
+                              : const Color(0xFF2A2720),
                         ),
                       ),
                     ],

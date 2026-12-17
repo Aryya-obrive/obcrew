@@ -26,7 +26,7 @@ class IncentivesScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1F2937),
+            color: Color(0xFF263431),
             size: 20,
           ),
           onPressed: () => Navigator.of(context).pop(),
@@ -35,10 +35,10 @@ class IncentivesScreen extends ConsumerWidget {
         title: const Text(
           'Incentives',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
@@ -46,14 +46,14 @@ class IncentivesScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(
               Icons.card_giftcard_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 24,
             ),
             onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: const Text('All active incentives are synced with weekly payout.'),
-                  backgroundColor: const Color(0xFF1A817F),
+                  backgroundColor: const Color(0xFF2A2720),
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -66,7 +66,7 @@ class IncentivesScreen extends ConsumerWidget {
         ],
       ),
       body: RefreshIndicator(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFF2A2720),
         onRefresh: () => ref.read(incentiveProvider.notifier).loadIncentives(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(
@@ -124,12 +124,12 @@ class IncentivesScreen extends ConsumerWidget {
                       width: 34,
                       height: 34,
                       decoration: const BoxDecoration(
-                        color: Color(0xFFE6F5F1),
+                        color: Color(0x38839D92),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.headset_mic_rounded,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                         size: 18,
                       ),
                     ),
@@ -141,19 +141,19 @@ class IncentivesScreen extends ConsumerWidget {
                           Text(
                             'Note',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                             ),
                           ),
                           SizedBox(height: 2),
                           Text(
                             'Incentives are updated weekly.',
                             style: TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 9,
-                              color: Color(0xFF64748B),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10,
+                              color: Color(0xFF78857F),
                             ),
                           ),
                         ],
@@ -215,20 +215,20 @@ class IncentivesScreen extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF1A817F) : Colors.transparent,
+          color: isSelected ? const Color(0xFF2A2720) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: const Color(0xFF1A817F),
+            color: const Color(0xFF2A2720),
             width: 1.2,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 9.5,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 10.5,
             fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-            color: isSelected ? Colors.white : const Color(0xFF1A817F),
+            color: isSelected ? Colors.white : const Color(0xFF2A2720),
           ),
         ),
       ),

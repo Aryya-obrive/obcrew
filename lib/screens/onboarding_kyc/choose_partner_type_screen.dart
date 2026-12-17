@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/widgets/onboarding_kyc_header.dart';
@@ -22,7 +23,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
     final selectedType = ref.watch(partnerSelectionProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFD0DDD4),
       body: SafeArea(
         child: Stack(
           children: [
@@ -108,11 +109,11 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
                             width: double.infinity,
                             height: 54,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1A817F),
+                              color: const Color(0xFF2A2720),
                               borderRadius: BorderRadius.circular(16),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1A817F)
+                                  color: const Color(0xFF2A2720)
                                       .withValues(alpha: 0.28),
                                   blurRadius: 14,
                                   offset: const Offset(0, 6),
@@ -128,8 +129,8 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
                                   child: Text(
                                     'Continue',
                                     style: TextStyle(
-                                      fontFamily: 'Microgramma',
-                                      fontSize: 15,
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 17,
                                       fontWeight: FontWeight.bold,
                                       color: Colors.white,
                                       letterSpacing: 0.5,
@@ -173,7 +174,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         barrierDismissible: false,
         builder: (_) => const Center(
           child: CircularProgressIndicator(
-            color: Color(0xFF1A817F),
+            color: Color(0xFF2A2720),
           ),
         ),
       );
@@ -314,7 +315,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
       barrierDismissible: false,
       builder: (_) => const Center(
         child: CircularProgressIndicator(
-          color: Color(0xFF1A817F),
+          color: Color(0xFF2A2720),
         ),
       ),
     );
@@ -370,7 +371,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
   }) async {
     final prefs = await SharedPreferences.getInstance();
     if (!context.mounted) return;
-    await showModalBottomSheet(
+    await showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -441,16 +442,16 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Color(0xFFD97706), size: 24),
+            Icon(Icons.warning_amber_rounded, color: Color(0xFFE99A35), size: 24),
             SizedBox(width: 10),
             Expanded(
               child: Text(
                 'WhatsApp OTP Notice',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 15,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
               ),
             ),
@@ -459,9 +460,9 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         content: Text(
           '$errorMsg\n\nPlease check your connection and tap Retry to request a new OTP.',
           style: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 11,
-            color: Color(0xFF4B5563),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 12,
+            color: Color(0xFF263431),
             height: 1.5,
           ),
         ),
@@ -470,7 +471,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
             onPressed: () => Navigator.pop(ctx),
             child: const Text(
               'Cancel',
-              style: TextStyle(fontFamily: 'Michroma', fontSize: 11, color: Color(0xFF9CA3AF)),
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F)),
             ),
           ),
           OutlinedButton(
@@ -486,16 +487,16 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
               );
             },
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF1A817F),
-              side: const BorderSide(color: Color(0xFF1A817F)),
+              foregroundColor: const Color(0xFF2A2720),
+              side: const BorderSide(color: Color(0xFF2A2720)),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
             child: const Text(
               'Use SMS OTP',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 10.5,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12.5,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -506,17 +507,18 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
               _onPartnerSelected(context, ref, type);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1A817F),
+              backgroundColor: const Color(0xFFD5E24A),
+              foregroundColor: const Color(0xFF2A2720),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             ),
             child: const Text(
               'Retry',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 11,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: Color(0xFF2A2720),
               ),
             ),
           ),
@@ -545,16 +547,16 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Row(
           children: [
-            Icon(Icons.info_outline_rounded, color: Color(0xFF1A817F), size: 24),
+            Icon(Icons.info_outline_rounded, color: Color(0xFF2A2720), size: 24),
             SizedBox(width: 10),
             Expanded(
               child: Text(
                 'Different Role Registered',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 15,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
               ),
             ),
@@ -563,9 +565,9 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         content: Text(
           message,
           style: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 11.5,
-            color: Color(0xFF4B5563),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 12.5,
+            color: Color(0xFF263431),
             height: 1.5,
           ),
         ),
@@ -575,9 +577,9 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
             child: const Text(
               'Cancel',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 11,
-                color: Color(0xFF9CA3AF),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12,
+                color: Color(0xFF78857F),
               ),
             ),
           ),
@@ -587,17 +589,18 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
               ref.read(partnerSelectionProvider.notifier).select(alternateType);
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1A817F),
+              backgroundColor: const Color(0xFFD5E24A),
+              foregroundColor: const Color(0xFF2A2720),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
             child: Text(
               alternateLabel,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 12,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: Color(0xFF2A2720),
               ),
             ),
           ),
@@ -612,10 +615,10 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2FAF7),
+        color: const Color(0x38839D92),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFD4EBE4),
+          color: const Color(0xFFA3B197),
           width: 1.0,
         ),
       ),
@@ -624,7 +627,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(5),
             decoration: const BoxDecoration(
-              color: Color(0xFF28B79B),
+              color: Color(0xFF23865A),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -642,20 +645,20 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
                 Text(
                   "You can't change this later.",
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   'Choose carefully to get the best experience.',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
                     fontWeight: FontWeight.w400,
-                    color: Color(0xFF7E9E97),
+                    color: Color(0xFF78857F),
                   ),
                 ),
               ],
@@ -693,17 +696,17 @@ class _PartnerSelectionCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFFAFEFD) : Colors.white,
+          color: isSelected ? const Color(0x38839D92) : Colors.white,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF1A817F)
-                : Colors.transparent,
+                ? const Color(0xFF2A2720)
+                : const Color(0xFFA3B197),
             width: 1.6,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(
+              color: const Color(0xFF2A2720).withValues(
                 alpha: isSelected ? 0.08 : 0.03,
               ),
               blurRadius: 12,
@@ -726,10 +729,10 @@ class _PartnerSelectionCard extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 17,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                           letterSpacing: 0.8,
                         ),
                       ),
@@ -737,9 +740,9 @@ class _PartnerSelectionCard extends StatelessWidget {
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 12,
-                          color: Color(0xFF7E9E97),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
+                          color: Color(0xFF78857F),
                           height: 1.35,
                           fontWeight: FontWeight.w400,
                         ),
@@ -761,21 +764,24 @@ class _PartnerSelectionCard extends StatelessWidget {
                   padding: const EdgeInsets.all(3.5),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFF28B79B)
+                        ? const Color(0xFFD5E24A)
                         : Colors.transparent,
                     shape: BoxShape.circle,
                     border: isSelected
-                        ? null
+                        ? Border.all(
+                            color: const Color(0xFF2A2720),
+                            width: 1.2,
+                          )
                         : Border.all(
-                            color: const Color(0xFF28B79B),
+                            color: const Color(0xFF78857F),
                             width: 1.4,
                           ),
                   ),
                   child: Icon(
                     Icons.check_rounded,
                     color: isSelected
-                        ? Colors.white
-                        : const Color(0xFF28B79B),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0xFF78857F),
                     size: 12,
                   ),
                 ),
@@ -784,9 +790,9 @@ class _PartnerSelectionCard extends StatelessWidget {
                   child: Text(
                     tagsText,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 10.5,
-                      color: Color(0xFF7E9E97),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11.5,
+                      color: Color(0xFF78857F),
                       height: 1.45,
                       fontWeight: FontWeight.w400,
                     ),

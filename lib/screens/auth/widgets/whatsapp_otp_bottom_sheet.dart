@@ -157,7 +157,7 @@ class _WhatsAppOtpBottomSheetState
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Firebase SMS OTP sent to your phone!'),
-                backgroundColor: Color(0xFF1A817F),
+                backgroundColor: Color(0xFF2A2720),
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -204,7 +204,7 @@ class _WhatsAppOtpBottomSheetState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('New OTP sent to your WhatsApp!'),
-          backgroundColor: const Color(0xFF1A817F),
+          backgroundColor: const Color(0xFF2A2720),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
@@ -303,7 +303,7 @@ class _WhatsAppOtpBottomSheetState
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFD4EBE4),
+                color: const Color(0xFFA3B197),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -315,7 +315,7 @@ class _WhatsAppOtpBottomSheetState
               height: 58,
               decoration: BoxDecoration(
                 color: _isSmsMode
-                    ? const Color(0xFF1A817F).withValues(alpha: 0.12)
+                    ? const Color(0xFF2A2720).withValues(alpha: 0.12)
                     : const Color(0xFF25D366).withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
@@ -325,7 +325,7 @@ class _WhatsAppOtpBottomSheetState
                       ? Icons.sms_rounded
                       : Icons.chat_bubble_rounded,
                   color: _isSmsMode
-                      ? const Color(0xFF1A817F)
+                      ? const Color(0xFF2A2720)
                       : const Color(0xFF25D366),
                   size: 28,
                 ),
@@ -337,10 +337,10 @@ class _WhatsAppOtpBottomSheetState
             Text(
               _isSmsMode ? 'Verify SMS OTP' : 'Verify WhatsApp OTP',
               style: const TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
                 letterSpacing: 0.3,
               ),
             ),
@@ -353,9 +353,9 @@ class _WhatsAppOtpBottomSheetState
                   : 'Enter the 6-digit code sent to your WhatsApp at\n$_maskedPhone',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 11,
-                color: Color(0xFF7E9E97),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12,
+                color: Color(0xFF78857F),
                 height: 1.5,
               ),
             ),
@@ -365,16 +365,16 @@ class _WhatsAppOtpBottomSheetState
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A817F).withValues(alpha: 0.08),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
                 'Test OTP: 123456',
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
               ),
             ),
@@ -407,10 +407,10 @@ class _WhatsAppOtpBottomSheetState
                       textAlign: TextAlign.center,
                       maxLength: 1,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 20,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                       ),
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
@@ -419,22 +419,22 @@ class _WhatsAppOtpBottomSheetState
                         counterText: '',
                         filled: true,
                         fillColor: isFilled
-                            ? const Color(0xFFF0FAF7)
+                            ? const Color(0x38839D92)
                             : const Color(0xFFF8FCFA),
                         contentPadding: EdgeInsets.zero,
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(
                             color: isFilled
-                                ? const Color(0xFF1A817F)
-                                : const Color(0xFFD4EBE4),
+                                ? const Color(0xFF2A2720)
+                                : const Color(0xFFA3B197),
                             width: 1.5,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(
-                            color: Color(0xFF1A817F),
+                            color: Color(0xFF2A2720),
                             width: 2,
                           ),
                         ),
@@ -460,7 +460,7 @@ class _WhatsAppOtpBottomSheetState
                   children: [
                     const Icon(
                       Icons.error_outline_rounded,
-                      color: Color(0xFFDC2626),
+                      color: Color(0xFFD94B45),
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -468,9 +468,9 @@ class _WhatsAppOtpBottomSheetState
                       child: Text(
                         _errorMessage!,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 10.5,
-                          color: Color(0xFFDC2626),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 11.5,
+                          color: Color(0xFFD94B45),
                           height: 1.4,
                         ),
                       ),
@@ -489,9 +489,10 @@ class _WhatsAppOtpBottomSheetState
               child: ElevatedButton(
                 onPressed: (isComplete && !_isVerifying) ? _verifyOtp : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A817F),
+                  backgroundColor: const Color(0xFFD5E24A),
+                  foregroundColor: const Color(0xFF2A2720),
                   disabledBackgroundColor:
-                      const Color(0xFF1A817F).withValues(alpha: 0.35),
+                      const Color(0xFFD5E24A).withValues(alpha: 0.45),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -502,17 +503,17 @@ class _WhatsAppOtpBottomSheetState
                         width: 22,
                         height: 22,
                         child: CircularProgressIndicator(
-                          color: Colors.white,
+                          color: Color(0xFF2A2720),
                           strokeWidth: 2.2,
                         ),
                       )
                     : const Text(
                         'Verify & Continue',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -527,9 +528,9 @@ class _WhatsAppOtpBottomSheetState
                     ? 'Resend SMS code in ${_resendCountdown}s'
                     : 'Resend WhatsApp code in ${_resendCountdown}s',
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
-                  color: Color(0xFF7E9E97),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  color: Color(0xFF78857F),
                 ),
               )
             else
@@ -546,16 +547,16 @@ class _WhatsAppOtpBottomSheetState
                         height: 14,
                         child: CircularProgressIndicator(
                           strokeWidth: 1.8,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                         ),
                       )
                     : Text(
                         _isSmsMode ? 'Resend SMS Code' : 'Resend WhatsApp Code',
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 12,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                           decoration: TextDecoration.underline,
                         ),
                       ),
@@ -583,7 +584,7 @@ class _WhatsAppOtpBottomSheetState
                       height: 12,
                       child: CircularProgressIndicator(
                         strokeWidth: 1.6,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                       ),
                     )
                   : Icon(
@@ -591,17 +592,17 @@ class _WhatsAppOtpBottomSheetState
                           ? Icons.chat_bubble_outline_rounded
                           : Icons.sms_outlined,
                       size: 15,
-                      color: const Color(0xFF1A817F),
+                      color: const Color(0xFF2A2720),
                     ),
               label: Text(
                 _isSmsMode
                     ? 'Send code via WhatsApp instead'
                     : "Didn't receive WhatsApp code? Send SMS",
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 11,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
               ),
             ),
@@ -619,9 +620,9 @@ class _WhatsAppOtpBottomSheetState
               child: const Text(
                 'Change Phone Number',
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10.5,
-                  color: Color(0xFF9EABA7),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11.5,
+                  color: Color(0xFF78857F),
                 ),
               ),
             ),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../help/help_center_screen.dart';
 import '../../../domain/entities/partner_type.dart';
 
 void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Support Desk'}) {
-  showModalBottomSheet(
+  showLiquidGlassBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
@@ -15,7 +16,7 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           boxShadow: [
             BoxShadow(
-              color: Color(0x1A1A817F),
+              color: Color(0x1A2A2720),
               blurRadius: 16,
               offset: Offset(0, -4),
             ),
@@ -31,7 +32,7 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2EFEA),
+                    color: const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -42,12 +43,12 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE6F5F1),
+                      color: const Color(0x38839D92),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.support_agent_rounded,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                       size: 24,
                     ),
                   ),
@@ -59,19 +60,19 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
                         Text(
                           title,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                         const SizedBox(height: 3),
                         const Text(
                           '24/7 dedicated partner assistance',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
-                            color: Color(0xFF64748B),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            color: Color(0xFF78857F),
                           ),
                         ),
                       ],
@@ -83,9 +84,9 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFBFDFB),
+                  color: const Color(0xFFD0DDD4),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2EFEA)),
+                  border: Border.all(color: const Color(0x38839D92)),
                 ),
                 child: Column(
                   children: [
@@ -98,12 +99,12 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Dialing OBCrew Partner Helpline...'),
-                            backgroundColor: Color(0xFF1A817F),
+                            backgroundColor: Color(0xFF2A2720),
                           ),
                         );
                       },
                     ),
-                    const Divider(height: 20, color: Color(0xFFE2EFEA)),
+                    const Divider(height: 20, color: Color(0x38839D92)),
                     _buildSupportOption(
                       icon: Icons.chat_bubble_outline_rounded,
                       title: 'Instant WhatsApp Desk',
@@ -113,12 +114,12 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Connecting to OBCrew WhatsApp Support...'),
-                            backgroundColor: Color(0xFF1A817F),
+                            backgroundColor: Color(0xFF2A2720),
                           ),
                         );
                       },
                     ),
-                    const Divider(height: 20, color: Color(0xFFE2EFEA)),
+                    const Divider(height: 20, color: Color(0x38839D92)),
                     _buildSupportOption(
                       icon: Icons.help_outline_rounded,
                       title: 'Browse Help Center & FAQs',
@@ -145,8 +146,8 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF1A817F),
-                    side: const BorderSide(color: Color(0xFF1A817F), width: 1.2),
+                    foregroundColor: const Color(0xFF2A2720),
+                    side: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -154,9 +155,9 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
                   child: const Text(
                     'Close',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -182,7 +183,7 @@ Widget _buildSupportOption({
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF1A817F), size: 22),
+          Icon(icon, color: const Color(0xFF2A2720), size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -191,19 +192,19 @@ Widget _buildSupportOption({
                 Text(
                   title,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFF64748B),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF78857F),
                   ),
                 ),
               ],
@@ -212,7 +213,7 @@ Widget _buildSupportOption({
           const Icon(
             Icons.arrow_forward_ios_rounded,
             size: 14,
-            color: Color(0xFF94A3B8),
+            color: Color(0xFF78857F),
           ),
         ],
       ),

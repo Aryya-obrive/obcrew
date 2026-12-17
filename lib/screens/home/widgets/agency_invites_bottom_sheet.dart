@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/entities/agency_invite.dart';
@@ -10,7 +11,7 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
   const AgencyInvitesBottomSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
+    return showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -39,7 +40,7 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
             width: 44,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
+              color: const Color(0xFFA3B197),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -55,12 +56,12 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1A817F).withValues(alpha: 0.1),
+                        color: const Color(0xFF2A2720).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
                         Icons.business_center_rounded,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                         size: 20,
                       ),
                     ),
@@ -71,17 +72,17 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                         Text(
                           'Agency Invitations',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 16,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF1F2937),
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                         Text(
                           'Fleet & workshop team invites',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 10,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11,
                             color: Color(0xFF6B7280),
                           ),
                         ),
@@ -96,7 +97,7 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          const Divider(height: 1, color: Color(0x38839D92)),
 
           // Body list
           Flexible(
@@ -106,7 +107,7 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                   return const Center(
                     child: Padding(
                       padding: EdgeInsets.all(40),
-                      child: CircularProgressIndicator(color: Color(0xFF1A817F)),
+                      child: CircularProgressIndicator(color: Color(0xFF2A2720)),
                     ),
                   );
                 }
@@ -120,7 +121,7 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                       children: [
                         const Icon(
                           Icons.error_outline_rounded,
-                          color: Color(0xFFE57373),
+                          color: Color(0xFFD94B45),
                           size: 36,
                         ),
                         const SizedBox(height: 12),
@@ -128,9 +129,9 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                           'Failed to load invites: ${invitesState.errorMessage}',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 11,
-                            color: Color(0xFF4B5563),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
+                            color: Color(0xFF263431),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -138,7 +139,8 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                           onPressed: () =>
                               ref.read(agencyInvitesProvider.notifier).loadInvites(),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A817F),
+                            backgroundColor: const Color(0xFFD5E24A),
+                            foregroundColor: const Color(0xFF2A2720),
                           ),
                           child: const Text('Retry'),
                         ),
@@ -160,24 +162,24 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
+                            color: const Color(0xFFD0DDD4),
                             shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFFE2E8F0)),
+                            border: Border.all(color: const Color(0xFFA3B197)),
                           ),
                           child: const Icon(
                             Icons.mail_outline_rounded,
                             size: 36,
-                            color: Color(0xFF94A3B8),
+                            color: Color(0xFF78857F),
                           ),
                         ),
                         const SizedBox(height: 16),
                         const Text(
                           'No Pending Invitations',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 14,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF1E293B),
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -185,9 +187,9 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                           'You are currently operating as an independent partner. When a workshop or fleet agency invites you to join their team, it will appear here.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 11,
-                            color: Color(0xFF64748B),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
+                            color: Color(0xFF78857F),
                             height: 1.5,
                           ),
                         ),
@@ -244,8 +246,8 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
                 : 'Failed to process response. Please try again.',
           ),
           backgroundColor: accept
-              ? const Color(0xFF1A817F)
-              : const Color(0xFF64748B),
+              ? const Color(0xFF2A2720)
+              : const Color(0xFF78857F),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -261,7 +263,7 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFA3B197)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -278,12 +280,12 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A817F).withValues(alpha: 0.08),
+                  color: const Color(0xFF2A2720).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Icon(
                   Icons.storefront_rounded,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                   size: 22,
                 ),
               ),
@@ -295,10 +297,10 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
                     Text(
                       invite.vendorName,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 14,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1E293B),
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -308,15 +310,15 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
                           const Icon(
                             Icons.location_on_outlined,
                             size: 13,
-                            color: Color(0xFF64748B),
+                            color: Color(0xFF78857F),
                           ),
                           const SizedBox(width: 3),
                           Text(
                             invite.vendorCity!,
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 10,
-                              color: Color(0xFF64748B),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 11,
+                              color: Color(0xFF78857F),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -333,8 +335,8 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
                           child: Text(
                             invite.role,
                             style: const TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 9,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF2563EB),
                             ),
@@ -351,9 +353,9 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
           const Text(
             'This agency invites you to join their operational partner fleet with shared dispatches and settlements.',
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10.5,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11.5,
+              color: Color(0xFF78857F),
               height: 1.4,
             ),
           ),
@@ -366,8 +368,8 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
                 child: OutlinedButton(
                   onPressed: _isResponding ? null : () => _handleResponse(false),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF64748B),
-                    side: const BorderSide(color: Color(0xFFCBD5E1)),
+                    foregroundColor: const Color(0xFF78857F),
+                    side: const BorderSide(color: Color(0xFFA3B197)),
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -376,8 +378,8 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
                   child: const Text(
                     'Decline',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -388,8 +390,8 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
                 child: ElevatedButton(
                   onPressed: _isResponding ? null : () => _handleResponse(true),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A817F),
-                    foregroundColor: Colors.white,
+                    backgroundColor: const Color(0xFFD5E24A),
+                    foregroundColor: const Color(0xFF2A2720),
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(
@@ -402,14 +404,14 @@ class _AgencyInviteCardState extends ConsumerState<_AgencyInviteCard> {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: Color(0xFF2A2720),
                           ),
                         )
                       : const Text(
                           'Accept & Join',
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 11,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

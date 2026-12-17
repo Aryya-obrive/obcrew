@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../../../domain/entities/help/help_topic.dart';
 import 'contact_support_modal.dart';
 
 void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
-  showModalBottomSheet(
+  showLiquidGlassBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
@@ -18,7 +19,7 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           boxShadow: [
             BoxShadow(
-              color: Color(0x201A817F),
+              color: Color(0x202A2720),
               blurRadius: 20,
               offset: Offset(0, -6),
             ),
@@ -35,7 +36,7 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                   width: 44,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2EFEA),
+                    color: const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -49,12 +50,12 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE6F5F1),
+                      color: const Color(0x38839D92),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       topic.iconData,
-                      color: const Color(0xFF1A817F),
+                      color: const Color(0xFF2A2720),
                       size: 22,
                     ),
                   ),
@@ -66,19 +67,19 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                         Text(
                           topic.title,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           topic.subtitle,
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
-                            color: Color(0xFF64748B),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            color: Color(0xFF78857F),
                           ),
                         ),
                       ],
@@ -87,7 +88,7 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                   IconButton(
                     icon: const Icon(
                       Icons.close_rounded,
-                      color: Color(0xFF94A3B8),
+                      color: Color(0xFF78857F),
                       size: 22,
                     ),
                     onPressed: () => Navigator.pop(ctx),
@@ -95,7 +96,7 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                 ],
               ),
               const SizedBox(height: 14),
-              const Divider(height: 1, color: Color(0xFFE2EFEA)),
+              const Divider(height: 1, color: Color(0x38839D92)),
               const SizedBox(height: 12),
 
               // Scrollable FAQ Accordions
@@ -108,9 +109,9 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                     final faq = topic.faqs[index];
                     return Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFBFDFB),
+                        color: const Color(0xFFD0DDD4),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFE2EFEA)),
+                        border: Border.all(color: const Color(0x38839D92)),
                       ),
                       child: Theme(
                         data: Theme.of(context).copyWith(
@@ -130,22 +131,22 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                           title: Text(
                             faq.question,
                             style: const TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF1A817F),
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
                               height: 1.3,
                             ),
                           ),
-                          iconColor: const Color(0xFF1A817F),
-                          collapsedIconColor: const Color(0xFF94A3B8),
+                          iconColor: const Color(0xFF2A2720),
+                          collapsedIconColor: const Color(0xFF78857F),
                           children: [
                             Text(
                               faq.answer,
                               style: const TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 10,
-                                color: Color(0xFF475569),
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 11,
+                                color: Color(0xFF78857F),
                                 height: 1.45,
                               ),
                             ),
@@ -171,7 +172,7 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                   children: [
                     const Icon(
                       Icons.headset_mic_rounded,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                       size: 20,
                     ),
                     const SizedBox(width: 10),
@@ -179,10 +180,10 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                       child: Text(
                         'Didn\'t find your answer?',
                         style: TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 9.5,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                         ),
                       ),
                     ),
@@ -192,7 +193,7 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                         showContactSupportModal(context);
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF1A817F),
+                        foregroundColor: const Color(0xFF2A2720),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 4,
@@ -204,9 +205,9 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                           Text(
                             'Contact Desk',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w900,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           SizedBox(width: 4),

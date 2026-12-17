@@ -881,12 +881,24 @@ class HttpAuthRepository implements AuthRepository {
     return false;
   }
 
+  String _normalizeE164Phone(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return '';
+    final digits = trimmed.replaceAll(RegExp(r'\D'), '');
+    if (digits.isEmpty) return '';
+    if (trimmed.startsWith('+')) return '+$digits';
+    if (digits.length == 10) return '+91$digits';
+    if (digits.length == 12 && digits.startsWith('91')) return '+$digits';
+    return '+$digits';
+  }
+
   @override
   Future<bool> updateBasicInfo({
     required String fullName,
     required String city,
     required String email,
     required String serviceType,
+    String? phoneNumber,
   }) async {
     var token = await getSavedAccessToken();
     if (token == null || token.isEmpty) {
@@ -925,12 +937,18 @@ class HttpAuthRepository implements AuthRepository {
         finalEmail.toLowerCase() == existingEmail.toLowerCase();
     final profileUri = Uri.parse('$_baseUrl/profile');
 
+    final existingPhone = currentUser?.phoneNumber.trim() ?? '';
+    final e164Phone = _normalizeE164Phone(phoneNumber ?? '');
+    final shouldSendPhoneInBasicPatch =
+        existingPhone.isEmpty && e164Phone.isNotEmpty;
+
     final profilePayload = <String, dynamic>{
       'firstName': firstName,
       if (lastName != null && lastName.isNotEmpty) 'lastName': lastName,
       'city': city.trim(),
       if (shouldSendEmailInBasicPatch && finalEmail.isNotEmpty)
         'email': finalEmail,
+      if (shouldSendPhoneInBasicPatch) 'phoneNumber': e164Phone,
     };
 
     var activeToken = token;
@@ -969,6 +987,7 @@ class HttpAuthRepository implements AuthRepository {
               'city': city.trim(),
               'email': finalEmail,
               'serviceType': serviceType.toUpperCase(),
+              if (shouldSendPhoneInBasicPatch) 'phoneNumber': e164Phone,
             }),
           ).timeout(const Duration(seconds: 10));
           if (crewRes.statusCode >= 200 && crewRes.statusCode < 300) {
@@ -982,6 +1001,8 @@ class HttpAuthRepository implements AuthRepository {
             lastName: lastName,
             city: city.trim(),
             email: finalEmail,
+            phoneNumber:
+                shouldSendPhoneInBasicPatch ? e164Phone : currentUser.phoneNumber,
             role: serviceType.toUpperCase(),
             kycStatus: (currentUser.kycStatus.isNotEmpty &&
                     currentUser.kycStatus.toUpperCase() != 'DRAFT')

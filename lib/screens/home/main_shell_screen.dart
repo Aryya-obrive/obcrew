@@ -100,6 +100,13 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
               current.status == BookingStatus.inProgress) &&
           _currentIndex == 0) {
         setState(() => _currentIndex = 1);
+      } else if (current != null && current.canAccept && _currentIndex != 1) {
+        _showIncomingJobPopup(current);
+      } else if (current == null) {
+        final pending = ref.read(myBookingsProvider).pendingBookings;
+        if (pending.isNotEmpty) {
+          ref.read(activeBookingProvider.notifier).receiveJobOffer(pending.first);
+        }
       }
     });
   }
@@ -135,6 +142,17 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       }
     });
 
+    ref.listen<MyBookingsState>(myBookingsProvider, (previous, next) {
+      if (next.pendingBookings.isEmpty) return;
+      final current = ref.read(activeBookingProvider).booking;
+      if (current != null && current.isActive) return;
+      if (current == null || (!current.isActive && !current.canAccept)) {
+        ref
+            .read(activeBookingProvider.notifier)
+            .receiveJobOffer(next.pendingBookings.first);
+      }
+    });
+
     final isMechanic = widget.partnerType == PartnerType.mechanic;
 
     final screens = isMechanic ? _buildMechanicScreens() : _buildDriverScreens();
@@ -149,6 +167,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         }
       },
       child: Scaffold(
+        extendBody: true,
         body: IndexedStack(
           index: _currentIndex.clamp(0, screens.length - 1),
           children: screens,

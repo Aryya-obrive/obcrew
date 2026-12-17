@@ -141,7 +141,9 @@ class TodayOverviewMetrics {
         deltaText: json['earnings']?['deltaText'] as String? ?? '18% vs yesterday',
       ),
       rating: MetricDeltaItem<double>(
-        value: (json['rating']?['value'] as num?)?.toDouble() ?? 4.8,
+        value: DriverDashboardData._parseRating(
+          json['rating']?['value'] ?? json['avgRating'],
+        ),
         deltaText: json['rating']?['deltaText'] as String? ?? '0.2% vs yesterday',
       ),
     );
@@ -258,14 +260,21 @@ class DriverDashboardData {
         'referralMaxBonus': referralMaxBonus,
       };
 
+  static double _parseRating(dynamic value, {double fallback = 4.8}) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim()) ?? fallback;
+    return fallback;
+  }
+
   factory DriverDashboardData.fromJson(Map<String, dynamic> json) {
+    final crewProfile = json['crewProfile'] as Map<String, dynamic>?;
     return DriverDashboardData(
       partnerId: json['partnerId'] as String? ?? 'OBPDRV12856',
       partnerName: json['partnerName'] as String? ?? 'Nikhil',
       partnerType: json['partnerType'] == 'mechanic'
           ? PartnerType.mechanic
           : PartnerType.driver,
-      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
+      rating: _parseRating(crewProfile?['avgRating'] ?? json['avgRating'] ?? json['rating']),
       totalLifetimeTrips: json['totalLifetimeTrips'] as int? ?? 350,
       isOnline: json['isOnline'] as bool? ?? false,
       currentCity: json['currentCity'] as String? ?? 'Ahmedabad',

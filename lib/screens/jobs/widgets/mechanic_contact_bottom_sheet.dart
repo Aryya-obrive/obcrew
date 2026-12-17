@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -15,7 +16,7 @@ Future<void> showMechanicContactBottomSheet(
   BookingCustomer? initialCustomer,
   String? bookingCode,
 }) {
-  return showModalBottomSheet<void>(
+  return showLiquidGlassBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.white,
@@ -71,15 +72,33 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
     if (!mounted) return;
     setState(() {
       _isLoading = false;
-      if (contact == null && widget.initialCustomer == null) {
-        _errorMessage = ref.read(activeBookingProvider).errorMessage ??
-            'Could not retrieve customer contact information.';
+      if (contact == null) {
+        final err = ref.read(activeBookingProvider).errorMessage;
+        if (err != null && err.isNotEmpty) {
+          _errorMessage = err;
+        } else if (widget.initialCustomer == null) {
+          _errorMessage = 'Could not retrieve customer contact information.';
+        }
       }
     });
   }
 
   Future<void> _makePhoneCall(BuildContext context, String phoneNumber) async {
-    final uri = Uri.parse('tel:$phoneNumber');
+    final sanitized = phoneNumber.trim();
+    if (sanitized.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('Phone number unavailable'),
+            backgroundColor: const Color(0xFFD94B45),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        );
+      }
+      return;
+    }
+    final uri = Uri.parse('tel:$sanitized');
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri);
     } else {
@@ -87,7 +106,7 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Cannot launch phone dialer for $phoneNumber'),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: const Color(0xFFD94B45),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
@@ -101,7 +120,7 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Phone number $text copied to clipboard.'),
-        backgroundColor: const Color(0xFF1A817F),
+        backgroundColor: const Color(0xFF2A2720),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -117,9 +136,9 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
     final customerName = contact?.customerName ??
         widget.initialCustomer?.fullName ??
         'Customer';
-    final customerPhone = contact?.customerPhone ??
-        widget.initialCustomer?.phoneNumber ??
-        '';
+    final contactPhone = contact?.customerPhone.trim() ?? '';
+    final fallbackPhone = widget.initialCustomer?.phoneNumber?.trim() ?? '';
+    final customerPhone = contactPhone.isNotEmpty ? contactPhone : fallbackPhone;
     final bookingCode = contact?.bookingCode ??
         widget.bookingCode ??
         activeState.booking?.shortId ??
@@ -142,7 +161,7 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
               width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFCBD5E1),
+                color: const Color(0xFFA3B197),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -160,10 +179,10 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                     Text(
                       'Customer Contact',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         letterSpacing: 0.3,
                       ),
                     ),
@@ -171,9 +190,9 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                     Text(
                       'Direct customer phone & intake details',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF64748B),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF78857F),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -186,7 +205,7 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE6F5F2),
+                    color: const Color(0x38839D92),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFFB4E3DA)),
                   ),
@@ -195,10 +214,10 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263431),
                     ),
                   ),
                 ),
@@ -218,21 +237,21 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 20),
+                  const Icon(Icons.error_outline_rounded, color: Color(0xFFD94B45), size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       _errorMessage!,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 10,
-                        color: Color(0xFFDC2626),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        color: Color(0xFFD94B45),
                       ),
                     ),
                   ),
                   TextButton(
                     onPressed: _loadContact,
-                    child: const Text('RETRY', style: TextStyle(fontFamily: 'Microgramma', fontSize: 10.5, fontWeight: FontWeight.w800)),
+                    child: const Text('RETRY', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -244,7 +263,7 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FFFD),
+                color: const Color(0x38839D92),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: const Color(0xFFD4EFE8)),
               ),
@@ -257,7 +276,7 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                         width: 46,
                         height: 46,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -274,10 +293,10 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                             Text(
                               customerName,
                               style: const TextStyle(
-                                fontFamily: 'Microgramma',
-                                fontSize: 15,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF1F2937),
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF2A2720),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -286,9 +305,9 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                                   ? customerPhone
                                   : (_isLoading ? 'Fetching verified phone...' : 'Phone number unavailable'),
                               style: TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 11.5,
-                                color: customerPhone.isNotEmpty ? const Color(0xFF1A817F) : Colors.grey.shade500,
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 12.5,
+                                color: customerPhone.isNotEmpty ? const Color(0xFF2A2720) : Colors.grey.shade500,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -299,12 +318,12 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                         const SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF1A817F)),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF2A2720)),
                         ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const Divider(height: 1, color: Color(0xFFE2EFEA)),
+                  const Divider(height: 1, color: Color(0x38839D92)),
                   const SizedBox(height: 14),
 
                   // Call and Copy Action Buttons
@@ -320,15 +339,15 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                           label: const Text(
                             'CALL CUSTOMER',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: 0.3,
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1A817F),
-                            foregroundColor: Colors.white,
+                            backgroundColor: const Color(0xFFD5E24A),
+                            foregroundColor: const Color(0xFF2A2720),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -348,14 +367,14 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
                           label: const Text(
                             'COPY',
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF475569),
-                            side: const BorderSide(color: Color(0xFFCBD5E1)),
+                            foregroundColor: const Color(0xFF78857F),
+                            side: const BorderSide(color: Color(0xFFA3B197)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
@@ -374,14 +393,14 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
           // Security Notice
           Row(
             children: [
-              const Icon(Icons.security_rounded, size: 16, color: Color(0xFF94A3B8)),
+              const Icon(Icons.security_rounded, size: 16, color: Color(0xFF78857F)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Customer phone is authorized for on-site navigation and breakdown coordination only.',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9.5,
                     color: Colors.grey.shade600,
                     height: 1.3,
                   ),
@@ -400,10 +419,10 @@ class _MechanicContactSheetState extends ConsumerState<_MechanicContactSheet> {
               child: const Text(
                 'Close',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 12,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF78857F),
                 ),
               ),
             ),

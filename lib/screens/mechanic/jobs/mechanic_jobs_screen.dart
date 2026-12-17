@@ -60,14 +60,14 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
     final bookingsState = ref.watch(myBookingsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBFDFB),
+      backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           onPressed: () {
             if (widget.onBack != null) {
               widget.onBack!();
@@ -79,16 +79,16 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
         title: const Text(
           'Jobs',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 18,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.5,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Color(0xFF1A817F)),
+            icon: const Icon(Icons.refresh_rounded, color: Color(0xFF2A2720)),
             onPressed: () {
               ref.read(myBookingsProvider.notifier).refresh();
               ref.read(earningsProvider.notifier).refresh();
@@ -100,7 +100,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
       body: activeState.isLoading && activeState.booking == null
           ? const ObCrewLoadingView()
           : RefreshIndicator(
-              color: const Color(0xFF1A817F),
+              color: const Color(0xFF2A2720),
               onRefresh: () async {
                 await Future.wait([
                   ref.read(myBookingsProvider.notifier).refresh(),
@@ -161,10 +161,10 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
             const Text(
               'INCOMING REQUESTS',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
                 letterSpacing: 0.5,
               ),
             ),
@@ -204,7 +204,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
         children: [
           Row(
             children: [
-              const Icon(Icons.build_circle_outlined, color: Colors.white, size: 20),
+              const Icon(Icons.build_circle_outlined, color: Color(0xFF2A2720), size: 20),
               const SizedBox(width: 8),
               Expanded(
                 flex: 3,
@@ -213,10 +213,10 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    color: Colors.white,
+                    fontFamily: 'HelveticaNeue',
+                    color: Color(0xFF2A2720),
                     fontSize: 14,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -226,7 +226,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: const Color(0xFF2A2720).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -234,9 +234,10 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      color: Color(0xFF263431),
                       fontSize: 9,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -247,8 +248,8 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
           Text(
             booking.displayPickup,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              color: Color(0xFFB8E8DF),
+              fontFamily: 'HelveticaNeue',
+              color: Color(0xFF263431),
               fontSize: 10.5,
               height: 1.4,
             ),
@@ -260,8 +261,8 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
             Text(
               'Customer: ${booking.customer!.fullName}',
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                color: Color(0xFFD4F1E8),
+                fontFamily: 'HelveticaNeue',
+                color: Color(0xFF2A2720),
                 fontSize: 10,
               ),
             ),
@@ -280,19 +281,19 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                     initialCustomer: booking.customer,
                     bookingCode: booking.shortId,
                   ),
-                  icon: const Icon(Icons.phone_in_talk_rounded, size: 15, color: Colors.white),
+                  icon: const Icon(Icons.phone_in_talk_rounded, size: 15, color: Color(0xFF2A2720)),
                   label: const Text(
                     'CONTACT',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Color(0xFF8CD8C9), width: 1.1),
-                    backgroundColor: Colors.white.withValues(alpha: 0.1),
+                    side: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
+                    backgroundColor: const Color(0xFF2A2720).withValues(alpha: 0.08),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
@@ -311,7 +312,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Could not open Google Maps navigation.'),
-                            backgroundColor: Color(0xFFEF4444),
+                            backgroundColor: Color(0xFFD94B45),
                           ),
                         );
                       }
@@ -320,9 +321,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                     label: const Text(
                       'NAVIGATE',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                         color: Colors.white,
                       ),
                     ),
@@ -353,10 +354,10 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                         ? const Color(0xFFFEE2E2)
                         : const Color(0xFFFEF3C7));
                 final badgeFg = isApproved
-                    ? const Color(0xFF15803D)
+                    ? const Color(0xFF23865A)
                     : (isRejected
-                        ? const Color(0xFFB91C1C)
-                        : const Color(0xFFB45309));
+                        ? const Color(0xFFD94B45)
+                        : const Color(0xFFE99A35));
                 final badgeLabel = isApproved
                     ? 'Approved'
                     : (isRejected ? 'Rejected' : 'Awaiting Response');
@@ -367,7 +368,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                     ? const Color(0xFF86EFAC)
                     : (isRejected
                         ? const Color(0xFFFCA5A5)
-                        : const Color(0xFFB8E8DF));
+                        : const Color(0xFFA3B197));
 
                 return Container(
                   width: double.infinity,
@@ -394,8 +395,8 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                                   : Icons.receipt_long_rounded),
                           size: 18,
                           color: isRejected
-                              ? const Color(0xFFB91C1C)
-                              : const Color(0xFF1A817F),
+                              ? const Color(0xFFD94B45)
+                              : const Color(0xFF2A2720),
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -413,9 +414,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                                     child: Text(
                                       titleLabel,
                                       style: const TextStyle(
-                                        fontFamily: 'Microgramma',
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w900,
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
                                         color: Colors.white,
                                       ),
                                     ),
@@ -435,9 +436,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                                       child: Text(
                                         badgeLabel,
                                         style: TextStyle(
-                                          fontFamily: 'Michroma',
-                                          fontSize: 8,
-                                          fontWeight: FontWeight.w700,
+                                          fontFamily: 'HelveticaNeue',
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.w600,
                                           color: badgeFg,
                                         ),
                                       ),
@@ -450,14 +451,14 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                             Text(
                               'Total: ₹${quote.totalQuoteAmount.toStringAsFixed(2)} (Parts: ₹${quote.totalPartsCost.toStringAsFixed(0)} • Labor: ₹${quote.totalLaborCost.toStringAsFixed(0)})',
                               style: TextStyle(
-                                fontFamily: 'Michroma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 9,
                                 decoration: isRejected
                                     ? TextDecoration.lineThrough
                                     : null,
                                 color: isRejected
                                     ? const Color(0xFFFECACA)
-                                    : const Color(0xFFD4F1E8),
+                                    : const Color(0xFFA3B197),
                               ),
                             ),
                             if (isRejected) ...[
@@ -467,8 +468,8 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                                 Text(
                                   'Reason: ${quote.rejectionReason}',
                                   style: const TextStyle(
-                                    fontFamily: 'Michroma',
-                                    fontSize: 8.5,
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 9.5,
                                     color: Color(0xFFFEE2E2),
                                   ),
                                 ),
@@ -477,8 +478,8 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                               const Text(
                                 'Submit a revised quote or complete with base service only.',
                                 style: TextStyle(
-                                  fontFamily: 'Michroma',
-                                  fontSize: 8.5,
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 9.5,
                                   color: Colors.white,
                                 ),
                               ),
@@ -531,9 +532,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                             'CANCEL JOB',
                             maxLines: 1,
                             style: TextStyle(
-                              fontFamily: 'Microgramma',
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w800,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
                           ),
@@ -563,9 +564,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                           'REPORT ISSUE',
                           maxLines: 1,
                           style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
                             color: Color(0xFFFEE2E2),
                           ),
                         ),
@@ -618,9 +619,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                     'DECLINE',
                     maxLines: 1,
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -653,7 +654,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                         ),
                       )
                     : const Icon(Icons.check_circle_rounded, size: 18),
@@ -664,16 +665,16 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                       isLoading ? 'ACCEPTING...' : 'ACCEPT JOB',
                       maxLines: 1,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF1A817F),
+                  foregroundColor: const Color(0xFF2A2720),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -734,15 +735,15 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                       ? 'SUBMIT REVISED ESTIMATE'
                       : 'SUBMIT REPAIR ESTIMATE',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w900,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 0.3,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF042F2E),
-                  foregroundColor: const Color(0xFF8CD8C9),
+                  backgroundColor: const Color(0xFFD5E24A),
+                  foregroundColor: const Color(0xFF2A2720),
                   elevation: 0,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
                 ),
@@ -845,7 +846,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                 }
               },
               icon: isLoading
-                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF1A817F)))
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF2A2720)))
                   : const Icon(Icons.check_circle_outline_rounded, size: 18),
               label: Text(
                 isLoading
@@ -854,14 +855,14 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                         ? 'COMPLETE (BASE SERVICE)'
                         : 'COMPLETE JOB'),
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w900,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF1A817F),
+                foregroundColor: const Color(0xFF2A2720),
                 elevation: 0,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
               ),
@@ -879,19 +880,19 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
       child: ElevatedButton.icon(
         onPressed: isLoading ? null : action,
         icon: isLoading
-            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF1A817F)))
+            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF2A2720)))
             : Icon(icon, size: 18),
         label: Text(
           isLoading ? 'PROCESSING...' : label,
           style: const TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 11,
-            fontWeight: FontWeight.w900,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
           ),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF1A817F),
+          foregroundColor: const Color(0xFF2A2720),
           elevation: 0,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
@@ -910,10 +911,10 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+        border: Border.all(color: const Color(0x38839D92), width: 1.1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.04),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -934,20 +935,20 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                 child: const Text(
                   'NEW REQUEST',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFFB91C1C),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFD94B45),
                   ),
                 ),
               ),
               Text(
                 booking.fare.formattedFare,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                 ),
               ),
             ],
@@ -956,10 +957,10 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
           Text(
             booking.displayPickup,
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1F2937),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -969,9 +970,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
             Text(
               customer.fullName,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 9.5,
-                color: Color(0xFF64748B),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 10.5,
+                color: Color(0xFF78857F),
               ),
             ),
           ],
@@ -982,13 +983,13 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                   ? '${vehicle.displayName} • ${vehicle.licensePlate}'
                   : vehicle.displayName,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 9,
-                color: Color(0xFF94A3B8),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 10,
+                color: Color(0xFF78857F),
               ),
             ),
           ],
-          const Divider(height: 20, thickness: 1, color: Color(0xFFF1F5F9)),
+          const Divider(height: 20, thickness: 1, color: Color(0x38839D92)),
           Row(
             children: [
               Expanded(
@@ -998,15 +999,15 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    side: const BorderSide(color: Color(0xFFCBD5E1)),
+                    side: const BorderSide(color: Color(0xFFA3B197)),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   child: const Text('Decline',
                       style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF64748B))),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF78857F))),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1022,8 +1023,8 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A817F),
-                    foregroundColor: Colors.white,
+                    backgroundColor: const Color(0xFFD5E24A),
+                    foregroundColor: const Color(0xFF2A2720),
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -1031,9 +1032,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                   ),
                   child: const Text('Accept Job',
                       style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800)),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600)),
                 ),
               ),
             ],
@@ -1051,26 +1052,26 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF8FFFE),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1),
+        border: Border.all(color: const Color(0x38839D92), width: 1),
       ),
       child: const Column(
         children: [
-          Icon(Icons.search_off_rounded, color: Color(0xFFCBD5E1), size: 44),
+          Icon(Icons.search_off_rounded, color: Color(0xFFA3B197), size: 44),
           SizedBox(height: 12),
           Text(
             'No Jobs Right Now',
             style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF64748B)),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF78857F)),
           ),
           SizedBox(height: 6),
           Text(
             'Make sure you are ONLINE to receive incoming service requests.',
             textAlign: TextAlign.center,
             style: TextStyle(
-                fontFamily: 'Michroma', fontSize: 10, color: Color(0xFF94A3B8), height: 1.4),
+                fontFamily: 'HelveticaNeue', fontSize: 11, color: Color(0xFF78857F), height: 1.4),
           ),
         ],
       ),
@@ -1090,12 +1091,12 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: Color(0xFFEF4444), size: 18),
+          const Icon(Icons.error_outline, color: Color(0xFFD94B45), size: 18),
           const SizedBox(width: 10),
           Expanded(
             child: Text(message,
                 style: const TextStyle(
-                    fontFamily: 'Michroma', fontSize: 10.5, color: Color(0xFFEF4444))),
+                    fontFamily: 'HelveticaNeue', fontSize: 11.5, color: Color(0xFFD94B45))),
           ),
         ],
       ),
@@ -1106,7 +1107,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? const Color(0xFFEF4444) : const Color(0xFF1A817F),
+        backgroundColor: isError ? const Color(0xFFD94B45) : const Color(0xFF2A2720),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),

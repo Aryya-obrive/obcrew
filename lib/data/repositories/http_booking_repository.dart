@@ -349,6 +349,15 @@ class HttpBookingRepository implements BookingRepository {
         final decoded = jsonDecode(response.body) as Map<String, dynamic>;
         return MechanicCustomerContact.fromJson(decoded);
       }
+      if (response.statusCode == 403) {
+        throw BookingException(
+          _parseError(
+            response,
+            'Customer contact is only available for your active assigned mechanic bookings.',
+          ),
+          statusCode: 403,
+        );
+      }
       throw BookingException(
         _parseError(response, 'Failed to fetch customer contact (${response.statusCode}).'),
         statusCode: response.statusCode,

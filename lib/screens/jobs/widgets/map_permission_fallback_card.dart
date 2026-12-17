@@ -23,7 +23,7 @@ class MapPermissionFallbackCard extends ConsumerWidget {
       width: double.infinity,
       height: double.infinity,
       decoration: const BoxDecoration(
-        color: Color(0xFFF2FAF7),
+        color: Color(0x38839D92),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -33,13 +33,13 @@ class MapPermissionFallbackCard extends ConsumerWidget {
             width: 60,
             height: 60,
             decoration: const BoxDecoration(
-              color: Color(0xFFDDF5EE),
+              color: Color(0xFFA3B197),
               shape: BoxShape.circle,
             ),
             child: Icon(
               _iconFor(status),
               size: 30,
-              color: const Color(0xFF1A817F),
+              color: const Color(0xFF2A2720),
             ),
           ),
 
@@ -49,10 +49,10 @@ class MapPermissionFallbackCard extends ConsumerWidget {
           Text(
             _titleFor(status),
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
               letterSpacing: 0.3,
             ),
           ),
@@ -66,9 +66,9 @@ class MapPermissionFallbackCard extends ConsumerWidget {
               _subtitleFor(status),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10,
-                color: Color(0xFF7E9E97),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                color: Color(0xFF78857F),
                 height: 1.45,
               ),
             ),
@@ -86,15 +86,15 @@ class MapPermissionFallbackCard extends ConsumerWidget {
                 label: Text(
                   _actionLabelFor(status),
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.3,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A817F),
-                  foregroundColor: Colors.white,
+                  backgroundColor: const Color(0xFFD5E24A),
+                  foregroundColor: const Color(0xFF2A2720),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),

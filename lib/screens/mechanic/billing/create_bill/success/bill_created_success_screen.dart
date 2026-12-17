@@ -32,10 +32,10 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
                 'Bill Created Successfully!',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   letterSpacing: 0.3,
                 ),
               ),
@@ -45,10 +45,10 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
               Text(
                 'Invoice ${invoice.invoiceNumber}',
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 12,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                 ),
               ),
               const SizedBox(height: 8),
@@ -57,10 +57,10 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
               Text(
                 '${invoice.formattedTotal} has been added to this job.',
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF16A34A),
+                  color: Color(0xFF23865A),
                 ),
               ),
               const SizedBox(height: 32),
@@ -79,8 +79,8 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A817F),
-                    foregroundColor: Colors.white,
+                    backgroundColor: const Color(0xFFD5E24A),
+                    foregroundColor: const Color(0xFF2A2720),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
                     ),
@@ -89,10 +89,10 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
                   child: const Text(
                     'View Invoice',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                 ),
@@ -106,7 +106,7 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Sharing Invoice ${invoice.invoiceNumber}...'),
-                      backgroundColor: const Color(0xFF1A817F),
+                      backgroundColor: const Color(0xFF2A2720),
                     ),
                   );
                 },
@@ -118,7 +118,7 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Downloading Invoice ${invoice.invoiceNumber} PDF...'),
-                      backgroundColor: const Color(0xFF1A817F),
+                      backgroundColor: const Color(0xFF2A2720),
                     ),
                   );
                 },
@@ -130,7 +130,7 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Invoice sent to ${invoice.customer.name} via SMS/WhatsApp!'),
-                      backgroundColor: const Color(0xFF1A817F),
+                      backgroundColor: const Color(0xFF2A2720),
                     ),
                   );
                 },
@@ -143,10 +143,10 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
                 child: Text(
                   'Next Actions',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF2A2720),
                   ),
                 ),
               ),
@@ -216,15 +216,15 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.add, size: 16, color: Color(0xFF1A817F)),
+            const Icon(Icons.add, size: 16, color: Color(0xFF2A2720)),
             const SizedBox(width: 6),
             Text(
               label,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF2A2720),
               ),
             ),
           ],
@@ -245,10 +245,10 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2EFEA), width: 1.1),
+          border: Border.all(color: const Color(0x38839D92), width: 1.1),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -265,7 +265,7 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
               ),
               child: const Icon(
                 Icons.receipt_rounded,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF2A2720),
                 size: 18,
               ),
             ),
@@ -274,16 +274,16 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
               child: Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                 ),
               ),
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF94A3B8),
+              color: Color(0xFF78857F),
               size: 20,
             ),
           ],

@@ -21,7 +21,7 @@ class QuantityStepper extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
+        border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -30,25 +30,25 @@ class QuantityStepper extends StatelessWidget {
             onPressed: value > minValue ? () => onChanged(value - 1) : null,
             icon: const Icon(Icons.remove, size: 16),
             color: value > minValue
-                ? const Color(0xFF1A817F)
-                : const Color(0xFFCBD5E1),
+                ? const Color(0xFF2A2720)
+                : const Color(0xFFA3B197),
             splashRadius: 20,
           ),
           Text(
             '$value',
             style: const TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           IconButton(
             onPressed: value < maxValue ? () => onChanged(value + 1) : null,
             icon: const Icon(Icons.add, size: 16),
             color: value < maxValue
-                ? const Color(0xFF1A817F)
-                : const Color(0xFFCBD5E1),
+                ? const Color(0xFF2A2720)
+                : const Color(0xFFA3B197),
             splashRadius: 20,
           ),
         ],

@@ -123,6 +123,7 @@ class _PartnerProfileDetailsScreenState
           city: selectedCity,
           email: enteredEmail,
           serviceType: serviceTypeStr,
+          phoneNumber: _phoneController.text.trim(),
         );
 
     if (!mounted) return;
@@ -132,7 +133,7 @@ class _PartnerProfileDetailsScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(errorMessage),
-          backgroundColor: const Color(0xFFEF4444),
+          backgroundColor: const Color(0xFFD94B45),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -203,7 +204,7 @@ class _PartnerProfileDetailsScreenState
         : ['Ahmedabad', 'Surat', 'Vadodara', 'Mumbai', 'Pune', 'Delhi', 'Bengaluru'];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFD0DDD4),
       body: SafeArea(
         child: Stack(
           children: [
@@ -356,12 +357,12 @@ class _PartnerProfileDetailsScreenState
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           width: 1.4,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.04),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -381,10 +382,10 @@ class _PartnerProfileDetailsScreenState
                 Text(
                   isDriver ? "I'M A DRIVER" : "I'M A MECHANIC",
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                     letterSpacing: 0.6,
                   ),
                 ),
@@ -396,10 +397,10 @@ class _PartnerProfileDetailsScreenState
                   child: const Text(
                     'Change',
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 11.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF28B79B),
+                      color: Color(0xFF23865A),
                     ),
                   ),
                 ),
@@ -434,7 +435,7 @@ class _PartnerProfileDetailsScreenState
                 border: Border.all(
                   color: field.hasError
                       ? const Color(0xFFE53935)
-                      : const Color(0xFFDDEEE9),
+                      : const Color(0xFFA3B197),
                   width: 1.2,
                 ),
               ),
@@ -446,10 +447,10 @@ class _PartnerProfileDetailsScreenState
                   field.didChange(val);
                 },
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 12.5,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF263431),
                 ),
                 decoration: InputDecoration(
                   border: InputBorder.none,
@@ -457,8 +458,8 @@ class _PartnerProfileDetailsScreenState
                   contentPadding: EdgeInsets.zero,
                   hintText: hintText,
                   hintStyle: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 12,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
                     fontWeight: FontWeight.w400,
                     color: Color(0xFFA5C5BE),
                   ),
@@ -472,7 +473,7 @@ class _PartnerProfileDetailsScreenState
                 child: Text(
                   field.errorText ?? '',
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: Color(0xFFE53935),
                   ),
                 ),
@@ -498,7 +499,7 @@ class _PartnerProfileDetailsScreenState
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFDDEEE9),
+          color: const Color(0xFFA3B197),
           width: 1.2,
         ),
       ),
@@ -509,23 +510,23 @@ class _PartnerProfileDetailsScreenState
           isExpanded: true,
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: Color(0xFF7E9E97),
+            color: Color(0xFF78857F),
             size: 22,
           ),
           hint: Text(
             hint,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 12,
+              fontFamily: 'HelveticaNeue',
+              fontSize: 14,
               fontWeight: FontWeight.w400,
               color: Color(0xFFA5C5BE),
             ),
           ),
           style: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 12.5,
+            fontFamily: 'HelveticaNeue',
+            fontSize: 14.5,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF1A817F),
+            color: Color(0xFF263431),
           ),
           onChanged: onChanged,
           items: items.map((item) {
@@ -545,10 +546,10 @@ class _PartnerProfileDetailsScreenState
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2FAF7),
+        color: const Color(0x38839D92),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFD4EBE4),
+          color: const Color(0xFFA3B197),
           width: 1.0,
         ),
       ),
@@ -558,12 +559,12 @@ class _PartnerProfileDetailsScreenState
           Container(
             padding: const EdgeInsets.all(7),
             decoration: const BoxDecoration(
-              color: Color(0xFFD8F2EA),
+              color: Color(0xFFA3B197),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.people_outline_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 18,
             ),
           ),
@@ -575,20 +576,20 @@ class _PartnerProfileDetailsScreenState
                 Text(
                   'Your Information is safe with OBCREW',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(height: 3),
                 Text(
                   'We only use your details to verify your identity and improve your experience.',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w400,
-                    color: Color(0xFF7E9E97),
+                    color: Color(0xFF78857F),
                     height: 1.4,
                   ),
                 ),
@@ -606,11 +607,11 @@ class _PartnerProfileDetailsScreenState
       width: double.infinity,
       height: 54,
       decoration: BoxDecoration(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFFD5E24A),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.28),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.20),
             blurRadius: 14,
             offset: const Offset(0, 6),
           ),
@@ -627,17 +628,17 @@ class _PartnerProfileDetailsScreenState
                     width: 22,
                     height: 22,
                     child: CircularProgressIndicator(
-                      color: Colors.white,
+                      color: Color(0xFF2A2720),
                       strokeWidth: 2.5,
                     ),
                   )
                 : const Text(
                     'Continue',
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                       letterSpacing: 0.6,
                     ),
                   ),

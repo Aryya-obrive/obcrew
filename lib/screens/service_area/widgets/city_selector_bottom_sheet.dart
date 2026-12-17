@@ -31,7 +31,7 @@ class CitySelectorBottomSheet extends StatelessWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFCBD5E1),
+                color: const Color(0xFFA3B197),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -41,19 +41,19 @@ class CitySelectorBottomSheet extends StatelessWidget {
           const Text(
             'Select Operational Region',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 4),
           const Text(
             'Choose your active service hub to view coverage & dispatch zones.',
             style: TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 9.5,
-              color: Color(0xFF64748B),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 10.5,
+              color: Color(0xFF78857F),
             ),
           ),
           const SizedBox(height: 16),
@@ -63,12 +63,12 @@ class CitySelectorBottomSheet extends StatelessWidget {
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFFE6F5F1) : const Color(0xFFF8FAFC),
+                color: isSelected ? const Color(0x38839D92) : const Color(0xFFD0DDD4),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isSelected
-                      ? const Color(0xFF1A817F)
-                      : const Color(0xFFE2E8F0),
+                      ? const Color(0xFF2A2720)
+                      : const Color(0xFFA3B197),
                   width: isSelected ? 1.4 : 1.0,
                 ),
               ),
@@ -81,31 +81,31 @@ class CitySelectorBottomSheet extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFFE2EFEA),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0x38839D92),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
                     Icons.location_on_rounded,
                     size: 18,
-                    color: isSelected ? Colors.white : const Color(0xFF1A817F),
+                    color: isSelected ? Colors.white : const Color(0xFF2A2720),
                   ),
                 ),
                 title: Text(
                   city.displayName,
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 13,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 15,
                     fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                     color: isSelected
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFF1E293B),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0xFF263431),
                   ),
                 ),
                 trailing: isSelected
                     ? const Icon(
                         Icons.check_circle_rounded,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF2A2720),
                         size: 20,
                       )
                     : null,

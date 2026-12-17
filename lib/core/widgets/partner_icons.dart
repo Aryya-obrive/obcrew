@@ -124,7 +124,7 @@ class DriverAvatarBadge extends StatelessWidget {
   const DriverAvatarBadge({
     super.key,
     this.size = 64,
-    this.color = const Color(0xFF1A817F),
+    this.color = const Color(0xFF2A2720),
   });
 
   @override
@@ -136,7 +136,7 @@ class DriverAvatarBadge extends StatelessWidget {
         color: Colors.white,
         shape: BoxShape.circle,
         border: Border.all(
-          color: const Color(0xFFD4EBE4),
+          color: const Color(0xFFA3B197),
           width: 1.5,
         ),
       ),
@@ -239,7 +239,7 @@ class MechanicAvatarBadge extends StatelessWidget {
   const MechanicAvatarBadge({
     super.key,
     this.size = 64,
-    this.color = const Color(0xFF1A817F),
+    this.color = const Color(0xFF2A2720),
   });
 
   @override
@@ -251,7 +251,7 @@ class MechanicAvatarBadge extends StatelessWidget {
         color: Colors.white,
         shape: BoxShape.circle,
         border: Border.all(
-          color: const Color(0xFFD4EBE4),
+          color: const Color(0xFFA3B197),
           width: 1.5,
         ),
       ),

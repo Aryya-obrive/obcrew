@@ -18,7 +18,7 @@ void showInventorySuccessDialog(
             borderRadius: BorderRadius.circular(24),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x241A817F),
+                color: Color(0x242A2720),
                 blurRadius: 20,
                 offset: Offset(0, 8),
               ),
@@ -41,7 +41,7 @@ void showInventorySuccessDialog(
                     height: 44,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                     ),
                     child: const Icon(
                       Icons.check_rounded,
@@ -58,10 +58,10 @@ void showInventorySuccessDialog(
                 'Inventory Request\nSubmitted!',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   height: 1.25,
                 ),
               ),
@@ -72,9 +72,9 @@ void showInventorySuccessDialog(
                 'Your request for $itemCount spare ${itemCount == 1 ? 'part' : 'parts'} has been confirmed and forwarded to the central logistics hub.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
-                  color: Color(0xFF64748B),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
+                  color: Color(0xFF78857F),
                   height: 1.4,
                 ),
               ),
@@ -85,9 +85,9 @@ void showInventorySuccessDialog(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFBFDFB),
+                  color: const Color(0xFFD0DDD4),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2EFEA)),
+                  border: Border.all(color: const Color(0x38839D92)),
                 ),
                 child: Column(
                   children: [
@@ -97,41 +97,41 @@ void showInventorySuccessDialog(
                         const Text(
                           'Request ID',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
-                            color: Color(0xFF64748B),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            color: Color(0xFF78857F),
                           ),
                         ),
                         Text(
                           requestId,
                           style: const TextStyle(
-                            fontFamily: 'Microgramma',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                       ],
                     ),
-                    const Divider(height: 14, color: Color(0xFFE2EFEA)),
+                    const Divider(height: 14, color: Color(0x38839D92)),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: const [
                         Text(
                           'Estimated Dispatch',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
-                            color: Color(0xFF64748B),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            color: Color(0xFF78857F),
                           ),
                         ),
                         Text(
                           'Within 2 Hours',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF1A817F),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2A2720),
                           ),
                         ),
                       ],
@@ -148,8 +148,8 @@ void showInventorySuccessDialog(
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1A817F),
-                    foregroundColor: Colors.white,
+                    backgroundColor: const Color(0xFFD5E24A),
+                    foregroundColor: const Color(0xFF2A2720),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(24),
@@ -158,9 +158,9 @@ void showInventorySuccessDialog(
                   child: const Text(
                     'Done',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 12,
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: 0.3,
                     ),
                   ),

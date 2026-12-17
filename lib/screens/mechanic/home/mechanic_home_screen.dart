@@ -83,7 +83,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
       backgroundColor: AppColors.scaffoldCanvas,
       appBar: _buildAppBar(unreadCount),
       body: RefreshIndicator(
-        color: const Color(0xFF1A817F),
+        color: const Color(0xFF2A2720),
         onRefresh: () async {
           await Future.wait([
             ref
@@ -111,13 +111,13 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                 content: Text(
                   message,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 backgroundColor:
-                    isErr ? const Color(0xFFEF4444) : const Color(0xFF1A817F),
+                    isErr ? const Color(0xFFD94B45) : const Color(0xFF2A2720),
                 duration: const Duration(seconds: 2),
                 behavior: SnackBarBehavior.floating,
               ),
@@ -190,7 +190,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
         'OBCREW',
         style: TextStyle(
           fontFamily: 'Microgramma',
-          color: Color(0xFF1A817F),
+          color: Color(0xFF2A2720),
           fontWeight: FontWeight.w900,
           fontSize: 20,
           letterSpacing: 1.2,
@@ -203,7 +203,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             IconButton(
               icon: const Icon(
                 Icons.notifications_none_rounded,
-                color: Color(0xFF1F2937),
+                color: Color(0xFF263431),
                 size: 26,
               ),
               onPressed: () {
@@ -223,7 +223,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   width: 8,
                   height: 8,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFEF4444),
+                    color: Color(0xFFD94B45),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -241,15 +241,15 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F5F1),
+        color: const Color(0x38839D92),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF1A817F),
+          color: const Color(0xFF2A2720),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.12),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.12),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -261,12 +261,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             width: 38,
             height: 38,
             decoration: const BoxDecoration(
-              color: Color(0xFF1A817F),
+              color: Color(0xFFD5E24A),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.build_circle_rounded,
-              color: Colors.white,
+              color: Color(0xFF2A2720),
               size: 20,
             ),
           ),
@@ -282,16 +282,16 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1A817F),
+                          color: const Color(0xFFD5E24A),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           booking.status.displayName.toUpperCase(),
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 8,
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10,
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: Color(0xFF2A2720),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -310,10 +310,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                         child: Text(
                           'QUOTE: ₹${booking.activeQuote!.totalQuoteAmount.toStringAsFixed(0)}',
                           style: const TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 7.5,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFFB45309),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 8.5,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFFE99A35),
                           ),
                         ),
                       ),
@@ -325,9 +325,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 9,
-                          color: Color(0xFF64748B),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10,
+                          color: Color(0xFF78857F),
                         ),
                       ),
                     ),
@@ -337,10 +337,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                 Text(
                   booking.displayPickup,
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -352,8 +352,8 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
           ElevatedButton(
             onPressed: () => widget.onNavigateToTab?.call(1),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1A817F),
-              foregroundColor: Colors.white,
+              backgroundColor: const Color(0xFFD5E24A),
+              foregroundColor: const Color(0xFF2A2720),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               minimumSize: Size.zero,
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -364,9 +364,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             child: const Text(
               'VIEW',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 10,
-                fontWeight: FontWeight.w900,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
                 letterSpacing: 0.5,
               ),
             ),
@@ -410,10 +410,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                     child: Text(
                       'Good Morning, $name',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         letterSpacing: 0.1,
                       ),
                       maxLines: 1,
@@ -421,7 +421,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  const Text('👋', style: TextStyle(fontSize: 13)),
+                  const Text('👋', style: TextStyle(fontSize: 15)),
                 ],
               ),
               const SizedBox(height: 3),
@@ -432,40 +432,40 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   children: [
                     const Icon(
                       Icons.star_rounded,
-                      color: Color(0xFF10B981),
+                      color: Color(0xFF23865A),
                       size: 15,
                     ),
                     const SizedBox(width: 3),
                     Text(
                       telemetry.rating.toStringAsFixed(1),
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 5),
                       child: Text(
                         '|',
-                        style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 10),
+                        style: TextStyle(color: Color(0xFFA3B197), fontSize: 10),
                       ),
                     ),
                     Text(
                       '${telemetry.totalJobsCount} Trips',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const Padding(
                       padding: EdgeInsets.symmetric(horizontal: 5),
                       child: Text(
                         '|',
-                        style: TextStyle(color: Color(0xFFCBD5E1), fontSize: 10),
+                        style: TextStyle(color: Color(0xFFA3B197), fontSize: 10),
                       ),
                     ),
                     GestureDetector(
@@ -479,10 +479,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                       child: const Text(
                         'View Profile',
                         style: TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 9.5,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                           decoration: TextDecoration.underline,
                         ),
                       ),
@@ -502,12 +502,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(
-              color: isOnline ? AppColors.primarySoftBg : Colors.white,
+              color: isOnline ? const Color(0xFFD5E24A) : Colors.white,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isOnline
-                    ? AppColors.primary
-                    : const Color(0xFFE2E8F0),
+                    ? const Color(0xFF2A2720)
+                    : const Color(0xFFA3B197),
                 width: 1.2,
               ),
               boxShadow: [
@@ -526,8 +526,8 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   height: 7,
                   decoration: BoxDecoration(
                     color: isOnline
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFFEF4444),
+                        ? const Color(0xFF23865A)
+                        : const Color(0xFFD94B45),
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -535,12 +535,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                 Text(
                   isOnline ? 'Online' : 'Offline',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
                     color: isOnline
-                        ? const Color(0xFF1A817F)
-                        : const Color(0xFF64748B),
+                        ? const Color(0xFF2A2720)
+                        : const Color(0xFF78857F),
                   ),
                 ),
               ],
@@ -559,7 +559,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.16),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.16),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -572,23 +572,17 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             // 1. Background Banner Image covering the entire card
             Positioned.fill(
               child: Image.asset(
-                'assets/images/refer and earn.png',
+                'assets/images/Refer and gift.png',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
-                  return Image.asset(
-                    'assets/images/refer_and_earn.png',
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF1A817F), Color(0xFF0F5B59)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                        ),
-                      );
-                    },
+                  return Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
                   );
                 },
               ),
@@ -649,9 +643,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                                   child: const Text(
                                     'AD • SPONSORED',
                                     style: TextStyle(
-                                      fontFamily: 'Michroma',
-                                      fontSize: 6.8,
-                                      fontWeight: FontWeight.w800,
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 7.8,
+                                      fontWeight: FontWeight.w600,
                                       color: Color(0xFFB9F1DC),
                                       letterSpacing: 0.4,
                                     ),
@@ -662,8 +656,8 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                                   child: Text(
                                     'OBCrew Partner Perks',
                                     style: TextStyle(
-                                      fontFamily: 'Michroma',
-                                      fontSize: 7.8,
+                                      fontFamily: 'HelveticaNeue',
+                                      fontSize: 8.8,
                                       fontWeight: FontWeight.w600,
                                       color: Color(0xFFD1FAE5),
                                     ),
@@ -679,7 +673,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                             const Text(
                               'Invite Mechanics • Get ₹1,000',
                               style: TextStyle(
-                                fontFamily: 'Microgramma',
+                                fontFamily: 'HelveticaNeue',
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w900,
                                 color: Colors.white,
@@ -701,9 +695,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                             const Text(
                               'Instant cash rewards for every mechanic who joins OBCrew',
                               style: TextStyle(
-                                fontFamily: 'Michroma',
-                                fontSize: 8.0,
-                                color: Color(0xFFE2E8F0),
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 9,
+                                color: Color(0xFFA3B197),
                                 height: 1.2,
                                 shadows: [
                                   Shadow(
@@ -768,10 +762,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                                 Text(
                                   'Claim',
                                   style: TextStyle(
-                                    fontFamily: 'Microgramma',
-                                    fontSize: 8.5,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF1A817F),
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF263431),
                                     letterSpacing: 0.3,
                                   ),
                                 ),
@@ -779,7 +773,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                                 Icon(
                                   Icons.arrow_forward_ios_rounded,
                                   size: 8,
-                                  color: Color(0xFF1A817F),
+                                  color: Color(0xFF2A2720),
                                 ),
                               ],
                             ),
@@ -854,9 +848,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                         child: Text(
                           'Total Earnings',
                           style: TextStyle(
-                            fontFamily: 'Michroma',
-                            fontSize: 9.5,
-                            color: Color(0xFFD4EBE4),
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 10.5,
+                            color: Color(0xFF263431),
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -871,7 +865,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                         isPrivacyHidden
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: const Color(0xFFD4EBE4),
+                        color: const Color(0xFF2A2720),
                         size: 14,
                       ),
                     ),
@@ -884,10 +878,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   child: Text(
                     todayText,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 17,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF2A2720),
                       letterSpacing: 0.3,
                     ),
                   ),
@@ -899,9 +893,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   child: Text(
                     '$tripsCount Trips Completed',
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9,
-                      color: Color(0xFFA5DED2),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10,
+                      color: Color(0xFF263431),
                     ),
                   ),
                 ),
@@ -913,7 +907,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
           Container(
             height: 44,
             width: 1,
-            color: Colors.white.withValues(alpha: 0.2),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.22),
             margin: const EdgeInsets.symmetric(horizontal: 10),
           ),
 
@@ -927,9 +921,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                 const Text(
                   'This Week',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
-                    color: Color(0xFFD4EBE4),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF263431),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -940,10 +934,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   child: Text(
                     weekText,
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 17.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF2A2720),
                       letterSpacing: 0.2,
                     ),
                   ),
@@ -955,9 +949,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   child: Text(
                     '$weekJobsCount ${weekJobsCount == 1 ? 'Job' : 'Jobs'}',
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 9,
-                      color: Color(0xFFA5DED2),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 10,
+                      color: Color(0xFF263431),
                     ),
                   ),
                 ),
@@ -972,16 +966,16 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(13),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.22),
                 width: 1.2,
               ),
             ),
             child: const Icon(
               Icons.account_balance_wallet_rounded,
-              color: Colors.white,
+              color: Color(0xFF2A2720),
               size: 20,
             ),
           ),
@@ -1018,12 +1012,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             width: 40,
             height: 40,
             decoration: const BoxDecoration(
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.emoji_events_rounded,
-              color: Color(0xFFFBBF24),
+              color: Color(0xFFE99A35),
               size: 22,
             ),
           ),
@@ -1037,10 +1031,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                 const Text(
                   "Great going! You're on a roll.",
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1049,9 +1043,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                       ? 'Milestone target reached! Bonus unlocked.'
                       : 'Complete $remaining more ${remaining == 1 ? 'job' : 'jobs'} to earn ${milestone.bonusAmount.toInt()} extra bonus.',
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8.5,
-                    color: Color(0xFF7E9E97),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9.5,
+                    color: Color(0xFF78857F),
                     height: 1.3,
                   ),
                 ),
@@ -1068,20 +1062,20 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
               const Text(
                 'Progress',
                 style: TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 8.5,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 9.5,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF64748B),
+                  color: Color(0xFF78857F),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 '$capped/$targetTrips',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF263431),
                 ),
               ),
               const SizedBox(height: 4),
@@ -1090,11 +1084,11 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                 child: Container(
                   width: 68,
                   height: 5,
-                  color: const Color(0xFFD4EBE4),
+                  color: const Color(0xFFA3B197),
                   child: FractionallySizedBox(
                     alignment: Alignment.centerLeft,
                     widthFactor: progressRatio,
-                    child: Container(color: const Color(0xFF1A817F)),
+                    child: Container(color: const Color(0xFF2A2720)),
                   ),
                 ),
               ),
@@ -1139,10 +1133,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
         const Text(
           "Today's Overview",
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.2,
           ),
         ),
@@ -1210,12 +1204,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFE2EFEA),
+          color: const Color(0x38839D92),
           width: 1.1,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -1228,13 +1222,13 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             width: 30,
             height: 30,
             decoration: const BoxDecoration(
-              color: Color(0xFFE5F6F1),
+              color: Color(0x38839D92),
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
               size: 15,
-              color: const Color(0xFF1A817F),
+              color: const Color(0xFF2A2720),
             ),
           ),
           const SizedBox(height: 5),
@@ -1243,10 +1237,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             child: Text(
               value,
               style: const TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
               ),
             ),
           ),
@@ -1261,10 +1255,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 8,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 9,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF7E9E97),
+                    color: Color(0xFF78857F),
                     height: 1.15,
                   ),
                 ),
@@ -1281,15 +1275,15 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                 const Icon(
                   Icons.arrow_outward_rounded,
                   size: 11,
-                  color: Color(0xFF10B981),
+                  color: Color(0xFF23865A),
                 ),
                 const SizedBox(width: 2),
                 Text(
                   delta,
                   style: const TextStyle(
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF10B981),
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF23865A),
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -1330,10 +1324,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                     Text(
                       'Get Nearby\nService Requests',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         height: 1.3,
                         letterSpacing: 0.2,
                       ),
@@ -1342,9 +1336,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                     Text(
                       'Receive car & bike repair jobs in your area.',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 10,
-                        color: Color(0xFF7E9E97),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        color: Color(0xFF78857F),
                         height: 1.35,
                       ),
                     ),
@@ -1356,16 +1350,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
               Expanded(
                 flex: 4,
                 child: Image.asset(
-                  'assets/images/mechanic_hero_graphic.png',
-                  height: 90,
+                  'assets/images/mechanic_home.png',
+                  height: 100,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Image.asset(
-                      'assets/images/header_car_graphic.png',
-                      height: 90,
-                      fit: BoxFit.contain,
-                    );
-                  },
                 ),
               ),
             ],
@@ -1380,8 +1367,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
               onPressed: _handleDutyToggle,
               style: ElevatedButton.styleFrom(
                 backgroundColor:
-                    isOnline ? const Color(0xFF334155) : const Color(0xFF1A817F),
-                foregroundColor: Colors.white,
+                    isOnline ? const Color(0xFF101817) : const Color(0xFFD5E24A),
+                foregroundColor:
+                    isOnline ? Colors.white : const Color(0xFF2A2720),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -1390,9 +1378,9 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
               child: Text(
                 isOnline ? 'Go Offline' : 'Go Online',
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: 0.4,
                 ),
               ),
@@ -1468,10 +1456,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
         const Text(
           'Quick Actions',
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 14,
-            fontWeight: FontWeight.w900,
-            color: Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF2A2720),
             letterSpacing: 0.2,
           ),
         ),
@@ -1509,12 +1497,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFFDDEEE9),
+          color: const Color(0xFFA3B197),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.04),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -1532,7 +1520,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
               children: [
                 Icon(
                   icon,
-                  color: const Color(0xFF1A817F),
+                  color: const Color(0xFF2A2720),
                   size: 26,
                 ),
                 const SizedBox(height: 6),
@@ -1544,10 +1532,10 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 8.5,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 9.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF263431),
                         letterSpacing: -0.2,
                         height: 1.15,
                       ),
@@ -1579,12 +1567,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: const Color(0xFFD4EBE4),
+            color: const Color(0xFFA3B197),
             width: 1.1,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -1596,12 +1584,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
               width: 38,
               height: 38,
               decoration: const BoxDecoration(
-                color: Color(0xFFE6F5F1),
+                color: Color(0x38839D92),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.people_alt_rounded,
-                color: Color(0xFF1A817F),
+                color: Color(0xFF2A2720),
                 size: 20,
               ),
             ),
@@ -1613,19 +1601,19 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
                   const Text(
                     'Refer & Earn',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF2A2720),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'Refer other drivers and earn up to ₹ ${maxBonus.toInt()}',
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8.5,
-                      color: Color(0xFF64748B),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9.5,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                 ],
@@ -1633,7 +1621,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
             ),
             const Icon(
               Icons.chevron_right_rounded,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 20,
             ),
           ],

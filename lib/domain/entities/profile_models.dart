@@ -113,17 +113,24 @@ class PartnerProfile {
         'telemetry': telemetry.toJson(),
       };
 
+  static double parseRating(dynamic value, {double fallback = 4.8}) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim()) ?? fallback;
+    return fallback;
+  }
+
   factory PartnerProfile.fromJson(Map<String, dynamic> json) {
+    final crewProfile = json['crewProfile'] as Map<String, dynamic>?;
     return PartnerProfile(
       partnerId: json['partnerId'] as String? ?? 'OBPDRV12856',
       fullName: json['fullName'] as String? ?? 'Nikhil Pathak',
       partnerTypeLabel: json['partnerTypeLabel'] as String? ?? 'Driver Partner',
-      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
+      rating: parseRating(crewProfile?['avgRating'] ?? json['avgRating'] ?? json['rating']),
       ratingTripsCount: json['ratingTripsCount'] as int? ?? 235,
       tierLevel: json['tierLevel'] as String? ?? 'Gold',
       experienceLevel: json['experienceLevel'] as String? ?? '2+ Years',
       avatarUrl: json['avatarUrl'] as String? ?? '',
-      phoneNumber: json['phoneNumber'] as String? ?? '+91 98765 43210',
+      phoneNumber: json['phoneNumber'] as String? ?? '',
       email: json['email'] as String? ?? 'nikhil.pathak@obcrew.com',
       city: json['city'] as String? ?? '',
       bankAccountMasked: json['bankAccountMasked'] as String? ?? '•••• 2567',
@@ -149,7 +156,7 @@ class PartnerProfile {
       tierLevel: 'Gold',
       experienceLevel: '2+ Years',
       avatarUrl: '',
-      phoneNumber: '+91 98765 43210',
+      phoneNumber: '',
       email: 'nikhil.pathak@obcrew.com',
       bankAccountMasked: '•••• 2567',
       isPersonalInfoVerified: true,
@@ -199,7 +206,7 @@ class ProfileTelemetry {
     return ProfileTelemetry(
       walletBalanceText: json['walletBalanceText'] as String? ?? '114 Km',
       totalTrips: json['totalTrips'] as int? ?? 28,
-      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
+      rating: PartnerProfile.parseRating(json['avgRating'] ?? json['rating']),
       completionPercentage: json['completionPercentage'] as int? ?? 100,
     );
   }

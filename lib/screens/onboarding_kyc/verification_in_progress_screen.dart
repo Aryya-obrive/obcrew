@@ -144,7 +144,7 @@ class _VerificationInProgressScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Account Approved! Opening dashboard...'),
-              backgroundColor: Color(0xFF1A817F),
+              backgroundColor: Color(0xFF2A2720),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -173,7 +173,7 @@ class _VerificationInProgressScreenState
                   ? 'KYC Rejected: $reason'
                   : 'Some KYC documents were rejected. Please re-upload.',
             ),
-            backgroundColor: const Color(0xFFDC2626),
+            backgroundColor: const Color(0xFFD94B45),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -196,7 +196,7 @@ class _VerificationInProgressScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Status: Background check in progress.'),
-              backgroundColor: Color(0xFF1A817F),
+              backgroundColor: Color(0xFF2A2720),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -212,7 +212,7 @@ class _VerificationInProgressScreenState
               content: Text(
                 'Status: Under Review. We\'ll notify you once approved.',
               ),
-              backgroundColor: Color(0xFF1A817F),
+              backgroundColor: Color(0xFF2A2720),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -316,7 +316,7 @@ class _VerificationInProgressScreenState
     return PopScope(
       canPop: false,
       child: Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFD0DDD4),
       body: SafeArea(
         child: Stack(
           children: [
@@ -379,12 +379,13 @@ class _VerificationInProgressScreenState
         SizedBox(
           width: double.infinity,
           height: 48,
-          child: OutlinedButton(
+          child: ElevatedButton(
             onPressed:
                 _isChecking ? null : () => _checkLiveKycStatus(showFeedback: true),
-            style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.white,
-              side: const BorderSide(color: Color(0xFF1A817F), width: 1.4),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFD5E24A),
+              foregroundColor: const Color(0xFF2A2720),
+              elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -398,23 +399,23 @@ class _VerificationInProgressScreenState
                     height: 16,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                     ),
                   )
                 else
                   const Icon(
                     Icons.refresh_rounded,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     size: 18,
                   ),
                 const SizedBox(width: 8),
                 Text(
                   _isChecking ? 'Checking Status...' : 'Check Review Status',
                   style: const TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                     letterSpacing: 0.3,
                   ),
                 ),
@@ -433,10 +434,10 @@ class _VerificationInProgressScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2EFEA), width: 1.2),
+        border: Border.all(color: const Color(0x38839D92), width: 1.2),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A817F).withValues(alpha: 0.05),
+            color: const Color(0xFF2A2720).withValues(alpha: 0.05),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -458,10 +459,10 @@ class _VerificationInProgressScreenState
                     Text(
                       'Under Review',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -469,10 +470,10 @@ class _VerificationInProgressScreenState
                     Text(
                       'Estimated time: 24 - 48 hours',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 11,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1A817F),
+                        color: Color(0xFF263431),
                       ),
                     ),
                   ],
@@ -497,10 +498,10 @@ class _VerificationInProgressScreenState
           const Text(
             'What happens next?',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
               letterSpacing: 0.3,
             ),
           ),
@@ -626,8 +627,8 @@ class _VerificationInProgressScreenState
                           color: isFirst
                               ? Colors.transparent
                               : (leftLineActive
-                                    ? const Color(0xFF1A817F)
-                                    : const Color(0xFFE5E7EB)),
+                                    ? const Color(0xFF2A2720)
+                                    : const Color(0xFFA3B197)),
                         ),
                       ),
                       Expanded(
@@ -636,8 +637,8 @@ class _VerificationInProgressScreenState
                           color: isLast
                               ? Colors.transparent
                               : (rightLineActive
-                                    ? const Color(0xFF1A817F)
-                                    : const Color(0xFFE5E7EB)),
+                                    ? const Color(0xFF2A2720)
+                                    : const Color(0xFFA3B197)),
                         ),
                       ),
                     ],
@@ -649,11 +650,11 @@ class _VerificationInProgressScreenState
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: (isDone || isActive)
-                          ? const Color(0xFF1A817F)
+                          ? const Color(0xFF2A2720)
                           : Colors.white,
                       border: Border.all(
                         color: (isDone || isActive)
-                            ? const Color(0xFF1A817F)
+                            ? const Color(0xFF2A2720)
                             : const Color(0xFFD1D5DB),
                         width: 1.2,
                       ),
@@ -664,12 +665,12 @@ class _VerificationInProgressScreenState
                         : Text(
                             '$stepNumber',
                             style: TextStyle(
-                              fontFamily: 'Michroma',
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w700,
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w600,
                               color: isActive
                                   ? Colors.white
-                                  : const Color(0xFF9CA3AF),
+                                  : const Color(0xFF78857F),
                             ),
                           ),
                   ),
@@ -690,12 +691,12 @@ class _VerificationInProgressScreenState
                     maxLines: 1,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 8.5,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9.5,
                       fontWeight: FontWeight.w600,
                       color: (isDone || isActive)
-                          ? const Color(0xFF1A817F)
-                          : const Color(0xFF7E9E97),
+                          ? const Color(0xFF2A2720)
+                          : const Color(0xFF78857F),
                       letterSpacing: 0.1,
                     ),
                   ),
@@ -717,16 +718,16 @@ class _VerificationInProgressScreenState
                           maxLines: 1,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontFamily: 'Michroma',
+                            fontFamily: 'HelveticaNeue',
                             fontSize: isSubtext ? 7.5 : 8.5,
                             fontWeight: isSubtext
                                 ? FontWeight.w500
                                 : FontWeight.w600,
                             color: isSubtext
-                                ? const Color(0xFF28B79B)
+                                ? const Color(0xFF23865A)
                                 : ((isDone || isActive)
-                                      ? const Color(0xFF1A817F)
-                                      : const Color(0xFF7E9E97)),
+                                      ? const Color(0xFF2A2720)
+                                      : const Color(0xFF78857F)),
                             letterSpacing: 0.1,
                           ),
                         ),
@@ -759,7 +760,7 @@ class _VerificationInProgressScreenState
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
-          child: Icon(icon, size: 22, color: const Color(0xFF1A817F)),
+          child: Icon(icon, size: 22, color: const Color(0xFF2A2720)),
         ),
         const SizedBox(width: 14),
         // Title & Description
@@ -770,10 +771,10 @@ class _VerificationInProgressScreenState
               Text(
                 title,
                 style: const TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   letterSpacing: 0.3,
                 ),
               ),
@@ -781,10 +782,10 @@ class _VerificationInProgressScreenState
               Text(
                 description,
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
                   fontWeight: FontWeight.w400,
-                  color: Color(0xFF7E9E97),
+                  color: Color(0xFF78857F),
                   height: 1.35,
                 ),
               ),
@@ -798,7 +799,7 @@ class _VerificationInProgressScreenState
               ? Icons.check_circle_outline
               : Icons.radio_button_unchecked,
           size: 22,
-          color: isComplete ? const Color(0xFF1A817F) : const Color(0xFFCBD5E1),
+          color: isComplete ? const Color(0xFF2A2720) : const Color(0xFFA3B197),
         ),
       ],
     );
@@ -810,21 +811,21 @@ class _VerificationInProgressScreenState
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2FAF7),
+        color: const Color(0x38839D92),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFD4EBE4), width: 1.0),
+        border: Border.all(color: const Color(0xFFA3B197), width: 1.0),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(8),
             decoration: const BoxDecoration(
-              color: Color(0xFFD8F2EA),
+              color: Color(0xFFA3B197),
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.headset_mic_outlined,
-              color: Color(0xFF1A817F),
+              color: Color(0xFF2A2720),
               size: 20,
             ),
           ),
@@ -837,20 +838,20 @@ class _VerificationInProgressScreenState
                 Text(
                   'Need help with a trip?',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 SizedBox(height: 2),
                 Text(
                   'Our support team is here to help you.',
                   style: TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 9.5,
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w400,
-                    color: Color(0xFF7E9E97),
+                    color: Color(0xFF78857F),
                   ),
                 ),
               ],
@@ -864,7 +865,7 @@ class _VerificationInProgressScreenState
                   content: const Text(
                     'Connecting to OBCREW Partner Support...',
                   ),
-                  backgroundColor: const Color(0xFF1A817F),
+                  backgroundColor: const Color(0xFF2A2720),
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -884,10 +885,10 @@ class _VerificationInProgressScreenState
             child: const Text(
               'Contact Support',
               style: TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF2A2720),
               ),
             ),
           ),
@@ -912,7 +913,7 @@ class UnderReviewClockBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: const BoxDecoration(
-        color: Color(0xFFDDF5EE),
+        color: Color(0xFFD5E24A),
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
@@ -920,7 +921,7 @@ class UnderReviewClockBadge extends StatelessWidget {
         width: size * 0.70, // 38px on 54px badge
         height: size * 0.70,
         decoration: const BoxDecoration(
-          color: Color(0xFF1A817F),
+          color: Color(0xFF2A2720),
           shape: BoxShape.circle,
         ),
         child: CustomPaint(painter: _ClockHandsPainter()),

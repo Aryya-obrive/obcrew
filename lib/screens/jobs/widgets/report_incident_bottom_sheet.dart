@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../domain/entities/booking_models.dart';
 import '../../../../providers/booking_provider.dart';
@@ -9,7 +10,7 @@ Future<IncidentReportResult?> showReportIncidentBottomSheet(
   required String bookingId,
   required String bookingCode,
 }) async {
-  return await showModalBottomSheet<IncidentReportResult>(
+  return await showLiquidGlassBottomSheet<IncidentReportResult>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.white,
@@ -66,9 +67,9 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
             content: Text(
               result?.message ??
                   'Incident report submitted. Admin will review within 24-48 hours.',
-              style: const TextStyle(fontFamily: 'Michroma', fontSize: 10),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
             ),
-            backgroundColor: const Color(0xFF1A817F),
+            backgroundColor: const Color(0xFF2A2720),
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
@@ -82,7 +83,7 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.message),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: const Color(0xFFD94B45),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -93,7 +94,7 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to submit incident report: $e'),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: const Color(0xFFD94B45),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -127,7 +128,7 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD4EBE4),
+                  color: const Color(0xFFA3B197),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -142,10 +143,10 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
                   child: Text(
                     'Report Incident (${widget.bookingCode})',
                     style: const TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFFDC2626),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFD94B45),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -153,7 +154,7 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded,
-                      color: Color(0xFF64748B), size: 20),
+                      color: Color(0xFF78857F), size: 20),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -164,22 +165,22 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: const Color(0x38839D92),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFA3B197)),
               ),
               child: const Row(
                 children: [
                   Icon(Icons.shield_outlined,
-                      color: Color(0xFF1A817F), size: 18),
+                      color: Color(0xFF2A2720), size: 18),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Your report goes directly to the safety team and is reviewed within 24–48 hours.',
                       style: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9.5,
-                        color: Color(0xFF475569),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10.5,
+                        color: Color(0xFF78857F),
                         height: 1.3,
                       ),
                     ),
@@ -192,10 +193,10 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
             const Text(
               'Incident Category',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1E293B),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
               ),
             ),
             const SizedBox(height: 8),
@@ -205,25 +206,25 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFD4EBE4)),
-                color: const Color(0xFFF8FAFC),
+                border: Border.all(color: const Color(0xFFA3B197)),
+                color: const Color(0xFFD0DDD4),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<IncidentType>(
                   value: _selectedType,
                   isExpanded: true,
                   icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFF1A817F)),
+                      color: Color(0xFF2A2720)),
                   items: IncidentType.values.map((type) {
                     return DropdownMenuItem<IncidentType>(
                       value: type,
                       child: Text(
                         type.displayName,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 11,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
+                          color: Color(0xFF263431),
                         ),
                       ),
                     );
@@ -239,10 +240,10 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
             const Text(
               'Description of Incident',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 11.5,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1E293B),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
               ),
             ),
             const SizedBox(height: 8),
@@ -256,24 +257,24 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
                 }
                 return null;
               },
-              style: const TextStyle(fontFamily: 'Michroma', fontSize: 11),
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
               decoration: InputDecoration(
                 hintText:
                     'Provide exact details of what occurred, time, and safety or payment dispute specifics...',
                 hintStyle: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 10,
-                  color: Color(0xFF94A3B8),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
+                  color: Color(0xFF78857F),
                 ),
                 contentPadding: const EdgeInsets.all(14),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFD4EBE4)),
+                  borderSide: const BorderSide(color: Color(0xFFA3B197)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide:
-                      const BorderSide(color: Color(0xFF1A817F), width: 1.5),
+                      const BorderSide(color: Color(0xFF2A2720), width: 1.5),
                 ),
               ),
             ),
@@ -286,7 +287,7 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
               child: ElevatedButton(
                 onPressed: _isSubmitting ? null : _submitReport,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFDC2626),
+                  backgroundColor: const Color(0xFFD94B45),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -305,9 +306,9 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
                     : const Text(
                         'SUBMIT INCIDENT REPORT',
                         style: TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                         ),
                       ),

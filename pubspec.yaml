@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.2.7+13
+version: 1.2.9+15
 
 environment:
   sdk: ^3.13.1
@@ -99,18 +99,46 @@ flutter:
     - family: Microgramma
       fonts:
         - asset: assets/fonts/Microgramma-D-Bold-Extended.ttf
-    - family: MicrogrammaRegular
+    - family: HelveticaNeue
       fonts:
-        - asset: assets/fonts/Michroma.ttf
-    - family: Michroma
-      fonts:
-        - asset: assets/fonts/Michroma.ttf
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueThin.otf
+          weight: 100
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueUltraLight.otf
+          weight: 200
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueLight.otf
+          weight: 300
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueLightItalic.otf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueRoman.otf
+          weight: 400
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueItalic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueMedium.otf
+          weight: 500
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueMediumItalic.otf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueMedium.otf
+          weight: 600
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueBold.otf
+          weight: 700
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueBoldItalic.otf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueHeavy.otf
+          weight: 800
+        - asset: assets/fonts/helvetica-neue-5/HelveticaNeueBlack.otf
+          weight: 900
 
 flutter_launcher_icons:
   android: "ic_launcher"
   ios: true
-  image_path: "assets/images/obcrew_main_app_icon.png"
+  image_path: "assets/app logo/obcrew_app_icon.png"
+  adaptive_icon_background: "#101817"
+  adaptive_icon_foreground: "assets/app logo/obcrew_app_icon.png"
   min_sdk_android: 21
   web:
     generate: true
-    image_path: "assets/images/obcrew_main_app_icon.png"
+    image_path: "assets/app logo/obcrew_app_icon.png"

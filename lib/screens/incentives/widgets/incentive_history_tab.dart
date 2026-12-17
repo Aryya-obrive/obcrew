@@ -16,15 +16,15 @@ class IncentiveHistoryTab extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Column(
           children: const [
-            Icon(Icons.history_rounded, size: 36, color: Color(0xFF94A3B8)),
+            Icon(Icons.history_rounded, size: 36, color: Color(0xFF78857F)),
             SizedBox(height: 12),
             Text(
               'No incentive history yet',
               style: TextStyle(
-                fontFamily: 'Microgramma',
-                fontSize: 13,
+                fontFamily: 'HelveticaNeue',
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF475569),
+                color: Color(0xFF78857F),
               ),
             ),
           ],
@@ -41,12 +41,12 @@ class IncentiveHistoryTab extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFE2EFEA),
+              color: const Color(0x38839D92),
               width: 1.1,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF1A817F).withValues(alpha: 0.03),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.03),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -58,12 +58,12 @@ class IncentiveHistoryTab extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: const BoxDecoration(
-                  color: Color(0xFFE6F5F1),
+                  color: Color(0x38839D92),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.check_circle_outline_rounded,
-                  color: Color(0xFF1A817F),
+                  color: Color(0xFF2A2720),
                   size: 20,
                 ),
               ),
@@ -75,19 +75,19 @@ class IncentiveHistoryTab extends StatelessWidget {
                     Text(
                       item.title,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       item.date,
                       style: const TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 9,
-                        color: Color(0xFF94A3B8),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 10,
+                        color: Color(0xFF78857F),
                       ),
                     ),
                   ],
@@ -102,10 +102,10 @@ class IncentiveHistoryTab extends StatelessWidget {
                 child: Text(
                   item.formattedAmount,
                   style: const TextStyle(
-                    fontFamily: 'Michroma',
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF15803D),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF23865A),
                   ),
                 ),
               ),

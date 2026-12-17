@@ -93,10 +93,10 @@ class _Step1CustomerVehicleViewState
           const Text(
             'Customer Details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
               letterSpacing: 0.2,
             ),
           ),
@@ -111,25 +111,25 @@ class _Step1CustomerVehicleViewState
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
+                    border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
                   ),
                   child: TextField(
                     controller: _searchController,
                     style: const TextStyle(
-                      fontFamily: 'Michroma',
-                      fontSize: 10.5,
-                      color: Color(0xFF1A817F),
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11.5,
+                      color: Color(0xFF263431),
                     ),
                     decoration: const InputDecoration(
                       hintText: 'Search customer by name or number',
                       hintStyle: TextStyle(
-                        fontFamily: 'Michroma',
-                        fontSize: 10,
-                        color: Color(0xFF94A3B8),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        color: Color(0xFF78857F),
                       ),
                       prefixIcon: Icon(
                         Icons.search_rounded,
-                        color: Color(0xFF94A3B8),
+                        color: Color(0xFF78857F),
                         size: 20,
                       ),
                       border: InputBorder.none,
@@ -145,20 +145,20 @@ class _Step1CustomerVehicleViewState
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
+                  border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
                 ),
                 child: IconButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Vehicle / Number Plate scanner opened'),
-                        backgroundColor: Color(0xFF1A817F),
+                        backgroundColor: Color(0xFF2A2720),
                       ),
                     );
                   },
                   icon: const Icon(
                     Icons.qr_code_scanner_rounded,
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     size: 22,
                   ),
                 ),
@@ -174,12 +174,12 @@ class _Step1CustomerVehicleViewState
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFF1A817F).withValues(alpha: 0.35),
+                color: const Color(0xFF2A2720).withValues(alpha: 0.35),
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF1A817F).withValues(alpha: 0.04),
+                  color: const Color(0xFF2A2720).withValues(alpha: 0.04),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -191,12 +191,12 @@ class _Step1CustomerVehicleViewState
                   width: 42,
                   height: 42,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF1A817F),
+                    color: Color(0xFF2A2720),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.emoji_events_rounded,
-                    color: Color(0xFFFBBF24),
+                    color: Color(0xFFE99A35),
                     size: 22,
                   ),
                 ),
@@ -208,19 +208,19 @@ class _Step1CustomerVehicleViewState
                       Text(
                         selectedCustomer.name,
                         style: const TextStyle(
-                          fontFamily: 'Microgramma',
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFF1A817F),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         selectedCustomer.phoneNumber,
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 9.5,
-                          color: Color(0xFF64748B),
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
+                          color: Color(0xFF78857F),
                         ),
                       ),
                     ],
@@ -229,15 +229,15 @@ class _Step1CustomerVehicleViewState
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1A817F),
+                    color: const Color(0xFF2A2720),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
                     'Select',
                     style: TextStyle(
-                      fontFamily: 'Microgramma',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
                       color: Colors.white,
                     ),
                   ),
@@ -251,10 +251,10 @@ class _Step1CustomerVehicleViewState
           const Text(
             'Vehicle Details',
             style: TextStyle(
-              fontFamily: 'Microgramma',
-              fontSize: 14,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A817F),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF2A2720),
               letterSpacing: 0.2,
             ),
           ),
@@ -305,7 +305,7 @@ class _Step1CustomerVehicleViewState
 
           // Brand Dropdown
           if (_isLoadingDropdowns)
-            const Center(child: CircularProgressIndicator(color: Color(0xFF1A817F)))
+            const Center(child: CircularProgressIndicator(color: Color(0xFF2A2720)))
           else ...[
             _buildDropdown(
               value: _brands.contains(vehicle.brand) ? vehicle.brand : _brands.firstOrNull,
@@ -395,7 +395,7 @@ class _Step1CustomerVehicleViewState
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
                       content: Text('Please enter a vehicle number'),
-                      backgroundColor: Color(0xFFEF4444),
+                      backgroundColor: Color(0xFFD94B45),
                     ),
                   );
                   return;
@@ -403,8 +403,8 @@ class _Step1CustomerVehicleViewState
                 widget.onNext();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1A817F),
-                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFD5E24A),
+                foregroundColor: const Color(0xFF2A2720),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -413,10 +413,10 @@ class _Step1CustomerVehicleViewState
               child: const Text(
                 'Next',
                 style: TextStyle(
-                  fontFamily: 'Microgramma',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF2A2720),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -438,10 +438,10 @@ class _Step1CustomerVehicleViewState
       child: Container(
         height: 44,
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF1A817F) : Colors.white,
+          color: isSelected ? const Color(0xFF2A2720) : Colors.white,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: const Color(0xFF1A817F),
+            color: const Color(0xFF2A2720),
             width: 1.2,
           ),
         ),
@@ -449,10 +449,10 @@ class _Step1CustomerVehicleViewState
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: 'Microgramma',
-            fontSize: 12,
-            fontWeight: FontWeight.w800,
-            color: isSelected ? Colors.white : const Color(0xFF1A817F),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: isSelected ? Colors.white : const Color(0xFF2A2720),
           ),
         ),
       ),
@@ -471,7 +471,7 @@ class _Step1CustomerVehicleViewState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
+        border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
@@ -481,16 +481,16 @@ class _Step1CustomerVehicleViewState
         textCapitalization: textCapitalization,
         onChanged: onChanged,
         style: const TextStyle(
-          fontFamily: 'Michroma',
-          fontSize: 11,
-          color: Color(0xFF1A817F),
+          fontFamily: 'HelveticaNeue',
+          fontSize: 12,
+          color: Color(0xFF263431),
         ),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: const TextStyle(
-            fontFamily: 'Michroma',
-            fontSize: 10,
-            color: Color(0xFF94A3B8),
+            fontFamily: 'HelveticaNeue',
+            fontSize: 11,
+            color: Color(0xFF78857F),
           ),
           border: InputBorder.none,
           isDense: true,
@@ -510,7 +510,7 @@ class _Step1CustomerVehicleViewState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
+        border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
@@ -520,22 +520,22 @@ class _Step1CustomerVehicleViewState
           hint: Text(
             hint,
             style: const TextStyle(
-              fontFamily: 'Michroma',
-              fontSize: 10,
-              color: Color(0xFF94A3B8),
+              fontFamily: 'HelveticaNeue',
+              fontSize: 11,
+              color: Color(0xFF78857F),
             ),
           ),
           isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF64748B)),
+          icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF78857F)),
           items: items.map((it) {
             return DropdownMenuItem(
               value: it,
               child: Text(
                 it,
                 style: const TextStyle(
-                  fontFamily: 'Michroma',
-                  fontSize: 11,
-                  color: Color(0xFF1A817F),
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 12,
+                  color: Color(0xFF263431),
                 ),
               ),
             );

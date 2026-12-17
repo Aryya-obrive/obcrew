@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../../../../domain/entities/billing/billed_item.dart';
 import '../../../../../domain/entities/billing/catalog_item.dart';
 import '../widgets/quantity_stepper.dart';
@@ -21,7 +22,7 @@ class AddServiceModal extends StatefulWidget {
     required ValueChanged<BilledItem> onAdd,
     VoidCallback? onAddMore,
   }) {
-    return showModalBottomSheet(
+    return showLiquidGlassBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.white,
@@ -117,10 +118,10 @@ class _AddServiceModalState extends State<AddServiceModal> {
                 const Text(
                   'Add Service Item',
                   style: TextStyle(
-                    fontFamily: 'Microgramma',
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A817F),
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF2A2720),
                   ),
                 ),
                 GestureDetector(
@@ -129,12 +130,12 @@ class _AddServiceModalState extends State<AddServiceModal> {
                     padding: const EdgeInsets.all(4),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFEF4444), width: 1.5),
+                      border: Border.all(color: const Color(0xFFD94B45), width: 1.5),
                     ),
                     child: const Icon(
                       Icons.close,
                       size: 14,
-                      color: Color(0xFFEF4444),
+                      color: Color(0xFFD94B45),
                     ),
                   ),
                 ),
@@ -162,7 +163,7 @@ class _AddServiceModalState extends State<AddServiceModal> {
                     ),
                     child: const Icon(
                       Icons.verified_rounded,
-                      color: Color(0xFF1A817F),
+                      color: Color(0xFF2A2720),
                       size: 20,
                     ),
                   ),
@@ -171,10 +172,10 @@ class _AddServiceModalState extends State<AddServiceModal> {
                     child: Text(
                       widget.item.name,
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -191,9 +192,9 @@ class _AddServiceModalState extends State<AddServiceModal> {
             TextField(
               controller: _nameController,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 11,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12,
+                color: Color(0xFF263431),
               ),
               decoration: _inputDecoration(),
             ),
@@ -206,9 +207,9 @@ class _AddServiceModalState extends State<AddServiceModal> {
               controller: _descController,
               maxLines: 3,
               style: const TextStyle(
-                fontFamily: 'Michroma',
-                fontSize: 11,
-                color: Color(0xFF1A817F),
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12,
+                color: Color(0xFF263431),
               ),
               decoration: _inputDecoration(),
             ),
@@ -228,10 +229,10 @@ class _AddServiceModalState extends State<AddServiceModal> {
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setState(() {}),
                         style: const TextStyle(
-                          fontFamily: 'Michroma',
-                          fontSize: 12,
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A817F),
+                          color: Color(0xFF2A2720),
                         ),
                         decoration: _inputDecoration(),
                       ),
@@ -269,33 +270,33 @@ class _AddServiceModalState extends State<AddServiceModal> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
+                border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
               ),
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<double>(
                   value: _discountPercent,
                   isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF64748B)),
+                  icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF78857F)),
                   items: const [
                     DropdownMenuItem(
                       value: 0.0,
-                      child: Text('0%', style: TextStyle(fontFamily: 'Michroma', fontSize: 11)),
+                      child: Text('0%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
                     ),
                     DropdownMenuItem(
                       value: 5.0,
-                      child: Text('5%', style: TextStyle(fontFamily: 'Michroma', fontSize: 11)),
+                      child: Text('5%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
                     ),
                     DropdownMenuItem(
                       value: 10.0,
-                      child: Text('10%', style: TextStyle(fontFamily: 'Michroma', fontSize: 11)),
+                      child: Text('10%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
                     ),
                     DropdownMenuItem(
                       value: 15.0,
-                      child: Text('15%', style: TextStyle(fontFamily: 'Michroma', fontSize: 11)),
+                      child: Text('15%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
                     ),
                     DropdownMenuItem(
                       value: 20.0,
-                      child: Text('20%', style: TextStyle(fontFamily: 'Michroma', fontSize: 11)),
+                      child: Text('20%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
                     ),
                   ],
                   onChanged: (val) {
@@ -325,7 +326,7 @@ class _AddServiceModalState extends State<AddServiceModal> {
                     },
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      side: const BorderSide(color: Color(0xFF1A817F), width: 1.2),
+                      side: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -333,10 +334,10 @@ class _AddServiceModalState extends State<AddServiceModal> {
                     child: const Text(
                       'Add More Service',
                       style: TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A817F),
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                   ),
@@ -351,8 +352,8 @@ class _AddServiceModalState extends State<AddServiceModal> {
                     },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      backgroundColor: const Color(0xFF1A817F),
-                      foregroundColor: Colors.white,
+                      backgroundColor: const Color(0xFFD5E24A),
+                      foregroundColor: const Color(0xFF2A2720),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -360,10 +361,10 @@ class _AddServiceModalState extends State<AddServiceModal> {
                     child: Text(
                       'Total - ${_computedTotal.round()} Rs',
                       style: const TextStyle(
-                        fontFamily: 'Microgramma',
-                        fontSize: 11,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
                     ),
                   ),
@@ -380,10 +381,10 @@ class _AddServiceModalState extends State<AddServiceModal> {
     return Text(
       label,
       style: const TextStyle(
-        fontFamily: 'Michroma',
-        fontSize: 10,
+        fontFamily: 'HelveticaNeue',
+        fontSize: 11,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF1A817F),
+        color: Color(0xFF263431),
       ),
     );
   }
@@ -395,15 +396,15 @@ class _AddServiceModalState extends State<AddServiceModal> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.1),
+        borderSide: const BorderSide(color: Color(0xFFA3B197), width: 1.1),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFCBD5E1), width: 1.1),
+        borderSide: const BorderSide(color: Color(0xFFA3B197), width: 1.1),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF1A817F), width: 1.5),
+        borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
       ),
     );
   }
