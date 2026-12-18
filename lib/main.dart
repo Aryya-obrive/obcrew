@@ -117,27 +117,41 @@ class OBCrewApp extends StatelessWidget {
           foregroundColor: AppColors.textPrimary,
         ),
         cardTheme: CardThemeData(
-          color: Colors.white,
+          color: Colors.white.withValues(alpha: 0.82),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: const BorderSide(color: AppColors.cardBorder, width: 1),
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(
+              color: AppColors.frostedCardBorder,
+              width: 1.1,
+            ),
           ),
         ),
         dialogTheme: DialogThemeData(
-          backgroundColor: Colors.white,
+          backgroundColor: Colors.white.withValues(alpha: 0.92),
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(
+              color: AppColors.frostedCardBorder,
+              width: 1.2,
+            ),
           ),
         ),
         bottomSheetTheme: const BottomSheetThemeData(
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
+        ),
+        splashFactory: InkSparkle.splashFactory,
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: _ObcrewPageTransitionsBuilder(),
+            TargetPlatform.iOS: _ObcrewPageTransitionsBuilder(),
+          },
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
@@ -145,6 +159,7 @@ class OBCrewApp extends StatelessWidget {
             foregroundColor: AppColors.brandTeal,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
+            overlayColor: AppColors.brandTeal.withValues(alpha: 0.14),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
             ),
@@ -183,6 +198,7 @@ class OBCrewApp extends StatelessWidget {
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.brandTeal,
+            overlayColor: AppColors.brandTeal.withValues(alpha: 0.10),
             side: const BorderSide(color: AppColors.brandTeal, width: 1.3),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
@@ -192,6 +208,12 @@ class OBCrewApp extends StatelessWidget {
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
             foregroundColor: AppColors.brandTeal,
+            overlayColor: AppColors.brandLime.withValues(alpha: 0.22),
+          ),
+        ),
+        iconButtonTheme: IconButtonThemeData(
+          style: IconButton.styleFrom(
+            overlayColor: AppColors.brandTeal.withValues(alpha: 0.10),
           ),
         ),
         snackBarTheme: SnackBarThemeData(
@@ -203,6 +225,43 @@ class OBCrewApp extends StatelessWidget {
         ),
       ),
       home: home ?? const SplashScreen(),
+    );
+  }
+}
+
+/// Smooth directional glide + fade route transition for pushed screens.
+class _ObcrewPageTransitionsBuilder extends PageTransitionsBuilder {
+  const _ObcrewPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final isReversed = animation.status == AnimationStatus.reverse;
+    final curve = isReversed ? Curves.easeInCubic : Curves.easeOutCubic;
+    final curved = CurvedAnimation(parent: animation, curve: curve);
+    final slide = Tween<Offset>(
+      begin: const Offset(0.06, 0.0),
+      end: Offset.zero,
+    ).animate(curved);
+
+    final exitFade = Tween<double>(begin: 1.0, end: 0.92).animate(
+      CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOut),
+    );
+
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: slide,
+        child: FadeTransition(
+          opacity: exitFade,
+          child: child,
+        ),
+      ),
     );
   }
 }

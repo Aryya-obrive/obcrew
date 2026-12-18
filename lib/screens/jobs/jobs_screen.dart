@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../core/widgets/obcrew_loading_view.dart';
 import '../../core/utils/map_navigation_helper.dart';
 import '../../domain/entities/booking_models.dart';
@@ -302,9 +303,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         style: TextStyle(
           fontFamily: 'HelveticaNeue',
           color: Color(0xFF263431),
-          fontWeight: FontWeight.w900,
-          fontSize: 18,
-          letterSpacing: 0.5,
+          fontWeight: FontWeight.w500,
+          fontSize: 19,
+          letterSpacing: 0.3,
         ),
       ),
       actions: [
@@ -344,7 +345,12 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       onRefresh: () => ref.read(myBookingsProvider.notifier).refresh(),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          obcrewNavBottomPadding(context),
+        ),
         child: Column(
           children: [
             // Error state
@@ -428,7 +434,12 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   Widget _buildActiveJobView(BookingItem booking, bool isDriver) {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        obcrewNavBottomPadding(context),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -623,18 +634,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x38839D92), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [
@@ -915,11 +915,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0x38839D92),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
-      ),
+      decoration: AppColors.frostedDecoration(radius: 18),
       child: Row(
         children: [
           Container(
@@ -1224,6 +1220,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           ),
         ),
         style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
           side: const BorderSide(color: Color(0xFFD94B45), width: 1.2),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         ),
@@ -1241,19 +1238,20 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           bookingId: booking.id,
           bookingCode: booking.shortId,
         ),
-        icon: const Icon(Icons.flag_outlined, size: 17, color: Color(0xFFE99A35)),
+        icon: const Icon(Icons.flag_outlined, size: 17, color: Color(0xFFB45309)),
         label: const Text(
           'REPORT ISSUE',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: Color(0xFFE99A35),
+            color: Color(0xFFB45309),
             letterSpacing: 0.4,
           ),
         ),
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFE99A35), width: 1.1),
+          backgroundColor: Colors.white,
+          side: const BorderSide(color: Color(0xFFD97706), width: 1.1),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         ),
       ),

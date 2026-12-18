@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/location_permission_helper.dart';
+import '../../core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../data/services/job_alert_sound_service.dart';
 import '../../domain/entities/booking_models.dart';
@@ -168,14 +170,19 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       },
       child: Scaffold(
         extendBody: true,
-        body: IndexedStack(
-          index: _currentIndex.clamp(0, screens.length - 1),
-          children: screens,
+        body: ObcrewNavScope(
+          hasBottomNav: true,
+          child: _ObcrewAnimatedTabHost(
+            currentIndex: _currentIndex.clamp(0, screens.length - 1),
+            children: screens,
+          ),
         ),
         bottomNavigationBar: ObcrewBottomNav(
           currentIndex: _currentIndex.clamp(0, screens.length - 1),
           partnerType: widget.partnerType,
           onTap: (index) {
+            if (index == _currentIndex) return;
+            HapticFeedback.selectionClick();
             setState(() {
               _currentIndex = index;
             });
@@ -297,5 +304,115 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         },
       ),
     ];
+  }
+}
+
+/// Preserves scroll/provider state across all tabs while smoothly cross-fading
+/// and directionally gliding when switching between tabs.
+class _ObcrewAnimatedTabHost extends StatefulWidget {
+  final int currentIndex;
+  final List<Widget> children;
+
+  const _ObcrewAnimatedTabHost({
+    required this.currentIndex,
+    required this.children,
+  });
+
+  @override
+  State<_ObcrewAnimatedTabHost> createState() => _ObcrewAnimatedTabHostState();
+}
+
+class _ObcrewAnimatedTabHostState extends State<_ObcrewAnimatedTabHost>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late int _activeIndex;
+  late int _previousIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _activeIndex = widget.currentIndex;
+    _previousIndex = widget.currentIndex;
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 240),
+      value: 1.0,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant _ObcrewAnimatedTabHost oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.currentIndex != _activeIndex) {
+      _previousIndex = _activeIndex;
+      _activeIndex = widget.currentIndex;
+      _controller.forward(from: 0.0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final direction = _activeIndex >= _previousIndex ? 1.0 : -1.0;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = Curves.easeOutCubic.transform(_controller.value);
+        final isTransitioning = _controller.isAnimating &&
+            _previousIndex != _activeIndex &&
+            _previousIndex >= 0 &&
+            _previousIndex < widget.children.length;
+
+        return Stack(
+          fit: StackFit.expand,
+          children: List.generate(widget.children.length, (i) {
+            final isActive = i == _activeIndex;
+            final isExiting = isTransitioning && i == _previousIndex;
+
+            if (!isActive && !isExiting) {
+              return Offstage(
+                offstage: true,
+                child: TickerMode(
+                  enabled: false,
+                  child: widget.children[i],
+                ),
+              );
+            }
+
+            if (isExiting) {
+              final exitOpacity = (1.0 - t * 1.4).clamp(0.0, 1.0);
+              return IgnorePointer(
+                child: Opacity(
+                  opacity: exitOpacity,
+                  child: Transform.translate(
+                    offset: Offset(-12.0 * direction * t, 0),
+                    child: widget.children[i],
+                  ),
+                ),
+              );
+            }
+
+            final enterOpacity =
+                isTransitioning ? t.clamp(0.0, 1.0) : 1.0;
+            final enterDx =
+                isTransitioning ? (1.0 - t) * 16.0 * direction : 0.0;
+
+            return Opacity(
+              opacity: enterOpacity,
+              child: Transform.translate(
+                offset: Offset(enterDx, 0),
+                child: widget.children[i],
+              ),
+            );
+          }),
+        );
+      },
+    );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/user_avatar.dart';
 import '../../../../../domain/entities/billing/billed_item.dart';
 import '../../../../../domain/entities/billing/payment_method.dart';
@@ -424,18 +425,7 @@ class Step3ReviewCreateView extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x38839D92), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: child,
     );
   }

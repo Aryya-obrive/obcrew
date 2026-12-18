@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/obcrew_pressable.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/services/receipt_service.dart';
 import '../../domain/entities/partner_type.dart';
@@ -244,8 +245,8 @@ class TripCompletedScreen extends ConsumerWidget {
                   ),
                 )
               : Image.asset(
-                  'assets/images/header_car_graphic.png',
-                  height: 95,
+                  'assets/images/driver_trip_complete.png',
+                  height: 112,
                   fit: BoxFit.contain,
                 ),
         ),
@@ -258,21 +259,7 @@ class TripCompletedScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0x38839D92),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final mapBoxSize = (constraints.maxWidth * 0.21).clamp(58.0, 78.0);
@@ -619,21 +606,7 @@ class TripCompletedScreen extends ConsumerWidget {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: const Color(0x38839D92),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
+          decoration: AppColors.frostedDecoration(radius: 20),
           child: Row(
             children: [
               if (_isMechanic) ...[
@@ -741,21 +714,7 @@ class TripCompletedScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0x38839D92),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1023,23 +982,12 @@ class TripCompletedScreen extends ConsumerWidget {
     required String label,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return ObcrewPressable(
       onTap: onTap,
       child: Container(
         width: 72,
         height: 72,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x38839D92), width: 1.1),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2A2720).withValues(alpha: 0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppColors.frostedDecoration(radius: 18),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -1067,11 +1015,7 @@ class TripCompletedScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFB8E3D7), width: 1.1),
-      ),
+      decoration: AppColors.frostedDecoration(radius: 18),
       child: Row(
         children: [
           Container(

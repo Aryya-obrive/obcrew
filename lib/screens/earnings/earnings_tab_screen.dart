@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../data/services/receipt_service.dart';
 import '../../domain/entities/earnings_models.dart';
 import '../../domain/entities/partner_type.dart';
@@ -521,7 +522,12 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            8,
+            16,
+            obcrewNavBottomPadding(context),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -569,9 +575,9 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
         style: TextStyle(
           fontFamily: 'HelveticaNeue',
           color: Color(0xFF263431),
-          fontWeight: FontWeight.w900,
-          fontSize: 18,
-          letterSpacing: 0.5,
+          fontWeight: FontWeight.w500,
+          fontSize: 19,
+          letterSpacing: 0.3,
         ),
       ),
       actions: [
@@ -778,21 +784,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0x38839D92),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: Column(
         children: [
           // Segmented Time Period Selector
@@ -904,14 +896,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0x38839D92),
-                width: 1.2,
-              ),
-            ),
+            decoration: AppColors.frostedDecoration(radius: 20),
             child: const Column(
               children: [
                 Icon(
@@ -945,21 +930,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
         else
           Container(
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0x38839D92),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
+            decoration: AppColors.frostedDecoration(radius: 20),
             child: Column(
               children: transactions.asMap().entries.map((entry) {
                 final idx = entry.key;

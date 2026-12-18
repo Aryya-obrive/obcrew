@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/obcrew_bottom_nav.dart';
 import '../../../core/widgets/obcrew_loading_view.dart';
+import '../../../core/widgets/obcrew_pressable.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../data/services/quote_persistence_service.dart';
 import '../../../domain/entities/billing/invoice_model.dart';
@@ -171,10 +173,10 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
           'Billing',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
+            fontSize: 19,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF263431),
+            letterSpacing: 0.3,
           ),
         ),
         centerTitle: true,
@@ -345,9 +347,11 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                       physics: const AlwaysScrollableScrollPhysics(
                         parent: BouncingScrollPhysics(),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
+                      padding: EdgeInsets.fromLTRB(
+                        16,
+                        14,
+                        16,
+                        obcrewNavBottomPadding(context),
                       ),
                       child: Column(
                         children: [
@@ -378,14 +382,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                         // ── Support Footer Card: "Need help with a trip?" ───
                         Container(
                           padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF0FDF4),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: const Color(0x38839D92),
-                              width: 1.1,
-                            ),
-                          ),
+                          decoration: AppColors.frostedDecoration(radius: 18),
                           child: Row(
                             children: [
                               Container(
@@ -550,12 +547,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.cardBorder, width: 1.1),
-          boxShadow: AppColors.subtleCardShadow,
-        ),
+        decoration: AppColors.frostedDecoration(radius: 18),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -652,7 +644,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
   }
 
   Widget _buildInvoiceCard(InvoiceModel inv) {
-    return InkWell(
+    return ObcrewPressable(
       onTap: () {
         Navigator.push(
           context,
@@ -661,22 +653,10 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
           ),
         );
       },
-      borderRadius: BorderRadius.circular(16),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x38839D92), width: 1.1),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppColors.frostedDecoration(radius: 18),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

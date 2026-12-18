@@ -27,6 +27,54 @@ class AppColors {
   static const Color cardBg = Color(0xFFFFFFFF);
   static const Color cardBgSelected = Color(0x38839D92);
 
+  // Frosted Sage-Glass Surface Tokens (Home & App-Wide Cards)
+  static const Color frostedCardStart = Color(0xB8FFFFFF); // white @ 0.72
+  static const Color frostedCardEnd = Color(0xDBEAF2EF); // #EAF2EF @ 0.86
+  static const Color frostedCardBorder = Color(0xD6FFFFFF); // white @ 0.84
+  static const Color frostedFieldFill = Color(0xA6FFFFFF); // white @ 0.65
+  static const Color frostedDivider = Color(0x52839D92); // #839D92 @ 0.32
+
+  /// Canonical sage-frosted card decoration matching the Home dashboard.
+  static BoxDecoration frostedDecoration({
+    double radius = 20,
+    bool selected = false,
+    double startAlpha = 0.72,
+    double endAlpha = 0.86,
+    Color? borderColor,
+    double? borderWidth,
+  }) {
+    return BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: selected
+            ? [
+                brandLime.withValues(alpha: 0.22),
+                Colors.white.withValues(alpha: 0.84),
+              ]
+            : [
+                Colors.white.withValues(alpha: startAlpha),
+                const Color(0xFFEAF2EF).withValues(alpha: endAlpha),
+              ],
+      ),
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: borderColor ??
+            (selected
+                ? brandTeal
+                : Colors.white.withValues(alpha: 0.84)),
+        width: borderWidth ?? (selected ? 1.6 : 1.1),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: textPrimary.withValues(alpha: selected ? 0.10 : 0.06),
+          blurRadius: selected ? 18 : 16,
+          offset: const Offset(0, 6),
+        ),
+      ],
+    );
+  }
+
   // Semantic Status Colors
   static const Color success = Color(0xFF23865A);
   static const Color warning = Color(0xFFE99A35);

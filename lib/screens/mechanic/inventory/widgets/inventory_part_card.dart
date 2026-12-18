@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/mechanic/inventory_request_item.dart';
 
 class InventoryPartCard extends StatelessWidget {
@@ -23,22 +24,9 @@ class InventoryPartCard extends StatelessWidget {
       duration: const Duration(milliseconds: 200),
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFF6FBF9) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isSelected
-              ? const Color(0xFF2A2720)
-              : const Color(0x38839D92),
-          width: isSelected ? 1.5 : 1.1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: isSelected ? 0.06 : 0.03),
-            blurRadius: isSelected ? 8 : 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+      decoration: AppColors.frostedDecoration(
+        radius: 18,
+        selected: isSelected,
       ),
       child: Column(
         children: [

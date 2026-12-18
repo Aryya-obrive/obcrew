@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../domain/entities/auth/auth_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../domain/entities/profile_models.dart';
+import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/duty_provider.dart';
@@ -668,7 +669,12 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       appBar: _buildAppBar(),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          6,
+          16,
+          obcrewNavBottomPadding(context),
+        ),
         child: Column(
           children: [
             // 1. Profile Hero Card
@@ -714,13 +720,14 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           }
         },
       ),
+      centerTitle: true,
       title: const Text(
         'Profile',
         style: TextStyle(
           fontFamily: 'HelveticaNeue',
           color: Color(0xFF263431),
-          fontWeight: FontWeight.w700,
-          fontSize: 18,
+          fontWeight: FontWeight.w500,
+          fontSize: 19,
           letterSpacing: 0.3,
         ),
       ),
@@ -978,18 +985,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x38839D92), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: Row(
         children: [
           // 1. Wallet Balance / Distance
@@ -1197,18 +1193,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
   // ── 3. Settings & Verification Menu List ──────────────────────────────────
   Widget _buildSettingsMenuList(PartnerProfile profile) {
     return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x38839D92), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: Column(
         children: [
           // 1. Personal Information

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/obcrew_pressable.dart';
 import '../../core/widgets/onboarding_kyc_header.dart';
 import '../../core/widgets/partner_icons.dart';
 import '../../domain/entities/partner_type.dart';
@@ -690,29 +692,14 @@ class _PartnerSelectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return ObcrewPressable(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0x38839D92) : Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF2A2720)
-                : const Color(0xFFA3B197),
-            width: 1.6,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2A2720).withValues(
-                alpha: isSelected ? 0.08 : 0.03,
-              ),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+        decoration: AppColors.frostedDecoration(
+          radius: 22,
+          selected: isSelected,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

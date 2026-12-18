@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
@@ -19,127 +20,175 @@ class NotificationsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldCanvas,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF263431),
-            size: 20,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        centerTitle: true,
-        title: const Text(
-          'Notification',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
-          ),
-        ),
-        actions: [
-          if (state.unreadCount > 0)
-            TextButton(
-              onPressed: () {
-                ref.read(notificationProvider.notifier).markAllAsRead();
-              },
-              child: const Text(
-                'Read All',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF2A2720),
+      body: Stack(
+        children: [
+          // Soft Apple-style ambient radial glows for glass refraction depth
+          Positioned(
+            top: -70,
+            right: -50,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFFD5E24A).withValues(alpha: 0.30),
+                    const Color(0xFFD5E24A).withValues(alpha: 0.0),
+                  ],
                 ),
               ),
             ),
-          const SizedBox(width: 8),
-        ],
-      ),
-      body: Column(
-        children: [
-          // ── Tabs Row (All (12) | Updates | Offers) ──────────────────────────
-          _buildTabBar(context, ref, selectedTab, state.allCount),
-          const Divider(
-            height: 1,
-            thickness: 1,
-            color: Color(0xFFA3B197),
+          ),
+          Positioned(
+            top: 220,
+            left: -80,
+            child: Container(
+              width: 260,
+              height: 260,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFF839D92).withValues(alpha: 0.28),
+                    const Color(0xFF839D92).withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
+            ),
           ),
 
-          // ── Notification Items Scrollable List ────────────────────────────
-          Expanded(
-            child: RefreshIndicator(
-              color: const Color(0xFF2A2720),
-              onRefresh: () =>
-                  ref.read(notificationProvider.notifier).loadNotifications(),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                children: [
-                  if (state.isLoading)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 40),
-                      child: ObCrewLoadingView(
-                        backgroundColor: Colors.transparent,
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                // ── Apple Liquid Glass Top Bar ────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                  child: Row(
+                    children: [
+                      _buildGlassCircleButton(
+                        icon: Icons.arrow_back_ios_new_rounded,
+                        onTap: () => Navigator.of(context).pop(),
                       ),
-                    )
-                  else if (filteredItems.isEmpty)
-                    _buildEmptyState(selectedTab)
-                  else
-                    ...filteredItems.map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: NotificationItemCard(
-                          notification: item,
-                          onTap: () {
-                            ref
-                                .read(notificationProvider.notifier)
-                                .markAsRead(item.id);
-                            if (item.deepLink == 'incentives') {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const IncentivesScreen(),
-                                ),
-                              );
-                            } else if (item.deepLink == 'service_area') {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const ServiceAreaScreen(),
-                                ),
-                              );
-                            }
-                          },
+                      const Expanded(
+                        child: Text(
+                          'Notifications',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF263431),
+                            letterSpacing: 0.2,
+                          ),
                         ),
                       ),
-                    ),
-
-                  const SizedBox(height: 12),
-
-                  // ── Bottom Frame / Empty Box Container (Matching Figma) ───
-                  Container(
-                    height: 110,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: const Color(0xFF2A2720).withValues(alpha: 0.5),
-                        width: 1.2,
-                      ),
-                    ),
+                      if (state.unreadCount > 0) ...[
+                        _buildGlassActionPill(
+                          label: 'Read All',
+                          onTap: () => ref
+                              .read(notificationProvider.notifier)
+                              .markAllAsRead(),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      if (state.items.isNotEmpty)
+                        _buildGlassActionPill(
+                          label: 'Clear All',
+                          onTap: () => ref
+                              .read(notificationProvider.notifier)
+                              .clearAll(),
+                        )
+                      else if (state.unreadCount == 0)
+                        const SizedBox(width: 40),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                ],
-              ),
+                ),
+
+                // ── Apple Liquid Glass Segmented Tab Pill ──────────────────
+                _buildLiquidTabBar(context, ref, selectedTab, state.allCount),
+
+                // ── Notification Items Scrollable List ────────────────────
+                Expanded(
+                  child: RefreshIndicator(
+                    color: const Color(0xFF2A2720),
+                    onRefresh: () => ref
+                        .read(notificationProvider.notifier)
+                        .loadNotifications(),
+                    child: state.isLoading
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(
+                              parent: BouncingScrollPhysics(),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 40,
+                            ),
+                            children: const [
+                              ObCrewLoadingView(
+                                backgroundColor: Colors.transparent,
+                              ),
+                            ],
+                          )
+                        : filteredItems.isEmpty
+                            ? ListView(
+                                physics: const AlwaysScrollableScrollPhysics(
+                                  parent: BouncingScrollPhysics(),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
+                                children: [_buildEmptyState(selectedTab)],
+                              )
+                            : ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(
+                                  parent: BouncingScrollPhysics(),
+                                ),
+                                padding: EdgeInsets.fromLTRB(
+                                  16,
+                                  14,
+                                  16,
+                                  MediaQuery.of(context).padding.bottom + 24,
+                                ),
+                                itemCount: filteredItems.length,
+                                itemBuilder: (context, index) {
+                                  final item = filteredItems[index];
+                                  return Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: NotificationItemCard(
+                                      notification: item,
+                                      onTap: () {
+                                        ref
+                                            .read(notificationProvider.notifier)
+                                            .markAsRead(item.id);
+                                        if (item.deepLink == 'incentives') {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  const IncentivesScreen(),
+                                            ),
+                                          );
+                                        } else if (item.deepLink ==
+                                            'service_area') {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  const ServiceAreaScreen(),
+                                            ),
+                                          );
+                                        }
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -147,68 +196,168 @@ class NotificationsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildTabBar(
+  Widget _buildGlassCircleButton({
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.68),
+                  const Color(0xFFD0DDD4).withValues(alpha: 0.45),
+                ],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.88),
+                width: 1.2,
+              ),
+            ),
+            child: Icon(icon, color: const Color(0xFF263431), size: 18),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGlassActionPill({
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.72),
+                  const Color(0xFFD0DDD4).withValues(alpha: 0.48),
+                ],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.88),
+                width: 1.1,
+              ),
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF263431),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLiquidTabBar(
     BuildContext context,
     WidgetRef ref,
     NotificationCategory selectedTab,
     int allCount,
   ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          _buildTabItem(
-            ref: ref,
-            title: 'All ($allCount)',
-            category: NotificationCategory.all,
-            isSelected: selectedTab == NotificationCategory.all,
-          ),
-          const SizedBox(width: 24),
-          _buildTabItem(
-            ref: ref,
-            title: 'Updates',
-            category: NotificationCategory.updates,
-            isSelected: selectedTab == NotificationCategory.updates,
-          ),
-          const SizedBox(width: 24),
-          _buildTabItem(
-            ref: ref,
-            title: 'Offers',
-            category: NotificationCategory.offers,
-            isSelected: selectedTab == NotificationCategory.offers,
-          ),
-        ],
-      ),
-    );
-  }
+    final tabs = [
+      (title: 'All ($allCount)', category: NotificationCategory.all),
+      (title: 'Updates', category: NotificationCategory.updates),
+      (title: 'Offers', category: NotificationCategory.offers),
+    ];
 
-  Widget _buildTabItem({
-    required WidgetRef ref,
-    required String title,
-    required NotificationCategory category,
-    required bool isSelected,
-  }) {
-    return InkWell(
-      onTap: () {
-        ref.read(notificationSelectedTabProvider.notifier).selectTab(category);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isSelected ? const Color(0xFF2A2720) : Colors.transparent,
-              width: 2.2,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withValues(alpha: 0.62),
+                  const Color(0xFFD0DDD4).withValues(alpha: 0.44),
+                ],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.88),
+                width: 1.2,
+              ),
             ),
-          ),
-        ),
-        child: Text(
-          title,
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 14,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? const Color(0xFF2A2720) : const Color(0xFF78857F),
+            child: Row(
+              children: tabs.map((tab) {
+                final isSelected = selectedTab == tab.category;
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () => ref
+                        .read(notificationSelectedTabProvider.notifier)
+                        .selectTab(tab.category),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.easeOutCubic,
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: isSelected
+                            ? LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  const Color(0xFFD5E24A)
+                                      .withValues(alpha: 0.96),
+                                  const Color(0xFFD5E24A)
+                                      .withValues(alpha: 0.82),
+                                ],
+                              )
+                            : null,
+                        border: isSelected
+                            ? Border.all(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                width: 1.0,
+                              )
+                            : null,
+                      ),
+                      child: Text(
+                        tab.title,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: isSelected
+                              ? const Color(0xFF263431)
+                              : const Color(0xFF78857F),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
           ),
         ),
       ),
@@ -220,27 +369,43 @@ class NotificationsScreen extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 60),
       child: Column(
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: const BoxDecoration(
-              color: Color(0x38839D92),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.notifications_off_outlined,
-              color: Color(0xFF2A2720),
-              size: 28,
+          ClipOval(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.72),
+                      const Color(0xFFD0DDD4).withValues(alpha: 0.45),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.88),
+                    width: 1.2,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.notifications_off_outlined,
+                  color: Color(0xFF263431),
+                  size: 28,
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           const Text(
             'No notifications here',
             style: TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 16,
+              fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF2A2720),
+              color: Color(0xFF263431),
             ),
           ),
           const SizedBox(height: 6),
@@ -248,7 +413,7 @@ class NotificationsScreen extends ConsumerWidget {
             'We will alert you when new updates arrive.',
             style: TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 11,
+              fontSize: 13,
               color: Color(0xFF78857F),
             ),
           ),

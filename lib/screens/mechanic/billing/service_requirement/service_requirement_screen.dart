@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/billing/service_requirement.dart';
 import '../../../../providers/billing_provider.dart';
 
@@ -178,11 +179,7 @@ class _ServiceRequirementScreenState
 
               // Text Area
               Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
-                ),
+                decoration: AppColors.frostedDecoration(radius: 16),
                 child: TextField(
                   controller: _notesController,
                   maxLines: 4,

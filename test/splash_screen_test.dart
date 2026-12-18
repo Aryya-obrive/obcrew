@@ -27,13 +27,11 @@ void main() {
       final assetNames = images
           .map((img) => (img.image as AssetImage).assetName)
           .toList();
-      expect(assetNames, contains('assets/images/splash_screen.jpg'));
+      expect(assetNames, contains('assets/images/splash_screen_new.png'));
       expect(assetNames, contains('assets/app logo/App icon.png'));
 
-      // 3. Verify Brand Name "OBCREW"
+      // 2. Verify Brand Name & Taglines
       expect(find.text('OBCREW'), findsOneWidget);
-
-      // 4. Verify Bottom Taglines
       expect(find.text('DRIVE. FIX. MOVE'), findsOneWidget);
       expect(find.text('Powered by AI/AR'), findsOneWidget);
 

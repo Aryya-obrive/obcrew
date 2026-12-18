@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/mechanic/mechanic_service_item.dart';
 import '../../../providers/mechanic_services_provider.dart';
 import '../billing/create_bill/create_bill_screen.dart';
@@ -114,11 +115,6 @@ class MechanicServicesScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
@@ -128,118 +124,108 @@ class MechanicServicesScreen extends ConsumerWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      child: Stack(
-        children: [
-          // Background soft circle glow
-          Positioned(
-            right: -20,
-            bottom: -20,
-            child: Container(
-              width: 110,
-              height: 110,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFF2A2720).withValues(alpha: 0.08),
-              ),
-            ),
-          ),
-          Row(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: AspectRatio(
+          aspectRatio: 1448 / 520,
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Expanded(
-                flex: 6,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Image.asset(
+                'assets/images/my service.png',
+                fit: BoxFit.fill,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2A2720).withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
+                    Expanded(
+                      flex: 6,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: 210,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.shield_rounded,
-                            size: 11,
-                            color: Color(0xFF2A2720),
-                          ),
-                          SizedBox(width: 4),
-                          Flexible(
-                            child: Text(
-                              'GUARANTEED QUALITY',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontFamily: 'HelveticaNeue',
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF2A2720),
-                                letterSpacing: 0.4,
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.shield_rounded,
+                                size: 12,
+                                color: Color(0xFFD5E24A),
                               ),
+                              SizedBox(width: 5),
+                              Flexible(
+                                child: Text(
+                                  'GUARANTEED QUALITY',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'HelveticaNeue',
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFFD5E24A),
+                                    letterSpacing: 0.6,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Your Vehicle\nOur Priority',
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              height: 1.2,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Book, Track and Manage your service requests.',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white.withValues(alpha: 0.88),
+                              height: 1.3,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Your Vehicle\nOur Priority',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF2A2720),
-                        height: 1.25,
-                        letterSpacing: 0.3,
-                      ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Book, Track and Manage your service requests seamlessly.',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF263431),
-                        height: 1.35,
-                      ),
                     ),
+                    const Spacer(flex: 4),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 4,
-                child: Center(
-                  child: Image.asset(
-                    'assets/images/header_car_graphic.png',
-                    height: 80,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0xFF2A2720).withValues(alpha: 0.14),
-                        ),
-                        child: const Icon(
-                          Icons.directions_car_filled_rounded,
-                          color: Color(0xFF2A2720),
-                          size: 40,
-                        ),
-                      );
-                    },
-                  ),
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -318,18 +304,7 @@ class MechanicServicesScreen extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x38839D92), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -713,11 +688,7 @@ class MechanicServicesScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x38839D92)),
-      ),
+      decoration: AppColors.frostedDecoration(radius: 18),
       child: Column(
         children: [
           Container(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/obcrew_pressable.dart';
 
 class MechanicMessagesScreen extends StatelessWidget {
   const MechanicMessagesScreen({super.key});
@@ -11,14 +13,15 @@ class MechanicMessagesScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        centerTitle: true,
         title: const Text(
           'Messages',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
+            fontSize: 19,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF263431),
+            letterSpacing: 0.3,
           ),
         ),
       ),
@@ -73,26 +76,13 @@ class MechanicMessagesScreen extends StatelessWidget {
     required bool isOnline,
     bool isSupport = false,
   }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0x38839D92),
-          width: 1.1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+    return ObcrewPressable(
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: AppColors.frostedDecoration(radius: 18),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
         child: ListTile(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           leading: Stack(
@@ -194,6 +184,7 @@ class MechanicMessagesScreen extends StatelessWidget {
           );
         },
       ),
+    ),
     ),
   );
   }

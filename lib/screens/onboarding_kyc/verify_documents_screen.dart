@@ -3,6 +3,7 @@ import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/widgets/onboarding_kyc_header.dart';
 import '../../domain/entities/kyc_document.dart';
 import '../../domain/entities/partner_type.dart';
@@ -292,7 +293,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFD0DDD4),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -551,26 +552,17 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isRejected
-              ? const Color(0xFFD94B45)
-              : (isUploaded
-                    ? const Color(0xFF2A2720)
-                    : (doc.uploadError != null
-                          ? const Color(0xFFFCA5A5)
-                          : const Color(0x38839D92))),
-          width: (isUploaded || isRejected) ? 1.4 : 1.0,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+      decoration: AppColors.frostedDecoration(
+        radius: 18,
+        selected: isUploaded,
+        borderColor: isRejected
+            ? const Color(0xFFD94B45)
+            : (isUploaded
+                  ? const Color(0xFF2A2720)
+                  : (doc.uploadError != null
+                        ? const Color(0xFFFCA5A5)
+                        : null)),
+        borderWidth: (isUploaded || isRejected) ? 1.4 : 1.1,
       ),
       child: Row(
         children: [

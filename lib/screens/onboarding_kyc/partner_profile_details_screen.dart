@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/widgets/onboarding_kyc_header.dart';
 import '../../core/widgets/partner_icons.dart';
 import '../../domain/entities/partner_type.dart';
@@ -353,20 +354,9 @@ class _PartnerProfileDetailsScreenState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: const Color(0xFF2A2720),
-          width: 1.4,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+      decoration: AppColors.frostedDecoration(
+        radius: 20,
+        selected: true,
       ),
       child: Row(
         children: [
@@ -495,14 +485,7 @@ class _PartnerProfileDetailsScreenState
     return Container(
       height: 56,
       alignment: Alignment.centerLeft,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFA3B197),
-          width: 1.2,
-        ),
-      ),
+      decoration: AppColors.frostedDecoration(radius: 16),
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(

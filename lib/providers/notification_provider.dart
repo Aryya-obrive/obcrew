@@ -122,6 +122,20 @@ class NotificationNotifier extends Notifier<NotificationState> {
       await repo.markAllAsRead();
     } catch (_) {}
   }
+
+  /// Clears all notifications from the inbox view and marks them read on server
+  Future<void> clearAll() async {
+    state = const NotificationState(
+      items: [],
+      isLoading: false,
+      serverUnreadCount: 0,
+    );
+
+    final repo = ref.read(notificationRepositoryProvider);
+    try {
+      await repo.markAllAsRead();
+    } catch (_) {}
+  }
 }
 
 final notificationProvider =

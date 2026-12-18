@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../core/widgets/obcrew_loading_view.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
@@ -15,11 +14,9 @@ import '../onboarding_kyc/choose_partner_type_screen.dart';
 import '../onboarding_kyc/verification_in_progress_screen.dart';
 import '../onboarding_kyc/verify_documents_screen.dart';
 
-/// OBCREW Splash Screen matching the brand design with:
-/// - Background: assets/images/splash_screen.jpg
-/// - Center Logo: assets/images/obcrew_logo.png
-/// - Brand Name: OBCREW
-/// - Bottom Taglines: DRIVE. FIX. MOVE / Powered by AI/AR
+/// OBCREW Splash Screen matching the brand design (`splash screen new.svg` ->
+/// `assets/images/splash_screen_new.png`), responsive across phones & tablets
+/// with a smooth entrance and exit transition.
 ///
 /// Features persistent session restoration:
 /// Automatically checks for saved credentials and active partner profile,
@@ -41,8 +38,12 @@ class SplashScreen extends ConsumerStatefulWidget {
 class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animationController;
-  late final Animation<double> _fadeAnimation;
-  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _bgFadeAnimation;
+  late final Animation<double> _logoFadeAnimation;
+  late final Animation<double> _logoScaleAnimation;
+  late final Animation<Offset> _logoSlideAnimation;
+  late final Animation<double> _taglineFadeAnimation;
+  late final Animation<Offset> _taglineSlideAnimation;
   Timer? _timer;
   bool _hasNavigated = false;
   bool _isWaitingForDestination = false;
@@ -54,18 +55,48 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
+      duration: const Duration(milliseconds: 1150),
     );
 
-    _fadeAnimation = CurvedAnimation(
+    _bgFadeAnimation = CurvedAnimation(
       parent: _animationController,
-      curve: Curves.easeOut,
+      curve: const Interval(0.0, 0.55, curve: Curves.easeOut),
     );
 
-    _scaleAnimation = Tween<double>(begin: 0.92, end: 1.0).animate(
+    _logoFadeAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: const Interval(0.12, 0.72, curve: Curves.easeOut),
+    );
+
+    _logoScaleAnimation = Tween<double>(begin: 0.84, end: 1.0).animate(
       CurvedAnimation(
         parent: _animationController,
-        curve: Curves.easeOutCubic,
+        curve: const Interval(0.12, 0.78, curve: Curves.easeOutCubic),
+      ),
+    );
+
+    _logoSlideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.08),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.12, 0.78, curve: Curves.easeOutCubic),
+      ),
+    );
+
+    _taglineFadeAnimation = CurvedAnimation(
+      parent: _animationController,
+      curve: const Interval(0.35, 0.95, curve: Curves.easeOut),
+    );
+
+    _taglineSlideAnimation = Tween<Offset>(
+      begin: const Offset(0, 0.25),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.35, 1.0, curve: Curves.easeOutCubic),
       ),
     );
 
@@ -100,9 +131,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) => destination,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
+          final curved = CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeInOutCubic,
+          );
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween<double>(begin: 0.985, end: 1.0).animate(curved),
+              child: child,
+            ),
+          );
         },
-        transitionDuration: const Duration(milliseconds: 500),
+        transitionDuration: const Duration(milliseconds: 650),
       ),
     );
   }
@@ -273,100 +314,158 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
+        backgroundColor: const Color(0xFFF7F9F7),
         body: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _onUserTapSkip,
-          child: _isWaitingForDestination
-              ? const ObCrewLoadingView()
-              : Stack(
-            fit: StackFit.expand,
-            children: [
-              // Full-screen background artwork with teal/mint waves
-              Image.asset(
-                'assets/images/splash_screen.jpg',
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: const Color(0xFFD3E8E8),
-                  );
-                },
-              ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final viewportRatio =
+                  constraints.maxWidth / constraints.maxHeight;
+              final isWideOrTablet = viewportRatio > 0.56;
+              final logoSize = isWideOrTablet ? 148.0 : 124.0;
+              final brandFontSize = isWideOrTablet ? 30.0 : 26.0;
+              final titleFontSize = isWideOrTablet ? 22.0 : 19.0;
+              final subtitleFontSize = isWideOrTablet ? 16.0 : 14.5;
+              final bottomOffset =
+                  (constraints.maxHeight * 0.055).clamp(32.0, 56.0);
 
-              // Middle Icon & Brand Name (True Center)
-              Center(
-                child: FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: ScaleTransition(
-                    scale: _scaleAnimation,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          'assets/app logo/App icon.png',
-                          width: 118,
-                          height: 118,
-                          fit: BoxFit.contain,
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (isWideOrTablet)
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: [0.0, 0.72, 1.0],
+                          colors: [
+                            Color(0xFFF7F9F7),
+                            Color(0xFFEAF2EF),
+                            Color(0xFFD5E24A),
+                          ],
                         ),
-                        const SizedBox(height: 14),
-                        const Text(
-                          'OBCREW',
-                          style: TextStyle(
-                            fontFamily: 'Microgramma',
-                            color: Color(0xFF2A2720),
-                            fontSize: 26,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1.8,
-                          ),
+                      ),
+                    ),
+
+                  // Background artwork (phone full-bleed / tablet centered)
+                  FadeTransition(
+                    opacity: _bgFadeAnimation,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: isWideOrTablet ? 520 : double.infinity,
                         ),
-                      ],
+                        child: Image.asset(
+                          'assets/images/splash_screen_new.png',
+                          fit: isWideOrTablet ? BoxFit.contain : BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              color: const Color(0xFFF7F9F7),
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
 
-              // Bottom Slogan & Subtitle
-              Positioned(
-                left: 20,
-                right: 20,
-                bottom: 48,
-                child: SafeArea(
-                  top: false,
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: const Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'DRIVE. FIX. MOVE',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: Colors.white,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.6,
+                  // Center Logo + OBCREW Wordmark
+                  Center(
+                    child: FadeTransition(
+                      opacity: _logoFadeAnimation,
+                      child: SlideTransition(
+                        position: _logoSlideAnimation,
+                        child: ScaleTransition(
+                          scale: _logoScaleAnimation,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Image.asset(
+                                'assets/app logo/App icon.png',
+                                width: logoSize,
+                                height: logoSize,
+                                fit: BoxFit.contain,
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                'OBCREW',
+                                style: TextStyle(
+                                  fontFamily: 'Microgramma',
+                                  color: const Color(0xFF2A2720),
+                                  fontSize: brandFontSize,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 2.0,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(height: 8),
-                        Text(
-                          'Powered by AI/AR',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              ),
-            ],
+
+                  // Bottom Taglines (DRIVE. FIX. MOVE / Powered by AI/AR)
+                  Positioned(
+                    left: 20,
+                    right: 20,
+                    bottom: bottomOffset,
+                    child: SafeArea(
+                      top: false,
+                      child: FadeTransition(
+                        opacity: _taglineFadeAnimation,
+                        child: SlideTransition(
+                          position: _taglineSlideAnimation,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'DRIVE. FIX. MOVE',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'Microgramma',
+                                  color: Colors.white,
+                                  fontSize: titleFontSize,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.4,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Powered by AI/AR',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  color: Colors.white.withValues(alpha: 0.94),
+                                  fontSize: subtitleFontSize,
+                                  fontWeight: FontWeight.w400,
+                                  letterSpacing: 0.9,
+                                ),
+                              ),
+                              if (_isWaitingForDestination) ...[
+                                const SizedBox(height: 12),
+                                SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white.withValues(alpha: 0.85),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

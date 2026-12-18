@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/location_permission_helper.dart';
+import '../../../core/widgets/obcrew_bottom_nav.dart';
+import '../../../core/widgets/obcrew_pressable.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../../domain/entities/booking_models.dart';
 import '../../../domain/entities/mechanic_dashboard_data.dart';
@@ -128,7 +130,12 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            8,
+            16,
+            obcrewNavBottomPadding(context),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -996,13 +1003,26 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppColors.cardBorder,
-          width: 1.2,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: 0.72),
+            const Color(0xFFEAF2EF).withValues(alpha: 0.86),
+          ],
         ),
-        boxShadow: AppColors.subtleCardShadow,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.84),
+          width: 1.1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF263431).withValues(alpha: 0.06),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -1199,19 +1219,26 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
     required String delta,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 2.5, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.72),
+            const Color(0xFFEAF2EF).withValues(alpha: 0.86),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0x38839D92),
+          color: Colors.white.withValues(alpha: 0.84),
           width: 1.1,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            color: const Color(0xFF263431).withValues(alpha: 0.06),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -1300,13 +1327,26 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.76),
+            const Color(0xFFEAF2EF).withValues(alpha: 0.88),
+          ],
+        ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: AppColors.cardBorder,
-          width: 1.2,
+          color: Colors.white.withValues(alpha: 0.84),
+          width: 1.1,
         ),
-        boxShadow: AppColors.subtleCardShadow,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF263431).withValues(alpha: 0.06),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -1490,60 +1530,42 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
     required String label,
     required VoidCallback onTap,
   }) {
-    return Container(
-      width: 88,
-      height: 88,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFA3B197),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  color: const Color(0xFF2A2720),
-                  size: 26,
-                ),
-                const SizedBox(height: 6),
-                SizedBox(
-                  height: 24,
-                  child: Center(
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF263431),
-                        letterSpacing: -0.2,
-                        height: 1.15,
-                      ),
+    return ObcrewPressable(
+      onTap: onTap,
+      child: Container(
+        width: 88,
+        height: 88,
+        decoration: AppColors.frostedDecoration(radius: 20),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: const Color(0xFF2A2720),
+                size: 26,
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 24,
+                child: Center(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF263431),
+                      letterSpacing: -0.2,
+                      height: 1.15,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1564,17 +1586,24 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Colors.white.withValues(alpha: 0.72),
+              const Color(0xFFEAF2EF).withValues(alpha: 0.86),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: const Color(0xFFA3B197),
+            color: Colors.white.withValues(alpha: 0.84),
             width: 1.1,
           ),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+              color: const Color(0xFF263431).withValues(alpha: 0.06),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
             ),
           ],
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/incentive_models.dart';
 
 class IncentiveLeaderboardTab extends StatelessWidget {
@@ -30,22 +31,9 @@ class IncentiveLeaderboardTab extends StatelessWidget {
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelf ? const Color(0xFFE8F6F2) : Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isSelf
-                  ? const Color(0xFF2A2720)
-                  : const Color(0x38839D92),
-              width: isSelf ? 1.5 : 1.0,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+          decoration: AppColors.frostedDecoration(
+            radius: 18,
+            selected: isSelf,
           ),
           child: Row(
             children: [

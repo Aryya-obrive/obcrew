@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../core/widgets/obcrew_loading_view.dart';
+import '../../core/widgets/obcrew_pressable.dart';
 import '../../domain/entities/booking_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../domain/entities/trip_models.dart';
@@ -378,7 +380,12 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
         color: const Color(0xFF2A2720),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            4,
+            16,
+            obcrewNavBottomPadding(context),
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -492,11 +499,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x38839D92), width: 1.1),
-              ),
+              decoration: AppColors.frostedDecoration(radius: 20),
               child: const Center(
                 child: Text(
                   'No trips found for this category',
@@ -525,24 +528,12 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
         ? const Color(0xFFFEE2E2)
         : (isCompleted ? const Color(0xFFE8F8F0) : const Color(0xFFEFF6FF));
 
-    return InkWell(
+    return ObcrewPressable(
       onTap: () => _navigateToBookingDetails(booking),
-      borderRadius: BorderRadius.circular(16),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x38839D92), width: 1.1),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppColors.frostedDecoration(radius: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -670,9 +661,9 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
         style: TextStyle(
           fontFamily: 'HelveticaNeue',
           color: Color(0xFF263431),
-          fontWeight: FontWeight.w900,
-          fontSize: 18,
-          letterSpacing: 0.5,
+          fontWeight: FontWeight.w500,
+          fontSize: 19,
+          letterSpacing: 0.3,
         ),
       ),
       actions: [
@@ -799,21 +790,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
     return Container(
       width: width,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0x38839D92),
-          width: 1.1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 18),
       child: Column(
         children: [
           // 3D Isometric Cube badge
@@ -965,18 +942,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x38839D92), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 18),
       child: Row(
         children: [
           Container(

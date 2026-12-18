@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/obcrew_bottom_nav.dart';
 import '../../../core/widgets/obcrew_loading_view.dart';
 import '../../../core/utils/map_navigation_helper.dart';
 import '../../../domain/entities/booking_models.dart';
@@ -76,14 +77,15 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
             }
           },
         ),
+        centerTitle: true,
         title: const Text(
           'Jobs',
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
+            fontSize: 19,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF263431),
+            letterSpacing: 0.3,
           ),
         ),
         actions: [
@@ -122,7 +124,12 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        obcrewNavBottomPadding(context),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -520,11 +527,21 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                         }
                       },
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.white60, width: 1.1),
+                        backgroundColor: Colors.white,
+                        side: const BorderSide(
+                          color: Color(0xFFD94B45),
+                          width: 1.2,
+                        ),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
                       ),
-                      icon: const Icon(Icons.cancel_outlined, size: 14, color: Colors.white70),
+                      icon: const Icon(
+                        Icons.cancel_outlined,
+                        size: 14,
+                        color: Color(0xFFD94B45),
+                      ),
                       label: const Flexible(
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
@@ -534,8 +551,8 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                             style: TextStyle(
                               fontFamily: 'HelveticaNeue',
                               fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFFD94B45),
                             ),
                           ),
                         ),
@@ -556,7 +573,11 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                         bookingCode: booking.shortId,
                       );
                     },
-                    icon: const Icon(Icons.shield_outlined, size: 14, color: Color(0xFFFCA5A5)),
+                    icon: const Icon(
+                      Icons.shield_outlined,
+                      size: 14,
+                      color: Color(0xFFB45309),
+                    ),
                     label: const Flexible(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -566,16 +587,22 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                           style: TextStyle(
                             fontFamily: 'HelveticaNeue',
                             fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFFFEE2E2),
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFFB45309),
                           ),
                         ),
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFFFCA5A5), width: 1.1),
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(
+                        color: Color(0xFFD97706),
+                        width: 1.2,
+                      ),
                       padding: const EdgeInsets.symmetric(horizontal: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
                   ),
                 ),
@@ -606,8 +633,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                     ? null
                     : () => ref.read(activeBookingProvider.notifier).dismiss(),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white60, width: 1.2),
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF2A2720),
+                  side: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
@@ -908,18 +936,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x38839D92), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1049,11 +1066,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FFFE),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x38839D92), width: 1),
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: const Column(
         children: [
           Icon(Icons.search_off_rounded, color: Color(0xFFA3B197), size: 44),

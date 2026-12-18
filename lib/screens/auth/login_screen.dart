@@ -3,6 +3,8 @@ import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/obcrew_pressable.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
@@ -571,6 +573,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
+        backgroundColor: AppColors.scaffoldCanvas,
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -578,10 +581,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
+              stops: [0.0, 0.45, 1.0],
               colors: [
-                Color(0xFFCAFDF8),
-                Color(0xFFE2FFF9),
-                Color(0xFFD7FBF7),
+                Color(0xFFD0DDD4),
+                Color(0xFFE6EFE9),
+                Color(0xFFD0DDD4),
               ],
             ),
           ),
@@ -614,10 +618,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontFamily: 'HelveticaNeue',
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF2A2720),
-                        letterSpacing: 0.4,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textPrimary,
+                        letterSpacing: 0.1,
                       ),
                     ),
 
@@ -734,10 +738,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
             fontFamilyFallback: ['Roboto', 'sans-serif'],
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF2A2720),
-            letterSpacing: -0.3,
+            fontSize: 25,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
+            letterSpacing: -0.2,
           ),
         ),
         const SizedBox(height: 6),
@@ -747,9 +751,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           style: TextStyle(
             fontFamily: 'HelveticaNeue',
             fontFamilyFallback: ['Roboto', 'sans-serif'],
-            fontSize: 15,
+            fontSize: 14.5,
             fontWeight: FontWeight.w400,
-            color: Color(0xFF78857F),
+            color: AppColors.textSecondary,
             letterSpacing: 0.1,
           ),
         ),
@@ -774,7 +778,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       children: const [
         Expanded(
           child: Divider(
-            color: Color(0xFFC7EAE1),
+            color: AppColors.frostedDivider,
             thickness: 1,
           ),
         ),
@@ -784,8 +788,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             'OR',
             style: TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
               color: Color(0xFF78857F),
               letterSpacing: 1.0,
             ),
@@ -793,7 +797,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
         Expanded(
           child: Divider(
-            color: Color(0xFFC7EAE1),
+            color: AppColors.frostedDivider,
             thickness: 1,
           ),
         ),
@@ -807,22 +811,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Container(
       height: 52,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.90),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(
-          color: _errorMessage != null
-              ? const Color(0xFFD94B45)
-              : const Color(0xFFBCE8DE),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+      decoration: AppColors.frostedDecoration(
+        radius: 26,
+        startAlpha: 0.84,
+        endAlpha: 0.92,
+        borderColor: _errorMessage != null ? const Color(0xFFD94B45) : null,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -904,46 +897,42 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ? 'Continue with Email'
         : 'Continue with Mobile';
 
-    return Container(
-      width: double.infinity,
-      height: 52,
-      decoration: BoxDecoration(
-        color: const Color(0xFF2A2720),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.28),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
+    return ObcrewPressable(
+      onTap: _isLoading ? null : _handleDirectSubmit,
+      child: Container(
+        width: double.infinity,
+        height: 52,
+        decoration: BoxDecoration(
+          color: const Color(0xFF2A2720),
           borderRadius: BorderRadius.circular(26),
-          onTap: _isLoading ? null : _handleDirectSubmit,
-          child: Center(
-            child: _isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    ),
-                  )
-                : Text(
-                    label,
-                    style: const TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                      letterSpacing: 0.6,
-                    ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF2A2720).withValues(alpha: 0.22),
+              blurRadius: 14,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Center(
+          child: _isLoading
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
-          ),
+                )
+              : Text(
+                  label,
+                  style: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white,
+                    letterSpacing: 0.3,
+                  ),
+                ),
         ),
       ),
     );
@@ -976,8 +965,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   'Terms of Service',
                   style: TextStyle(
                     fontFamily: 'HelveticaNeue',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
                     color: Color(0xFF2A2720),
                     decoration: TextDecoration.underline,
                   ),
@@ -998,8 +987,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   'Privacy Policy',
                   style: TextStyle(
                     fontFamily: 'HelveticaNeue',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
                     color: Color(0xFF2A2720),
                     decoration: TextDecoration.underline,
                   ),
@@ -1038,59 +1027,44 @@ class _SocialPillButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: 52,
-      decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFFE8FBF7) : Colors.white,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(
-          color: isSelected
-              ? const Color(0xFF2A2720)
-              : const Color(0xFFDCEFEA),
-          width: isSelected ? 1.4 : 1.0,
+    return ObcrewPressable(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        height: 52,
+        decoration: AppColors.frostedDecoration(
+          radius: 26,
+          selected: isSelected,
+          startAlpha: 0.78,
+          endAlpha: 0.88,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(26),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 26,
-                  height: 26,
-                  child: Center(child: icon),
-                ),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      style: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF263431),
-                        letterSpacing: 0.4,
-                      ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 26,
+                height: 26,
+                child: Center(child: icon),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textPrimary,
+                      letterSpacing: 0.15,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

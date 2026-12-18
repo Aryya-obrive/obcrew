@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/widgets/obcrew_pressable.dart';
 import '../../../../../domain/entities/billing/customer_details.dart';
 import '../../../../../domain/entities/billing/vehicle_details.dart';
 import '../../../../../providers/billing_provider.dart';
@@ -108,11 +110,7 @@ class _Step1CustomerVehicleViewState
               Expanded(
                 child: Container(
                   height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
-                  ),
+                  decoration: AppColors.frostedDecoration(radius: 14),
                   child: TextField(
                     controller: _searchController,
                     style: const TextStyle(
@@ -142,11 +140,7 @@ class _Step1CustomerVehicleViewState
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
-                ),
+                decoration: AppColors.frostedDecoration(radius: 14),
                 child: IconButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -170,20 +164,9 @@ class _Step1CustomerVehicleViewState
           // Selected Customer Card
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: const Color(0xFF2A2720).withValues(alpha: 0.35),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF2A2720).withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+            decoration: AppColors.frostedDecoration(
+              radius: 18,
+              selected: true,
             ),
             child: Row(
               children: [
@@ -433,18 +416,20 @@ class _Step1CustomerVehicleViewState
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return ObcrewPressable(
       onTap: onTap,
       child: Container(
         height: 44,
-        decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF2A2720) : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: const Color(0xFF2A2720),
-            width: 1.2,
-          ),
-        ),
+        decoration: isSelected
+            ? BoxDecoration(
+                color: const Color(0xFF2A2720),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: const Color(0xFF2A2720),
+                  width: 1.2,
+                ),
+              )
+            : AppColors.frostedDecoration(radius: 14),
         alignment: Alignment.center,
         child: Text(
           label,
@@ -468,11 +453,7 @@ class _Step1CustomerVehicleViewState
   }) {
     return Container(
       height: 48,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
-      ),
+      decoration: AppColors.frostedDecoration(radius: 14),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
       child: TextField(
@@ -507,11 +488,7 @@ class _Step1CustomerVehicleViewState
   }) {
     return Container(
       height: 48,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
-      ),
+      decoration: AppColors.frostedDecoration(radius: 14),
       padding: const EdgeInsets.symmetric(horizontal: 14),
       alignment: Alignment.center,
       child: DropdownButtonHideUnderline(

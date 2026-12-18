@@ -1,7 +1,14 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../domain/entities/partner_type.dart';
 import 'liquid_glass_bottom_sheet.dart';
+
+/// Bottom scroll clearance for tab bodies inside [MainShellScreen] so the
+/// final card or action scrolls cleanly above the floating [ObcrewBottomNav].
+double obcrewNavBottomPadding(BuildContext context, {double extra = 20}) {
+  return MediaQuery.of(context).padding.bottom + 76 + extra;
+}
 
 /// Floating glassmorphic bottom navigation bar with a smooth sliding indicator.
 /// Adaptable based on [PartnerType]:
@@ -38,62 +45,61 @@ class ObcrewBottomNav extends StatelessWidget {
           valueListenable: obcrewNavMorphProgress,
           builder: (context, morph, child) {
             final t = morph.clamp(0.0, 1.0);
+            final navOpacity = (1.0 - t * 3.5).clamp(0.0, 1.0);
             final borderColor = Color.lerp(
               Colors.white.withValues(alpha: 0.88),
               _selectedPillColor.withValues(alpha: 0.82),
               t,
             )!;
-            return Transform.translate(
-              offset: Offset(0, -6.0 * t),
-              child: Transform.scale(
-                scale: 1.0 - (0.04 * t),
+            return IgnorePointer(
+              ignoring: t > 0.05,
+              child: Opacity(
+                opacity: navOpacity,
                 child: Container(
-                  height: 66,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF2A2720)
-                            .withValues(alpha: 0.14 + (0.08 * t)),
-                        blurRadius: 22 + (8 * t),
-                        offset: Offset(0, 8 - (2 * t)),
-                      ),
-                      BoxShadow(
-                        color: _selectedPillColor.withValues(alpha: 0.25 * t),
-                        blurRadius: 14 * t,
-                        offset: const Offset(0, -2),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(28),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              Colors.white.withValues(alpha: 0.80),
-                              const Color(0xFFD0DDD4).withValues(alpha: 0.64),
-                            ],
+                      height: 66,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF2A2720)
+                                .withValues(alpha: 0.14 * (1.0 - t)),
+                            blurRadius: 22,
+                            offset: const Offset(0, 8),
                           ),
-                          border: Border.all(
-                            color: borderColor,
-                            width: 1.2 + (0.4 * t),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(28),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                stops: const [0.0, 0.48, 1.0],
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.80),
+                                  Colors.white.withValues(alpha: 0.58),
+                                  const Color(0xFFEAF2EF)
+                                      .withValues(alpha: 0.68),
+                                ],
+                              ),
+                              border: Border.all(
+                                color: borderColor,
+                                width: 1.3,
+                              ),
+                            ),
+                            child: child,
                           ),
                         ),
-                        child: child,
                       ),
                     ),
-                  ),
-                ),
               ),
             );
           },
@@ -113,12 +119,23 @@ class ObcrewBottomNav extends StatelessWidget {
                     width: slotWidth - 6,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: _selectedPillColor,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            _selectedPillColor.withValues(alpha: 0.96),
+                            _selectedPillColor.withValues(alpha: 0.82),
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.65),
+                          width: 1.0,
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: _selectedColor.withValues(alpha: 0.12),
-                            blurRadius: 8,
+                            blurRadius: 10,
                             offset: const Offset(0, 2),
                           ),
                         ],
@@ -223,7 +240,10 @@ class ObcrewBottomNav extends StatelessWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => onTap(index),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap(index);
+      },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -270,7 +290,10 @@ class ObcrewBottomNav extends StatelessWidget {
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => onTap(index),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap(index);
+      },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,

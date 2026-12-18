@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/obcrew_pressable.dart';
 import '../../providers/referral_provider.dart';
 import '../mechanic/common/mechanic_support_sheet.dart';
 
@@ -109,32 +110,26 @@ class ReferAndEarnScreen extends ConsumerWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          children: [
-            // Banner background image covering the entire container
-            Positioned.fill(
-              child: Image.asset(
+        child: AspectRatio(
+          aspectRatio: 1448 / 520,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Banner background image fitted cleanly without zoom/crop
+              Image.asset(
                 'assets/images/Refer and gift.png',
-                fit: BoxFit.cover,
+                fit: BoxFit.contain,
                 errorBuilder: (context, error, stackTrace) {
-                  return Image.asset(
-                    'assets/images/Refer and gift.png',
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        decoration: const BoxDecoration(
-                          gradient: AppColors.primaryBannerGradient,
-                        ),
-                      );
-                    },
+                  return Container(
+                    decoration: const BoxDecoration(
+                      gradient: AppColors.primaryBannerGradient,
+                    ),
                   );
                 },
               ),
-            ),
 
-            // Subtle dark overlay to ensure maximum text contrast & legibility
-            Positioned.fill(
-              child: Container(
+              // Subtle dark overlay to ensure maximum text contrast & legibility
+              Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -146,51 +141,44 @@ class ReferAndEarnScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-            ),
 
-            // Foreground Text content positioned above the banner image
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 7,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
+              // Foreground Text content positioned above the banner image
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 7,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.20),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.stars_rounded,
-                                size: 11,
-                                color: Color(0xFFB9F1DC),
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.stars_rounded,
+                              size: 12,
+                              color: Color(0xFFD5E24A),
+                            ),
+                            SizedBox(width: 5),
+                            Text(
+                              'UNLIMITED CASHBACK',
+                              style: TextStyle(
+                                fontFamily: 'HelveticaNeue',
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFD5E24A),
+                                letterSpacing: 0.6,
                               ),
-                              SizedBox(width: 4),
-                              Text(
-                                'UNLIMITED CASHBACK',
-                                style: TextStyle(
-                                  fontFamily: 'HelveticaNeue',
-                                  fontSize: 8.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFFB9F1DC),
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         const Text(
                           'Refer Friends\nEarn Rewards',
                           style: TextStyle(
@@ -235,6 +223,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
             ),
           ],
         ),
+        ),
       ),
     );
   }
@@ -244,18 +233,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x38839D92), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: Row(
         children: [
           Container(
@@ -355,18 +333,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0x38839D92), width: 1.1),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+          decoration: AppColors.frostedDecoration(radius: 20),
           child: Column(
             children: [
               _buildStepItem(
@@ -735,26 +702,14 @@ class ReferAndEarnScreen extends ConsumerWidget {
 
   // ── 7. Need Help? Card ────────────────────────────────────────────────────
   Widget _buildNeedHelpCard(BuildContext context) {
-    return InkWell(
+    return ObcrewPressable(
       onTap: () => showMechanicSupportSheet(
         context,
         title: 'Referral Support Desk',
       ),
-      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0x38839D92)),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
+        decoration: AppColors.frostedDecoration(radius: 18),
         child: Row(
           children: [
             Container(

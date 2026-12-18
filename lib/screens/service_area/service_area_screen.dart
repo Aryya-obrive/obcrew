@@ -243,14 +243,7 @@ class ServiceAreaScreen extends ConsumerWidget {
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: const Color(0xFFA3B197),
-                    width: 1.1,
-                  ),
-                ),
+                decoration: AppColors.frostedDecoration(radius: 18),
                 child: Row(
                   children: [
                     const Icon(
@@ -420,21 +413,7 @@ class ServiceAreaScreen extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: const Color(0x38839D92),
-                    width: 1.1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
+                decoration: AppColors.frostedDecoration(radius: 18),
                 child: Row(
                   children: [
                     Container(

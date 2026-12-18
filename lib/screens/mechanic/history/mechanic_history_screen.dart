@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/mechanic/service_history_record.dart';
 import '../../../providers/mechanic_services_provider.dart';
 import '../billing/invoice/invoice_details_screen.dart';
@@ -93,11 +94,6 @@ class MechanicHistoryScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
@@ -107,109 +103,104 @@ class MechanicHistoryScreen extends ConsumerWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -25,
-            bottom: -25,
-            child: Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: const Color(0xFF2A2720).withValues(alpha: 0.08),
-              ),
-            ),
-          ),
-          Row(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: AspectRatio(
+          aspectRatio: 1448 / 520,
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Expanded(
-                flex: 6,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Image.asset(
+                'assets/images/service hsitory.png',
+                fit: BoxFit.fill,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFD5E24A), Color(0xFFC6D43B)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                  );
+                },
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                child: Row(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2A2720).withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
+                    Expanded(
+                      flex: 6,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: 210,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.history_rounded,
-                            size: 11,
-                            color: Color(0xFF2A2720),
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.history_rounded,
+                                size: 12,
+                                color: Color(0xFFD5E24A),
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                'AUDITED RECORDS',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFFD5E24A),
+                                  letterSpacing: 0.6,
+                                ),
+                              ),
+                            ],
                           ),
-                          SizedBox(width: 4),
-                          Text(
-                            'AUDITED RECORDS',
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Your Service\nJourney',
                             style: TextStyle(
                               fontFamily: 'HelveticaNeue',
-                              fontSize: 9.5,
+                              fontSize: 17,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF2A2720),
-                              letterSpacing: 0.4,
+                              color: Colors.white,
+                              height: 1.2,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Track past service records & tax invoices.',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white.withValues(alpha: 0.88),
+                              height: 1.3,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Your Service\nJourney',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF2A2720),
-                        height: 1.25,
-                        letterSpacing: 0.3,
-                      ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'Track all your past service records and verified tax invoices.',
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF263431),
-                        height: 1.35,
-                      ),
                     ),
+                    const Spacer(flex: 4),
                   ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                flex: 4,
-                child: Center(
-                  child: Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFF2A2720).withValues(alpha: 0.14),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.calendar_month_rounded,
-                        color: Color(0xFF2A2720),
-                        size: 38,
-                      ),
-                    ),
-                  ),
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -279,18 +270,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0x38839D92), width: 1.1),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: AppColors.frostedDecoration(radius: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -548,11 +528,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x38839D92)),
-      ),
+      decoration: AppColors.frostedDecoration(radius: 18),
       child: Column(
         children: const [
           Icon(

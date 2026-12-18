@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
@@ -111,18 +112,36 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
           margin: const EdgeInsets.symmetric(horizontal: 18),
           constraints: const BoxConstraints(maxWidth: 420),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(26),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.25),
+                color: AppColors.primary.withValues(alpha: 0.22),
                 blurRadius: 28,
                 offset: const Offset(0, 12),
               ),
             ],
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(26),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.90),
+                      const Color(0xFFEAF2EF).withValues(alpha: 0.84),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    width: 1.3,
+                  ),
+                ),
+                child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // ── Animated Gradient Header ─────────────────────────────────
@@ -436,6 +455,9 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                 ),
               ),
             ],
+          ),
+          ),
+          ),
           ),
         ),
       ),
