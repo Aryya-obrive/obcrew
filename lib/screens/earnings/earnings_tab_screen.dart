@@ -8,7 +8,9 @@ import '../../domain/entities/earnings_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../providers/earnings_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/profile_provider.dart';
 import '../notifications/notifications_screen.dart';
+import '../onboarding_kyc/widgets/bank_details_bottom_sheet.dart';
 import 'widgets/interactive_earnings_chart.dart';
 
 class EarningsTabScreen extends ConsumerStatefulWidget {
@@ -42,14 +44,44 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
     }
   }
 
+  Future<void> _openBankDetailsEditor({BuildContext? sheetContext}) async {
+    if (sheetContext != null && sheetContext.mounted) {
+      Navigator.pop(sheetContext);
+    }
+    final defaultName = ref.read(earningsProvider).wallet?.fullName ??
+        ref.read(profileProvider).fullName;
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => BankDetailsBottomSheet(defaultAccountName: defaultName),
+    );
+    if (saved == true && mounted) {
+      await Future.wait([
+        ref.read(earningsProvider.notifier).refresh(),
+        ref.read(profileProvider.notifier).refreshProfile(),
+      ]);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Bank account details updated successfully.'),
+          backgroundColor: Color(0xFF1A817F),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   void _showWithdrawModal(
     BuildContext context,
     double availableBalance, [
     String? bankAccountMasked,
   ]) {
-    final amountController = TextEditingController(
-      text: availableBalance.toInt().toString(),
-    );
+    final hasBank = bankAccountMasked != null &&
+        bankAccountMasked.trim().isNotEmpty &&
+        bankAccountMasked.trim() != 'Not linked';
+    final meetsMinimum = availableBalance >= 100.0;
+    final canWithdraw = hasBank && meetsMinimum;
 
     showLiquidGlassBottomSheet(
       context: context,
@@ -101,77 +133,52 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
             const SizedBox(height: 12),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: const Color(0x38839D92),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: const Color(0xFFA3B197)),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Expanded(
-                    child: Text(
-                      'Available for Withdrawal',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 11.5,
-                        color: Color(0xFF78857F),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Expanded(
+                        child: Text(
+                          'Full Eligible Balance',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 11.5,
+                            color: Color(0xFF78857F),
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '₹ ${availableBalance.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF2A2720),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '₹ ${availableBalance.toStringAsFixed(2)}',
-                    style: const TextStyle(
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Withdraws full unpaid pending balance via IMPS (minimum ₹100).',
+                    style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF2A2720),
+                      fontSize: 10,
+                      color: Color(0xFF78857F),
                     ),
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Enter Amount',
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF2A2720),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: amountController,
-              keyboardType: TextInputType.number,
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF2A2720),
-              ),
-              decoration: InputDecoration(
-                prefixText: '₹ ',
-                prefixStyle: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF2A2720),
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFFA3B197)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
-                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -179,11 +186,15 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFEF3C7),
+                  decoration: BoxDecoration(
+                    color: hasBank ? const Color(0x38839D92) : const Color(0xFFFEF3C7),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.account_balance_rounded, color: Color(0xFFE99A35), size: 18),
+                  child: Icon(
+                    Icons.account_balance_rounded,
+                    color: hasBank ? const Color(0xFF23865A) : const Color(0xFFE99A35),
+                    size: 18,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -191,12 +202,12 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Linked Bank • ${bankAccountMasked ?? '•••• 5678'}',
-                        style: const TextStyle(
+                        'Linked Bank • ${hasBank ? bankAccountMasked : 'Not linked'}',
+                        style: TextStyle(
                           fontFamily: 'HelveticaNeue',
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF2A2720),
+                          color: hasBank ? const Color(0xFF2A2720) : const Color(0xFFB45309),
                         ),
                       ),
                       const Text(
@@ -206,30 +217,71 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                     ],
                   ),
                 ),
+                TextButton(
+                  onPressed: () => _openBankDetailsEditor(sheetContext: ctx),
+                  child: Text(
+                    hasBank ? 'Edit' : 'Add',
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF23865A),
+                    ),
+                  ),
+                ),
               ],
             ),
+            if (!canWithdraw) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF3C7),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  !hasBank
+                      ? 'Add your bank account (holder name, account number & IFSC) before withdrawing.'
+                      : 'Minimum withdrawal amount is ₹100.00.',
+                  style: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: Color(0xFF92400E),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: () async {
-                  final entered = double.tryParse(amountController.text) ?? availableBalance;
-                  Navigator.pop(ctx);
-                  await ref.read(earningsProvider.notifier).withdraw(entered);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Withdrawal request of ₹${entered.toStringAsFixed(2)} submitted!'),
-                        backgroundColor: const Color(0xFF2A2720),
-                        behavior: SnackBarBehavior.floating,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                    );
-                  }
-                },
+                onPressed: canWithdraw
+                    ? () async {
+                        Navigator.pop(ctx);
+                        final ok = await ref
+                            .read(earningsProvider.notifier)
+                            .withdraw(availableBalance);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? 'Withdrawal request submitted. Status will update once RazorpayX confirms.'
+                                    : 'Withdrawal unavailable. Ensure bank details are linked and payouts are enabled.',
+                              ),
+                              backgroundColor: ok ? const Color(0xFF2A2720) : const Color(0xFFB91C1C),
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                          );
+                        }
+                      }
+                    : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFD5E24A),
+                  disabledBackgroundColor: const Color(0x38839D92),
                   foregroundColor: const Color(0xFF2A2720),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   elevation: 0,
@@ -685,6 +737,19 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                     ),
                   ),
                 ),
+                if ((earnings.wallet?.processingBalance ?? 0) > 0) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'In transit: ${earnings.wallet!.formattedProcessingBalance}',
+                    style: const TextStyle(
+                      fontFamily: 'Michroma',
+                      fontSize: 8.5,
+                      color: Color(0xFFFDE68A),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ),
           ),

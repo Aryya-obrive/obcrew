@@ -96,43 +96,26 @@ class HttpEarningsRepository implements EarningsRepository {
     required String partnerId,
     required double amount,
   }) async {
-    if (_latestData == null) return false;
-    final currentPending = _latestData!.wallet?.pendingBalance ?? _latestData!.estimatedFare;
-    if (amount <= 0 || amount > currentPending) {
+    try {
+      final response = await _api.send(
+        'POST',
+        '/crew/wallet/withdraw',
+        requireToken: true,
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final refreshed = await _fetchFromBackend(
+          partnerId: partnerId,
+          period: _latestData?.selectedPeriod ?? EarningsPeriod.weekly,
+          offset: 0,
+          partnerType: PartnerType.driver,
+        );
+        _streamController.add(refreshed);
+        return true;
+      }
+      return false;
+    } catch (_) {
       return false;
     }
-
-    // Simulate debit on local state until backend withdrawal endpoint is deployed
-    final updatedWallet = _latestData!.wallet != null
-        ? WalletData(
-            pendingBalance: (currentPending - amount).clamp(0.0, double.infinity),
-            pendingJobCount: _latestData!.wallet!.pendingJobCount,
-            totalPaidOut: _latestData!.wallet!.totalPaidOut + amount,
-            lifetimeEarnings: _latestData!.wallet!.lifetimeEarnings,
-            bankAccountMasked: _latestData!.wallet!.bankAccountMasked,
-            serviceType: _latestData!.wallet!.serviceType,
-            crewProfileId: _latestData!.wallet!.crewProfileId,
-            fullName: _latestData!.wallet!.fullName,
-          )
-        : null;
-
-    final withdrawalTxn = EarningsTransaction(
-      id: 'TXN-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
-      title: 'Withdrawal to Bank',
-      timestamp: 'Just now',
-      amount: amount,
-      type: TransactionType.debit,
-      status: 'Debit',
-    );
-
-    _latestData = _latestData!.copyWith(
-      estimatedFare: (currentPending - amount).clamp(0.0, double.infinity),
-      wallet: updatedWallet,
-      transactions: [withdrawalTxn, ..._latestData!.transactions],
-    );
-
-    _streamController.add(_latestData!);
-    return true;
   }
 
   void dispose() {

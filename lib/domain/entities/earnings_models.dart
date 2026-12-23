@@ -307,6 +307,7 @@ class EarningsData {
 /// Represents live wallet telemetry returned by GET /crew/wallet
 class WalletData {
   final double pendingBalance;
+  final double processingBalance;
   final int pendingJobCount;
   final double totalPaidOut;
   final double lifetimeEarnings;
@@ -317,6 +318,7 @@ class WalletData {
 
   const WalletData({
     required this.pendingBalance,
+    this.processingBalance = 0.0,
     required this.pendingJobCount,
     required this.totalPaidOut,
     required this.lifetimeEarnings,
@@ -327,6 +329,7 @@ class WalletData {
   });
 
   String get formattedPendingBalance => _formatRupee(pendingBalance);
+  String get formattedProcessingBalance => _formatRupee(processingBalance);
   String get formattedLifetimeEarnings => _formatRupee(lifetimeEarnings);
   String get formattedTotalPaidOut => _formatRupee(totalPaidOut);
 
@@ -346,6 +349,7 @@ class WalletData {
 
     return WalletData(
       pendingBalance: ((wallet['pendingBalance'] ?? wallet['pendingPayout'] ?? wallet['currentBalance']) as num?)?.toDouble() ?? 0.0,
+      processingBalance: (wallet['processingBalance'] as num?)?.toDouble() ?? 0.0,
       pendingJobCount: (wallet['pendingJobCount'] as num?)?.toInt() ?? 0,
       totalPaidOut: ((wallet['totalPaidOut'] ?? wallet['totalPaid']) as num?)?.toDouble() ?? 0.0,
       lifetimeEarnings: ((wallet['lifetimeEarnings'] ?? wallet['totalEarned']) as num?)?.toDouble() ?? 0.0,
@@ -361,6 +365,7 @@ class WalletData {
 
   Map<String, dynamic> toJson() => {
         'pendingBalance': pendingBalance,
+        'processingBalance': processingBalance,
         'pendingJobCount': pendingJobCount,
         'totalPaidOut': totalPaidOut,
         'lifetimeEarnings': lifetimeEarnings,

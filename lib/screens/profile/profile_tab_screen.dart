@@ -12,12 +12,14 @@ import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/duty_provider.dart';
+import '../../providers/earnings_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../auth/login_screen.dart';
 import '../help/help_center_screen.dart';
 import '../home/widgets/agency_invites_bottom_sheet.dart';
 import '../notifications/notifications_screen.dart';
+import '../onboarding_kyc/widgets/bank_details_bottom_sheet.dart';
 
 class ProfileTabScreen extends ConsumerStatefulWidget {
   final PartnerType partnerType;
@@ -38,6 +40,31 @@ class ProfileTabScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
+  Future<void> _openBankDetailsSheet(PartnerProfile profile) async {
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => BankDetailsBottomSheet(
+        defaultAccountName: profile.fullName,
+      ),
+    );
+    if (saved == true && mounted) {
+      await Future.wait([
+        ref.read(profileProvider.notifier).refreshProfile(),
+        ref.read(earningsProvider.notifier).refresh(),
+      ]);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Bank account details updated successfully.'),
+          backgroundColor: Color(0xFF1A817F),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1218,19 +1245,28 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           _buildMenuItem(
             icon: Icons.account_balance_outlined,
             title: 'Bank Account',
-            trailing: Text(
-              profile.bankAccountMasked,
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 10.5,
-                color: Color(0xFF78857F),
-              ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  profile.bankAccountMasked,
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 10.5,
+                    color: profile.bankAccountMasked == 'Not linked'
+                        ? const Color(0xFFB45309)
+                        : const Color(0xFF78857F),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: Color(0xFF78857F),
+                ),
+              ],
             ),
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Linked Account: ${profile.bankAccountMasked}')),
-              );
-            },
+            onTap: () => _openBankDetailsSheet(profile),
           ),
           const Divider(height: 1, indent: 52, color: Color(0x38839D92)),
 

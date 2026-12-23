@@ -37,7 +37,7 @@ class HttpProfileRepository implements ProfileRepository {
       final cleanDigits = currentPhone.replaceAll(RegExp(r'\D'), '');
 
       // Resolve bank account
-      String bankMasked = '•••• 2567';
+      String bankMasked = 'Not linked';
       final serverBank = kycData?['bankAccountNumberMasked'] as String?;
       if (serverBank != null && serverBank.trim().isNotEmpty) {
         bankMasked = serverBank.trim();
