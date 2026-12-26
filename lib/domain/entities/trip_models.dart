@@ -82,17 +82,17 @@ class TripItem {
 
   factory TripItem.fromJson(Map<String, dynamic> json) {
     return TripItem(
-      id: json['id'] as String? ?? 'TRIP-0000',
-      time: json['time'] as String? ?? '10:30 AM',
-      pickup: json['pickup'] as String? ?? 'S.G. Highway, Ahmedabad',
-      drop: json['drop'] as String? ?? 'Vadodara Station',
-      tripType: json['tripType'] as String? ?? 'One Way - Sedan',
-      fare: (json['fare'] as num?)?.toDouble() ?? 1250.0,
+      id: json['id'] as String? ?? '',
+      time: json['time'] as String? ?? '',
+      pickup: json['pickup'] as String? ?? '',
+      drop: json['drop'] as String? ?? '',
+      tripType: json['tripType'] as String? ?? '',
+      fare: (json['fare'] as num?)?.toDouble() ?? 0.0,
       status: TripStatus.values.firstWhere(
         (s) => s.name == json['status'],
         orElse: () => TripStatus.completed,
       ),
-      dateGroup: json['dateGroup'] as String? ?? 'Today, 16 May 2026',
+      dateGroup: json['dateGroup'] as String? ?? '',
     );
   }
 }
@@ -213,39 +213,39 @@ class TripCompletedDetails {
 
   factory TripCompletedDetails.fromJson(Map<String, dynamic> json) {
     return TripCompletedDetails(
-      tripId: json['tripId'] as String? ?? 'OBCREW264',
-      partnerName: json['partnerName'] as String? ?? 'Nikhil',
-      earnedAmount: (json['earnedAmount'] as num?)?.toDouble() ?? 1250.0,
-      pickupLocation: json['pickupLocation'] as String? ?? 'S.G. Highway\nAhmedabad',
-      dropLocation: json['dropLocation'] as String? ?? 'Vadodara\nRailway Station',
-      timestampText: json['timestampText'] as String? ?? '16 May 2026\n10:30 AM',
-      rideCategory: json['rideCategory'] as String? ?? 'One Way - Sedan',
-      distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 114.0,
-      durationText: json['durationText'] as String? ?? '2h 15m',
-      tripFare: (json['tripFare'] as num?)?.toDouble() ?? 1250.0,
-      platformFee: (json['platformFee'] as num?)?.toDouble() ?? 100.0,
+      tripId: json['tripId'] as String? ?? '',
+      partnerName: json['partnerName'] as String? ?? 'Partner',
+      earnedAmount: (json['earnedAmount'] as num?)?.toDouble() ?? 0.0,
+      pickupLocation: json['pickupLocation'] as String? ?? '',
+      dropLocation: json['dropLocation'] as String? ?? '',
+      timestampText: json['timestampText'] as String? ?? '',
+      rideCategory: json['rideCategory'] as String? ?? '',
+      distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0.0,
+      durationText: json['durationText'] as String? ?? '',
+      tripFare: (json['tripFare'] as num?)?.toDouble() ?? 0.0,
+      platformFee: (json['platformFee'] as num?)?.toDouble() ?? 0.0,
       paymentMethod: json['paymentMethod'] as String? ?? 'Cash',
-      milestoneCurrent: json['milestoneCurrent'] as int? ?? 15,
-      milestoneTarget: json['milestoneTarget'] as int? ?? 20,
+      milestoneCurrent: (json['milestoneCurrent'] as num?)?.toInt() ?? 0,
+      milestoneTarget: (json['milestoneTarget'] as num?)?.toInt() ?? 0,
     );
   }
 
-  factory TripCompletedDetails.initial({String partnerName = 'Nikhil'}) {
+  factory TripCompletedDetails.initial({String partnerName = 'Partner'}) {
     return TripCompletedDetails(
-      tripId: 'OBCREW264',
+      tripId: '',
       partnerName: partnerName,
-      earnedAmount: 1250.00,
-      pickupLocation: 'S.G. Highway\nAhmedabad',
-      dropLocation: 'Vadodara\nRailway Station',
-      timestampText: '16 May 2026\n10:30 AM',
-      rideCategory: 'One Way - Sedan',
-      distanceKm: 114.0,
-      durationText: '2h 15m',
-      tripFare: 1250.00,
-      platformFee: 100.00,
+      earnedAmount: 0.0,
+      pickupLocation: '',
+      dropLocation: '',
+      timestampText: '',
+      rideCategory: '',
+      distanceKm: 0.0,
+      durationText: '',
+      tripFare: 0.0,
+      platformFee: 0.0,
       paymentMethod: 'Cash',
-      milestoneCurrent: 15,
-      milestoneTarget: 20,
+      milestoneCurrent: 0,
+      milestoneTarget: 0,
     );
   }
 }
@@ -317,16 +317,15 @@ class MyTripsTelemetry {
 
   factory MyTripsTelemetry.fromJson(Map<String, dynamic> json) {
     return MyTripsTelemetry(
-      partnerId: json['partnerId'] as String? ?? 'OBPDRV12856',
-      partnerName: json['partnerName'] as String? ?? 'Rajesh',
-      totalTrips: json['totalTrips'] as int? ?? 350,
-      completedTrips: json['completedTrips'] as int? ?? 325,
-      upcomingTrips: json['upcomingTrips'] as int? ?? 18,
-      cancelledTrips: json['cancelledTrips'] as int? ?? 7,
-      incentiveBannerTitle: json['incentiveBannerTitle'] as String? ?? 'Keep going, Rajesh!',
-      incentiveBannerSubtitle: json['incentiveBannerSubtitle'] as String? ??
-          'Complete 5 more trips this week and earn ₹500 extra bonus.',
-      dateGroupTitle: json['dateGroupTitle'] as String? ?? 'Today, 16 May 2026',
+      partnerId: json['partnerId'] as String? ?? '',
+      partnerName: json['partnerName'] as String? ?? 'Partner',
+      totalTrips: (json['totalTrips'] as num?)?.toInt() ?? 0,
+      completedTrips: (json['completedTrips'] as num?)?.toInt() ?? 0,
+      upcomingTrips: (json['upcomingTrips'] as num?)?.toInt() ?? 0,
+      cancelledTrips: (json['cancelledTrips'] as num?)?.toInt() ?? 0,
+      incentiveBannerTitle: json['incentiveBannerTitle'] as String? ?? 'Keep going!',
+      incentiveBannerSubtitle: json['incentiveBannerSubtitle'] as String? ?? '',
+      dateGroupTitle: json['dateGroupTitle'] as String? ?? '',
       trips: (json['trips'] as List<dynamic>?)
               ?.map((item) => TripItem.fromJson(item as Map<String, dynamic>))
               .toList() ??
@@ -334,59 +333,18 @@ class MyTripsTelemetry {
     );
   }
 
-  factory MyTripsTelemetry.initial({String partnerName = 'Rajesh'}) {
+  factory MyTripsTelemetry.initial({String partnerName = 'Partner'}) {
     return MyTripsTelemetry(
-      partnerId: 'OBPDRV12856',
+      partnerId: '',
       partnerName: partnerName,
-      totalTrips: 350,
-      completedTrips: 325,
-      upcomingTrips: 18,
-      cancelledTrips: 7,
+      totalTrips: 0,
+      completedTrips: 0,
+      upcomingTrips: 0,
+      cancelledTrips: 0,
       incentiveBannerTitle: 'Keep going, $partnerName!',
-      incentiveBannerSubtitle: 'Complete 5 more trips this week and earn ₹500 extra bonus.',
-      dateGroupTitle: 'Today, 16 May 2026',
-      trips: const [
-        TripItem(
-          id: 'TRIP-8021',
-          time: '10:30 AM',
-          pickup: 'S.G. Highway, Ahmedabad',
-          drop: 'Vadodara Station',
-          tripType: 'One Way - Sedan',
-          fare: 1250.00,
-          status: TripStatus.upcoming,
-          dateGroup: 'Today, 16 May 2026',
-        ),
-        TripItem(
-          id: 'TRIP-8022',
-          time: '10:30 AM',
-          pickup: 'S.G. Highway, Ahmedabad',
-          drop: 'Vadodara Station',
-          tripType: 'One Way - Sedan',
-          fare: 1250.00,
-          status: TripStatus.completed,
-          dateGroup: 'Today, 16 May 2026',
-        ),
-        TripItem(
-          id: 'TRIP-8023',
-          time: '10:30 AM',
-          pickup: 'S.G. Highway, Ahmedabad',
-          drop: 'Vadodara Station',
-          tripType: 'One Way - Sedan',
-          fare: 1250.00,
-          status: TripStatus.completed,
-          dateGroup: 'Today, 16 May 2026',
-        ),
-        TripItem(
-          id: 'TRIP-8024',
-          time: '10:30 AM',
-          pickup: 'S.G. Highway, Ahmedabad',
-          drop: 'Vadodara Station',
-          tripType: 'One Way - Sedan',
-          fare: 1250.00,
-          status: TripStatus.cancelled,
-          dateGroup: 'Today, 16 May 2026',
-        ),
-      ],
+      incentiveBannerSubtitle: 'Your live trips and earnings update here.',
+      dateGroupTitle: '',
+      trips: const [],
     );
   }
 }

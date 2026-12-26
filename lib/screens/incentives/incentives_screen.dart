@@ -93,12 +93,51 @@ class IncentivesScreen extends ConsumerWidget {
                   ),
                 )
               else if (selectedTab == IncentiveFilterTab.active)
-                ...state.activeBonuses.map(
-                  (bonus) => Padding(
-                    padding: const EdgeInsets.only(bottom: 14),
-                    child: IncentiveCard(bonus: bonus),
-                  ),
-                )
+                if (state.activeBonuses.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 28,
+                    ),
+                    decoration: AppColors.frostedDecoration(radius: 20),
+                    child: const Column(
+                      children: [
+                        Icon(
+                          Icons.card_giftcard_rounded,
+                          size: 36,
+                          color: Color(0xFF78857F),
+                        ),
+                        SizedBox(height: 10),
+                        Text(
+                          'No active incentive campaigns',
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF2A2720),
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Live bonus campaigns will appear here when available.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'HelveticaNeue',
+                            fontSize: 12,
+                            color: Color(0xFF78857F),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  ...state.activeBonuses.map(
+                    (bonus) => Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: IncentiveCard(bonus: bonus),
+                    ),
+                  )
               else if (selectedTab == IncentiveFilterTab.history)
                 IncentiveHistoryTab(items: state.historyItems)
               else

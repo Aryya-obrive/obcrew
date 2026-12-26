@@ -25,6 +25,43 @@ class IncentiveLeaderboardTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (drivers.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+        decoration: AppColors.frostedDecoration(radius: 20),
+        child: const Column(
+          children: [
+            Icon(
+              Icons.leaderboard_rounded,
+              size: 36,
+              color: Color(0xFF78857F),
+            ),
+            SizedBox(height: 10),
+            Text(
+              'Leaderboard coming soon',
+              style: TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2A2720),
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'Live partner rankings will appear here once enabled.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 12,
+                color: Color(0xFF78857F),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Column(
       children: drivers.map((driver) {
         final isSelf = driver.isCurrentUser;

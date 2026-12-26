@@ -1,7 +1,14 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../domain/entities/billing/customer_details.dart';
+import '../domain/entities/billing/invoice_model.dart';
+import '../domain/entities/billing/vehicle_details.dart';
+import '../domain/entities/booking_models.dart';
 import '../domain/entities/mechanic/inventory_request_item.dart';
 import '../domain/entities/mechanic/mechanic_service_item.dart';
 import '../domain/entities/mechanic/service_history_record.dart';
+import 'booking_provider.dart';
+import 'profile_provider.dart';
 
 // ── 1. MY SERVICES STATE & PROVIDER ──────────────────────────────────────────
 
@@ -53,9 +60,57 @@ class MechanicServicesState {
 class MechanicServicesNotifier extends Notifier<MechanicServicesState> {
   @override
   MechanicServicesState build() {
+    final bookings = ref.watch(myBookingsProvider).bookings;
+    final mapped = bookings.map(_mapToServiceItem).toList();
     return MechanicServicesState(
       selectedTabIndex: 0,
-      allServices: MechanicServiceItem.mockList(),
+      allServices: mapped,
+    );
+  }
+
+  static MechanicServiceItem _mapToServiceItem(BookingItem b) {
+    final status = b.isCompleted
+        ? ServiceRequestStatus.completed
+        : (b.status == BookingStatus.cancelled
+            ? ServiceRequestStatus.cancelled
+            : ServiceRequestStatus.inProgress);
+    final stepIndex = b.isCompleted
+        ? 2
+        : (b.status == BookingStatus.inProgress || b.status == BookingStatus.arrived
+            ? 1
+            : 0);
+    final dt = (b.completedAt ?? b.createdAt)?.toLocal();
+    final dateFormatted =
+        dt != null ? '${dt.day}/${dt.month}/${dt.year}' : 'Recent';
+    final code =
+        (b.bookingCode != null && b.bookingCode!.isNotEmpty) ? b.bookingCode! : b.id;
+    final vehicleMakeModel = b.vehicle != null
+        ? '${b.vehicle!.make ?? ''} ${b.vehicle!.model ?? ''}'.trim()
+        : '';
+    final customerName = b.customer != null
+        ? '${b.customer!.firstName} ${b.customer!.lastName ?? ''}'.trim()
+        : null;
+    final amount = b.activeQuote?.totalQuoteAmount ??
+        b.fare.finalFare ??
+        b.fare.estimatedFare ??
+        0.0;
+
+    return MechanicServiceItem(
+      id: code,
+      title: b.serviceType == BookingServiceType.mechanic
+          ? 'Mechanic Service'
+          : 'Service Request',
+      vehicleName: vehicleMakeModel.isNotEmpty ? vehicleMakeModel : 'Vehicle',
+      vehiclePlate: b.vehicle?.licensePlate ?? '',
+      status: status,
+      currentStepIndex: stepIndex,
+      estimatedCompletion: b.durationMinutes != null
+          ? '${b.durationMinutes} min'
+          : (status == ServiceRequestStatus.completed ? 'Completed' : 'In progress'),
+      dateFormatted: dateFormatted,
+      totalAmount: amount,
+      customerName: customerName,
+      customerPhone: b.customer?.phoneNumber,
     );
   }
 
@@ -245,9 +300,74 @@ class ServiceHistoryState {
 class ServiceHistoryNotifier extends Notifier<ServiceHistoryState> {
   @override
   ServiceHistoryState build() {
+    final bookings = ref.watch(myBookingsProvider).bookings;
+    final profile = ref.watch(profileProvider);
+    final records = bookings
+        .where((b) => b.isCompleted || b.status == BookingStatus.cancelled)
+        .map((b) => _mapToHistoryRecord(b, profile.fullName, profile.phoneNumber))
+        .toList();
+
     return ServiceHistoryState(
       activeCategory: ServiceHistoryCategory.all,
-      allRecords: ServiceHistoryRecord.mockList(),
+      allRecords: records,
+    );
+  }
+
+  static ServiceHistoryRecord _mapToHistoryRecord(
+    BookingItem b,
+    String mechanicName,
+    String mechanicPhone,
+  ) {
+    final dt = (b.completedAt ?? b.createdAt)?.toLocal();
+    final dateFormatted =
+        dt != null ? '${dt.day}/${dt.month}/${dt.year}' : 'Recent';
+    final code =
+        (b.bookingCode != null && b.bookingCode!.isNotEmpty) ? b.bookingCode! : b.id;
+    final amount = b.activeQuote?.totalQuoteAmount ??
+        b.fare.finalFare ??
+        b.fare.estimatedFare ??
+        0.0;
+    final customerName = b.customer != null
+        ? '${b.customer!.firstName} ${b.customer!.lastName ?? ''}'.trim()
+        : 'Customer';
+
+    return ServiceHistoryRecord(
+      id: b.id,
+      title: b.serviceType == BookingServiceType.mechanic
+          ? 'Mechanic Service'
+          : 'Service Job',
+      invoiceNumber: code,
+      dateFormatted: dateFormatted,
+      amount: amount,
+      status: b.status.name.toUpperCase(),
+      category: ServiceHistoryCategory.services,
+      vehicleIcon: Icons.build_circle_rounded,
+      invoiceModel: InvoiceModel(
+        id: b.id,
+        invoiceNumber: code,
+        customer: CustomerDetails(
+          id: b.id,
+          name: customerName.isNotEmpty ? customerName : 'Customer',
+          phoneNumber: b.customer?.phoneNumber ?? '',
+        ),
+        vehicle: VehicleDetails(
+          brand: b.vehicle?.make ?? 'Vehicle',
+          model: b.vehicle?.model ?? '',
+          vehicleNumber: b.vehicle?.licensePlate ?? '',
+        ),
+        mechanicName: mechanicName,
+        mechanicPhone: mechanicPhone,
+        services: const [],
+        parts: const [],
+        subtotal: amount,
+        discount: 0,
+        gst: 0,
+        totalAmount: amount,
+        status: b.status == BookingStatus.cancelled
+            ? InvoiceStatus.cancelled
+            : InvoiceStatus.paid,
+        dateFormatted: dateFormatted,
+      ),
     );
   }
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/entities/profile_models.dart';
@@ -111,17 +112,40 @@ class HttpProfileRepository implements ProfileRepository {
 
       final rawKyc = kycData?['data'];
       final kycPayload = rawKyc is Map<String, dynamic> ? rawKyc : kycData;
+      final nestedCrewProfile = kycPayload?['crewProfile'] is Map<String, dynamic>
+          ? kycPayload!['crewProfile'] as Map<String, dynamic>
+          : (kycPayload?['user'] is Map<String, dynamic> &&
+                  (kycPayload!['user'] as Map<String, dynamic>)['crewProfile']
+                      is Map<String, dynamic>
+              ? (kycPayload['user'] as Map<String, dynamic>)['crewProfile']
+                  as Map<String, dynamic>
+              : null);
+      final rawAvgRating = kycPayload?['avgRating'] ??
+          kycPayload?['rating'] ??
+          nestedCrewProfile?['avgRating'] ??
+          nestedCrewProfile?['rating'];
+      debugPrint(
+        '[OBCrew Profile] /crew/profile/me rating=$rawAvgRating '
+        'totalRatings=${kycPayload?['totalRatings'] ?? nestedCrewProfile?['totalRatings']} '
+        'totalJobs=${kycPayload?['totalJobsCompleted'] ?? nestedCrewProfile?['totalJobsCompleted']}',
+      );
       final parsedRating = PartnerProfile.parseRating(
-        kycPayload?['avgRating'] ?? kycPayload?['rating'],
-        fallback: _profile.rating,
+        rawAvgRating,
+        fallback: 0.0,
       );
       final parsedTotalRatings =
           (kycPayload?['totalRatings'] as num?)?.toInt() ??
+              (nestedCrewProfile?['totalRatings'] as num?)?.toInt() ??
               (kycPayload?['totalJobsCompleted'] as num?)?.toInt() ??
-              _profile.ratingTripsCount;
+              (nestedCrewProfile?['totalJobsCompleted'] as num?)?.toInt() ??
+              0;
       final parsedTotalJobs =
           (kycPayload?['totalJobsCompleted'] as num?)?.toInt() ??
-              _profile.telemetry.totalTrips;
+              (nestedCrewProfile?['totalJobsCompleted'] as num?)?.toInt() ??
+              0;
+
+      final tierValue = (kycPayload?['tierLevel'] as String?)?.trim();
+      final expValue = (kycPayload?['experienceLevel'] as String?)?.trim();
 
       _profile = _profile.copyWith(
         partnerId: user?.id.isNotEmpty == true ? user!.id : partnerId,
@@ -129,6 +153,9 @@ class HttpProfileRepository implements ProfileRepository {
         partnerTypeLabel: roleLabel,
         rating: parsedRating,
         ratingTripsCount: parsedTotalRatings,
+        tierLevel: (tierValue != null && tierValue.isNotEmpty) ? tierValue : '—',
+        experienceLevel:
+            (expValue != null && expValue.isNotEmpty) ? expValue : '—',
         phoneNumber: user?.phoneNumber.isNotEmpty == true
             ? user!.phoneNumber
             : _profile.phoneNumber,
@@ -138,7 +165,9 @@ class HttpProfileRepository implements ProfileRepository {
         bankAccountMasked: bankMasked,
         kycStatus: kycStatus,
         isDocumentsVerified: isApproved,
-        isPersonalInfoVerified: true,
+        isPersonalInfoVerified: user != null &&
+            user.firstName.trim().isNotEmpty &&
+            user.phoneNumber.trim().isNotEmpty,
         telemetry: _profile.telemetry.copyWith(
           rating: parsedRating,
           totalTrips: parsedTotalJobs,

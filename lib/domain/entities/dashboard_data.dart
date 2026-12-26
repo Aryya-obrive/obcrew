@@ -37,9 +37,9 @@ class MilestoneProgress {
 
   factory MilestoneProgress.fromJson(Map<String, dynamic> json) {
     return MilestoneProgress(
-      completedTrips: json['completedTrips'] as int? ?? 15,
-      targetTrips: json['targetTrips'] as int? ?? 20,
-      bonusAmount: (json['bonusAmount'] as num?)?.toDouble() ?? 250.0,
+      completedTrips: (json['completedTrips'] as num?)?.toInt() ?? 0,
+      targetTrips: (json['targetTrips'] as num?)?.toInt() ?? 0,
+      bonusAmount: (json['bonusAmount'] as num?)?.toDouble() ?? 0.0,
     );
   }
 }
@@ -260,7 +260,7 @@ class DriverDashboardData {
         'referralMaxBonus': referralMaxBonus,
       };
 
-  static double _parseRating(dynamic value, {double fallback = 4.8}) {
+  static double _parseRating(dynamic value, {double fallback = 0.0}) {
     if (value is num) return value.toDouble();
     if (value is String) return double.tryParse(value.trim()) ?? fallback;
     return fallback;
@@ -269,72 +269,74 @@ class DriverDashboardData {
   factory DriverDashboardData.fromJson(Map<String, dynamic> json) {
     final crewProfile = json['crewProfile'] as Map<String, dynamic>?;
     return DriverDashboardData(
-      partnerId: json['partnerId'] as String? ?? 'OBPDRV12856',
-      partnerName: json['partnerName'] as String? ?? 'Nikhil',
+      partnerId: json['partnerId'] as String? ?? '',
+      partnerName: json['partnerName'] as String? ?? 'Partner',
       partnerType: json['partnerType'] == 'mechanic'
           ? PartnerType.mechanic
           : PartnerType.driver,
-      rating: _parseRating(crewProfile?['avgRating'] ?? json['avgRating'] ?? json['rating']),
-      totalLifetimeTrips: json['totalLifetimeTrips'] as int? ?? 350,
+      rating: _parseRating(
+        crewProfile?['avgRating'] ?? json['avgRating'] ?? json['rating'],
+      ),
+      totalLifetimeTrips: (json['totalLifetimeTrips'] as num?)?.toInt() ?? 0,
       isOnline: json['isOnline'] as bool? ?? false,
-      currentCity: json['currentCity'] as String? ?? 'Ahmedabad',
-      todayEarnings: (json['todayEarnings'] as num?)?.toDouble() ?? 2450.0,
-      todayCompletedTrips: json['todayCompletedTrips'] as int? ?? 5,
-      weekEarnings: (json['weekEarnings'] as num?)?.toDouble() ?? 12680.0,
-      weekCompletedTrips: json['weekCompletedTrips'] as int? ?? 23,
+      currentCity: json['currentCity'] as String? ?? '',
+      todayEarnings: (json['todayEarnings'] as num?)?.toDouble() ?? 0.0,
+      todayCompletedTrips: (json['todayCompletedTrips'] as num?)?.toInt() ?? 0,
+      weekEarnings: (json['weekEarnings'] as num?)?.toDouble() ?? 0.0,
+      weekCompletedTrips: (json['weekCompletedTrips'] as num?)?.toInt() ?? 0,
       milestone: json['milestone'] != null
           ? MilestoneProgress.fromJson(json['milestone'] as Map<String, dynamic>)
-          : const MilestoneProgress(completedTrips: 15, targetTrips: 20, bonusAmount: 250.0),
+          : const MilestoneProgress(completedTrips: 0, targetTrips: 0, bonusAmount: 0.0),
       overviewMetrics: json['overviewMetrics'] != null
           ? TodayOverviewMetrics.fromJson(json['overviewMetrics'] as Map<String, dynamic>)
           : const TodayOverviewMetrics(
-              completedTrips: MetricDeltaItem<int>(value: 5, deltaText: '20% vs yesterday'),
-              onlineDuration: MetricDeltaItem<Duration>(value: Duration(hours: 7, minutes: 15), deltaText: '15% vs yesterday'),
-              earnings: MetricDeltaItem<double>(value: 2450.0, deltaText: '18% vs yesterday'),
-              rating: MetricDeltaItem<double>(value: 4.8, deltaText: '0.2% vs yesterday'),
+              completedTrips: MetricDeltaItem<int>(value: 0, deltaText: 'Today'),
+              onlineDuration: MetricDeltaItem<Duration>(value: Duration.zero, deltaText: 'Offline'),
+              earnings: MetricDeltaItem<double>(value: 0.0, deltaText: 'Today'),
+              rating: MetricDeltaItem<double>(value: 0.0, deltaText: 'Live'),
             ),
       referralMaxBonus: (json['referralMaxBonus'] as num?)?.toDouble() ?? 1000.0,
     );
   }
 
-  /// Initial production-grade telemetry matching reference designs
+  /// Initial neutral zeroed telemetry before live backend hydration
   factory DriverDashboardData.initial({
-    String partnerName = 'Nikhil',
+    String partnerName = 'Partner',
     PartnerType partnerType = PartnerType.driver,
   }) {
     return DriverDashboardData(
-      partnerId: 'OBPDRV12856',
+      partnerId: '',
       partnerName: partnerName,
       partnerType: partnerType,
-      rating: 4.8,
-      totalLifetimeTrips: 350,
+      rating: 0.0,
+      totalLifetimeTrips: 0,
       isOnline: false,
-      currentCity: 'Ahmedabad',
-      todayEarnings: 2450.00,
-      todayCompletedTrips: 5,
-      weekEarnings: 12680.00,
-      weekCompletedTrips: 23,
+      currentCity: '',
+      todayEarnings: 0.0,
+      todayCompletedTrips: 0,
+      weekEarnings: 0.0,
+      weekCompletedTrips: 0,
       milestone: const MilestoneProgress(
-        completedTrips: 15,
-        targetTrips: 20,
-        bonusAmount: 250.0,
+        completedTrips: 0,
+        targetTrips: 0,
+        bonusAmount: 0.0,
       ),
       overviewMetrics: const TodayOverviewMetrics(
         completedTrips: MetricDeltaItem<int>(
-          value: 5,
-          deltaText: '20% vs yesterday',
+          value: 0,
+          deltaText: 'Today',
         ),
         onlineDuration: MetricDeltaItem<Duration>(
-          value: Duration(hours: 7, minutes: 15),
-          deltaText: '15% vs yesterday',
+          value: Duration.zero,
+          deltaText: 'Offline',
         ),
         earnings: MetricDeltaItem<double>(
-          value: 2450.0,
-          deltaText: '18% vs yesterday',
+          value: 0.0,
+          deltaText: 'Today',
         ),
         rating: MetricDeltaItem<double>(
-          value: 4.8,
-          deltaText: '0.2% vs yesterday',
+          value: 0.0,
+          deltaText: 'Live',
         ),
       ),
       referralMaxBonus: 1000.0,

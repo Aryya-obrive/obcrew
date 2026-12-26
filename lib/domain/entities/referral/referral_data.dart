@@ -26,39 +26,17 @@ class ReferralData {
   final List<ReferredUser> recentReferrals;
 
   const ReferralData({
-    this.referralCode = 'OBCREW-NK942',
-    this.referralLink = 'https://obcrew.app/join?ref=OBCREW-NK942',
+    this.referralCode = '',
+    this.referralLink = '',
     this.maxBonusPerReferral = 1000.0,
-    this.totalReferrals = 5,
-    this.successfulReferrals = 2,
-    this.totalEarned = 2000.0,
-    this.recentReferrals = const [
-      ReferredUser(
-        id: 'ref_01',
-        name: 'Rahul Sharma',
-        role: 'Mechanic Partner',
-        dateFormatted: '02 Nov 2026',
-        isCompleted: true,
-        rewardAmount: 1000.0,
-      ),
-      ReferredUser(
-        id: 'ref_02',
-        name: 'Amit Verma',
-        role: 'Driver Partner',
-        dateFormatted: '28 Oct 2026',
-        isCompleted: true,
-        rewardAmount: 1000.0,
-      ),
-      ReferredUser(
-        id: 'ref_03',
-        name: 'Priya Singh',
-        role: 'Driver Partner',
-        dateFormatted: '25 Oct 2026',
-        isCompleted: false,
-        rewardAmount: 1000.0,
-      ),
-    ],
+    this.totalReferrals = 0,
+    this.successfulReferrals = 0,
+    this.totalEarned = 0.0,
+    this.recentReferrals = const [],
   });
+
+  bool get hasReferralCode => referralCode.trim().isNotEmpty;
+  bool get hasReferralLink => referralLink.trim().isNotEmpty;
 
   String get formattedTotalEarned =>
       '₹${totalEarned.toInt().toString().replaceAllMapped(

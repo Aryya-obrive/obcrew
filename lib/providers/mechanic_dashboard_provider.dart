@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/mock_mechanic_dashboard_repository.dart';
 import '../domain/entities/mechanic_dashboard_data.dart';
 import '../domain/repositories/mechanic_dashboard_repository.dart';
+import 'booking_provider.dart';
 import 'duty_provider.dart';
+import 'earnings_provider.dart';
+import 'profile_provider.dart';
 
 final mechanicDashboardRepositoryProvider =
     Provider<MechanicDashboardRepository>((ref) {
@@ -26,45 +29,104 @@ final mechanicEarningsPrivacyProvider =
   MechanicEarningsPrivacyNotifier.new,
 );
 
+/// Real-time Mechanic Dashboard Notifier derived from live backend providers
+/// (Profile, Wallet/Earnings, Bookings, and Duty Status).
 class MechanicDashboardNotifier extends Notifier<MechanicDashboardData> {
-  StreamSubscription<MechanicDashboardData>? _subscription;
+  String? _nameOverride;
 
   @override
   MechanicDashboardData build() {
-    ref.onDispose(() {
-      _subscription?.cancel();
-    });
+    final profile = ref.watch(profileProvider);
+    final earnings = ref.watch(earningsProvider);
+    final bookingsState = ref.watch(myBookingsProvider);
+    final dutyOnline = ref.watch(dutyStateProvider.select((s) => s.isOnline));
 
-    final repo = ref.watch(mechanicDashboardRepositoryProvider);
-    final initial = MechanicDashboardData.mock();
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final weekStart = todayStart.subtract(Duration(days: now.weekday - 1));
 
-    _subscription?.cancel();
-    _subscription = repo
-        .watchDashboardData(partnerName: initial.partnerName)
-        .listen((updated) {
-      final currentDutyOnline = ref.read(dutyStateProvider).isOnline;
-      state = updated.copyWith(isOnline: currentDutyOnline);
-    });
+    final completedBookings = bookingsState.completedBookings;
+    final todayCompleted = completedBookings.where((b) {
+      final dt = b.completedAt ?? b.createdAt;
+      return dt != null && !dt.toLocal().isBefore(todayStart);
+    }).length;
+    final weekCompleted = completedBookings.where((b) {
+      final dt = b.completedAt ?? b.createdAt;
+      return dt != null && !dt.toLocal().isBefore(weekStart);
+    }).length;
 
-    return initial;
+    final todayEarnings = (earnings.walletHistory ?? const [])
+        .where((w) {
+          final dt = w.completedAt;
+          return dt != null && !dt.toLocal().isBefore(todayStart);
+        })
+        .fold<double>(0.0, (sum, w) => sum + w.netEarnings);
+
+    final lifetimeJobs = completedBookings.isNotEmpty
+        ? completedBookings.length
+        : profile.telemetry.totalTrips;
+
+    final resolvedName = (_nameOverride != null && _nameOverride!.isNotEmpty)
+        ? _nameOverride!
+        : (profile.fullName.trim().isNotEmpty ? profile.fullName.trim() : 'Partner');
+
+    return MechanicDashboardData(
+      partnerName: resolvedName,
+      rating: profile.rating,
+      totalJobsCount: lifetimeJobs,
+      isOnline: dutyOnline,
+      todayEarnings: todayEarnings,
+      todayJobsCompleted: todayCompleted,
+      weekEarnings: earnings.thisWeekEarnings,
+      weekJobsCompleted: weekCompleted,
+      milestone: const MechanicMilestoneData(
+        remainingTrips: 0,
+        bonusAmount: 0,
+        completedTrips: 0,
+        targetTrips: 0,
+      ),
+      overviewMetrics: MechanicOverviewMetrics(
+        completedJobs: MechanicMetricValue<int>(
+          value: todayCompleted,
+          deltaText: 'Today',
+        ),
+        onlineDuration: MechanicMetricValue<String>(
+          value: dutyOnline ? 'Online' : 'Offline',
+          deltaText: dutyOnline ? 'Active' : 'Offline',
+        ),
+        earnings: MechanicMetricValue<double>(
+          value: todayEarnings,
+          deltaText: 'Today',
+        ),
+        rating: MechanicMetricValue<double>(
+          value: profile.rating,
+          deltaText: profile.ratingTripsCount > 0
+              ? '${profile.ratingTripsCount} rated'
+              : 'Live',
+        ),
+      ),
+      referralMaxBonus: 1000.0,
+    );
   }
 
   void setPartnerName(String name) {
-    if (name.trim().isNotEmpty && name != state.partnerName) {
-      state = state.copyWith(partnerName: name);
+    final cleaned = name.trim();
+    if (cleaned.isNotEmpty && cleaned != 'Nikhil' && cleaned != 'Partner') {
+      _nameOverride = cleaned;
+      state = state.copyWith(partnerName: cleaned);
     }
   }
 
   Future<void> toggleOnlineStatus() async {
-    // Delegate to live DutyNotifier which dispatches PATCH /crew/duty-status
     await ref.read(dutyStateProvider.notifier).toggleDutyStatus();
   }
 
   Future<void> refresh() async {
-    final repo = ref.read(mechanicDashboardRepositoryProvider);
-    final fresh = await repo.getDashboardData(partnerName: state.partnerName);
-    final currentDutyOnline = ref.read(dutyStateProvider).isOnline;
-    state = fresh.copyWith(isOnline: currentDutyOnline);
+    await Future.wait([
+      ref.read(profileProvider.notifier).refreshProfile(),
+      ref.read(earningsProvider.notifier).refresh(),
+      ref.read(myBookingsProvider.notifier).refresh(),
+    ]);
   }
 }
 

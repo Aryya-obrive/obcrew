@@ -52,22 +52,19 @@ class IncentiveState {
 class IncentiveNotifier extends Notifier<IncentiveState> {
   @override
   IncentiveState build() {
-    loadIncentives();
-    return const IncentiveState(isLoading: true);
+    return const IncentiveState(
+      activeBonuses: [],
+      historyItems: [],
+      leaderboard: [],
+      isLoading: false,
+    );
   }
 
   Future<void> loadIncentives() async {
-    final repo = ref.read(incentiveRepositoryProvider);
-    final results = await Future.wait([
-      repo.getActiveIncentives(),
-      repo.getIncentiveHistory(),
-      repo.getLeaderboard(),
-    ]);
-
-    state = IncentiveState(
-      activeBonuses: results[0] as List<IncentiveBonus>,
-      historyItems: results[1] as List<IncentiveHistoryItem>,
-      leaderboard: results[2] as List<LeaderboardDriver>,
+    state = const IncentiveState(
+      activeBonuses: [],
+      historyItems: [],
+      leaderboard: [],
       isLoading: false,
     );
   }

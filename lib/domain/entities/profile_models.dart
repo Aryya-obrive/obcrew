@@ -113,7 +113,7 @@ class PartnerProfile {
         'telemetry': telemetry.toJson(),
       };
 
-  static double parseRating(dynamic value, {double fallback = 4.8}) {
+  static double parseRating(dynamic value, {double fallback = 0.0}) {
     if (value is num) return value.toDouble();
     if (value is String) return double.tryParse(value.trim()) ?? fallback;
     return fallback;
@@ -122,20 +122,22 @@ class PartnerProfile {
   factory PartnerProfile.fromJson(Map<String, dynamic> json) {
     final crewProfile = json['crewProfile'] as Map<String, dynamic>?;
     return PartnerProfile(
-      partnerId: json['partnerId'] as String? ?? 'OBPDRV12856',
-      fullName: json['fullName'] as String? ?? 'Nikhil Pathak',
+      partnerId: json['partnerId'] as String? ?? '',
+      fullName: json['fullName'] as String? ?? 'Partner',
       partnerTypeLabel: json['partnerTypeLabel'] as String? ?? 'Driver Partner',
-      rating: parseRating(crewProfile?['avgRating'] ?? json['avgRating'] ?? json['rating']),
-      ratingTripsCount: json['ratingTripsCount'] as int? ?? 235,
-      tierLevel: json['tierLevel'] as String? ?? 'Gold',
-      experienceLevel: json['experienceLevel'] as String? ?? '2+ Years',
+      rating: parseRating(
+        crewProfile?['avgRating'] ?? json['avgRating'] ?? json['rating'],
+      ),
+      ratingTripsCount: (json['ratingTripsCount'] as num?)?.toInt() ?? 0,
+      tierLevel: json['tierLevel'] as String? ?? '—',
+      experienceLevel: json['experienceLevel'] as String? ?? '—',
       avatarUrl: json['avatarUrl'] as String? ?? '',
       phoneNumber: json['phoneNumber'] as String? ?? '',
-      email: json['email'] as String? ?? 'nikhil.pathak@obcrew.com',
+      email: json['email'] as String? ?? '',
       city: json['city'] as String? ?? '',
       bankAccountMasked: json['bankAccountMasked'] as String? ?? 'Not linked',
-      isPersonalInfoVerified: json['isPersonalInfoVerified'] as bool? ?? true,
-      isDocumentsVerified: json['isDocumentsVerified'] as bool? ?? true,
+      isPersonalInfoVerified: json['isPersonalInfoVerified'] as bool? ?? false,
+      isDocumentsVerified: json['isDocumentsVerified'] as bool? ?? false,
       kycStatus: json['kycStatus'] as String? ?? 'UNDER_REVIEW',
       telemetry: json['telemetry'] != null
           ? ProfileTelemetry.fromJson(json['telemetry'] as Map<String, dynamic>)
@@ -144,23 +146,23 @@ class PartnerProfile {
   }
 
   factory PartnerProfile.initial({
-    String name = 'Nikhil Pathak',
-    String kycStatus = 'APPROVED',
+    String name = 'Partner',
+    String kycStatus = 'UNDER_REVIEW',
   }) {
     return PartnerProfile(
-      partnerId: 'OBPDRV12856',
+      partnerId: '',
       fullName: name,
       partnerTypeLabel: 'Driver Partner',
-      rating: 4.8,
-      ratingTripsCount: 235,
-      tierLevel: 'Gold',
-      experienceLevel: '2+ Years',
+      rating: 0.0,
+      ratingTripsCount: 0,
+      tierLevel: '—',
+      experienceLevel: '—',
       avatarUrl: '',
       phoneNumber: '',
-      email: 'nikhil.pathak@obcrew.com',
+      email: '',
       bankAccountMasked: 'Not linked',
-      isPersonalInfoVerified: true,
-      isDocumentsVerified: true,
+      isPersonalInfoVerified: false,
+      isDocumentsVerified: false,
       kycStatus: kycStatus,
       telemetry: ProfileTelemetry.initial(),
     );
@@ -204,19 +206,20 @@ class ProfileTelemetry {
 
   factory ProfileTelemetry.fromJson(Map<String, dynamic> json) {
     return ProfileTelemetry(
-      walletBalanceText: json['walletBalanceText'] as String? ?? '114 Km',
-      totalTrips: json['totalTrips'] as int? ?? 28,
+      walletBalanceText: json['walletBalanceText'] as String? ?? '₹0',
+      totalTrips: (json['totalTrips'] as num?)?.toInt() ?? 0,
       rating: PartnerProfile.parseRating(json['avgRating'] ?? json['rating']),
-      completionPercentage: json['completionPercentage'] as int? ?? 100,
+      completionPercentage:
+          (json['completionPercentage'] as num?)?.toInt() ?? 0,
     );
   }
 
   factory ProfileTelemetry.initial() {
     return const ProfileTelemetry(
-      walletBalanceText: '114 Km',
-      totalTrips: 28,
-      rating: 4.8,
-      completionPercentage: 100,
+      walletBalanceText: '₹0',
+      totalTrips: 0,
+      rating: 0.0,
+      completionPercentage: 0,
     );
   }
 }

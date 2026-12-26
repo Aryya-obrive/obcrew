@@ -10,7 +10,9 @@ import '../../domain/entities/partner_type.dart';
 import '../../domain/entities/profile_models.dart';
 import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../core/widgets/user_avatar.dart';
+import '../../domain/entities/booking_models.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/booking_provider.dart';
 import '../../providers/duty_provider.dart';
 import '../../providers/earnings_provider.dart';
 import '../../providers/notification_provider.dart';
@@ -709,7 +711,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
             const SizedBox(height: 16),
 
             // 2. 4-Column Unified Telemetry Card
-            _buildTelemetryCard(profile.telemetry),
+            _buildTelemetryCard(profile),
             const SizedBox(height: 16),
 
             // 3. Settings & Verification Menu List
@@ -863,7 +865,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Driver Partner ID: ${profile.partnerId}',
+                  '${profile.partnerTypeLabel} ID: ${profile.partnerId.isNotEmpty ? profile.partnerId : '—'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -1008,18 +1010,36 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
   }
 
   // ── 2. Unified 4-Column Telemetry Card ────────────────────────────────────
-  Widget _buildTelemetryCard(ProfileTelemetry telemetry) {
+  Widget _buildTelemetryCard(PartnerProfile profile) {
+    final earnings = ref.watch(earningsProvider);
+    final bookingsState = ref.watch(myBookingsProvider);
+    final allBookings = bookingsState.bookings;
+    final completedCount = allBookings.where((b) => b.isCompleted).length;
+    final cancelledCount = allBookings
+        .where((b) => b.status == BookingStatus.cancelled)
+        .length;
+    final totalTrips =
+        allBookings.isNotEmpty ? completedCount : profile.telemetry.totalTrips;
+    final denominator = completedCount + cancelledCount;
+    final completionPct =
+        denominator > 0 ? ((completedCount / denominator) * 100).round() : 0;
+    final walletAmount =
+        earnings.wallet?.pendingBalance ?? earnings.totalEarnings;
+    final walletBalanceText = '₹${walletAmount.toInt()}';
+    final ratingValue = profile.rating;
+    final ratingText = ratingValue > 0 ? ratingValue.toStringAsFixed(1) : '—';
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       decoration: AppColors.frostedDecoration(radius: 20),
       child: Row(
         children: [
-          // 1. Wallet Balance / Distance
+          // 1. Wallet Balance
           Expanded(
             child: _buildTelemetryColumn(
-              icon: Icons.alt_route_rounded,
-              value: telemetry.walletBalanceText,
+              icon: Icons.account_balance_wallet_outlined,
+              value: walletBalanceText,
               label: 'Wallet Balance',
               actionText: 'Withdraw',
               onActionTap: () {
@@ -1038,7 +1058,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           Expanded(
             child: _buildTelemetryColumn(
               icon: Icons.access_time_rounded,
-              value: '${telemetry.totalTrips}',
+              value: '$totalTrips',
               label: 'Total Trips',
               actionText: 'View Trips',
               onActionTap: () {
@@ -1056,12 +1076,12 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           // 3. Ratings
           Expanded(
             child: _buildTelemetryColumn(
-              icon: Icons.currency_rupee_rounded,
-              value: '${telemetry.rating}',
+              icon: Icons.star_outline_rounded,
+              value: ratingText,
               label: 'Ratings',
               actionText: 'View Reviews',
               onActionTap: () {
-                _showReviewsModal(telemetry.rating);
+                _showReviewsModal(ratingValue, profile.ratingTripsCount);
               },
             ),
           ),
@@ -1069,12 +1089,16 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           // 4. Completion
           Expanded(
             child: _buildTelemetryColumn(
-              icon: Icons.account_balance_wallet_outlined,
-              value: '${telemetry.completionPercentage}%',
+              icon: Icons.task_alt_rounded,
+              value: '$completionPct%',
               label: 'Completion',
               actionText: 'View Stats',
               onActionTap: () {
-                _showCompletionStatsModal(telemetry.completionPercentage);
+                _showCompletionStatsModal(
+                  completionPct,
+                  completedCount,
+                  cancelledCount,
+                );
               },
             ),
           ),
@@ -1145,7 +1169,8 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
     );
   }
 
-  void _showReviewsModal(double rating) {
+  void _showReviewsModal(double rating, int ratingCount) {
+    final displayRating = rating > 0 ? rating.toStringAsFixed(1) : '—';
     showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -1159,19 +1184,20 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Partner Reviews & Ratings ($rating★)',
+              'Partner Reviews & Ratings ($displayRating★)',
               style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF2A2720)),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Overall 98% positive rider feedback based on 235 completed trips.',
-              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5, color: Color(0xFF78857F)),
+            Text(
+              ratingCount > 0
+                  ? 'Average rating of $displayRating based on $ratingCount rated jobs.'
+                  : 'No ratings received yet. Complete jobs to build your rating.',
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12.5, color: Color(0xFF78857F)),
             ),
-            const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.thumb_up_alt_outlined, color: Color(0xFF2A2720)),
-              title: const Text('Polite & Punctual', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 14, fontWeight: FontWeight.bold)),
-              subtitle: const Text('Rider: "Great driving and clean vehicle!"', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 10.5)),
+            const SizedBox(height: 10),
+            const Text(
+              'Detailed written customer reviews are not available yet.',
+              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5, color: Color(0xFF78857F)),
             ),
           ],
         ),
@@ -1179,7 +1205,8 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
     );
   }
 
-  void _showCompletionStatsModal(int completion) {
+  void _showCompletionStatsModal(int completion, int completed, int cancelled) {
+    final progress = (completion / 100.0).clamp(0.0, 1.0);
     showLiquidGlassBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -1197,18 +1224,20 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF2A2720)),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Zero unexcused cancellations this month. Eligible for top-tier weekly bonuses.',
-              style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5, color: Color(0xFF78857F)),
+            Text(
+              (completed + cancelled) > 0
+                  ? '$completed completed · $cancelled cancelled from your live booking history.'
+                  : 'No completed or cancelled jobs recorded yet.',
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12.5, color: Color(0xFF78857F)),
             ),
             const SizedBox(height: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: const LinearProgressIndicator(
-                value: 1.0,
+              child: LinearProgressIndicator(
+                value: progress,
                 minHeight: 8,
-                backgroundColor: Color(0x38839D92),
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF23865A)),
+                backgroundColor: const Color(0x38839D92),
+                valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF23865A)),
               ),
             ),
           ],

@@ -43,9 +43,9 @@ class MechanicServiceItem {
     ],
     required this.estimatedCompletion,
     required this.dateFormatted,
-    this.totalAmount = 2450.0,
-    this.customerName = 'Rahul Sharma',
-    this.customerPhone = '+91 98765 43210',
+    this.totalAmount = 0.0,
+    this.customerName,
+    this.customerPhone,
   });
 
   MechanicServiceItem copyWith({

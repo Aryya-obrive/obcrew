@@ -463,56 +463,63 @@ class ReferAndEarnScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 3),
               Text(
-                code,
-                style: const TextStyle(
+                code.trim().isNotEmpty ? code : 'Coming soon',
+                style: TextStyle(
                   fontFamily: 'HelveticaNeue',
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF2A2720),
-                  letterSpacing: 1.0,
+                  color: code.trim().isNotEmpty
+                      ? const Color(0xFF2A2720)
+                      : const Color(0xFF78857F),
+                  letterSpacing: code.trim().isNotEmpty ? 1.0 : 0.2,
                 ),
               ),
             ],
           ),
           InkWell(
-            onTap: () async {
-              await notifier.copyCodeToClipboard();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Referral code copied to clipboard!'),
-                    backgroundColor: Color(0xFF2A2720),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              }
-            },
+            onTap: code.trim().isEmpty
+                ? null
+                : () async {
+                    final copied = await notifier.copyCodeToClipboard();
+                    if (copied && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Referral code copied to clipboard!'),
+                          backgroundColor: Color(0xFF2A2720),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    }
+                  },
             borderRadius: BorderRadius.circular(8),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF2A2720)),
-              ),
-              child: const Row(
-                children: [
-                  Icon(
-                    Icons.copy_rounded,
-                    size: 14,
-                    color: Color(0xFF2A2720),
-                  ),
-                  SizedBox(width: 5),
-                  Text(
-                    'Copy',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF263431),
+            child: Opacity(
+              opacity: code.trim().isEmpty ? 0.45 : 1.0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFF2A2720)),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.copy_rounded,
+                      size: 14,
+                      color: Color(0xFF2A2720),
                     ),
-                  ),
-                ],
+                    SizedBox(width: 5),
+                    Text(
+                      'Copy',
+                      style: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF263431),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -531,20 +538,30 @@ class ReferAndEarnScreen extends ConsumerWidget {
       width: double.infinity,
       height: 48,
       child: ElevatedButton(
-        onPressed: () async {
-          await notifier.copyLinkToClipboard();
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Referral link copied! Share with your friends on WhatsApp or SMS.',
-                ),
-                backgroundColor: Color(0xFF2A2720),
-                duration: Duration(seconds: 2),
-              ),
-            );
-          }
-        },
+        onPressed: link.trim().isEmpty
+            ? () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Referral program tracking is coming soon.'),
+                    backgroundColor: Color(0xFF2A2720),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              }
+            : () async {
+                final copied = await notifier.copyLinkToClipboard();
+                if (copied && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Referral link copied! Share with your friends on WhatsApp or SMS.',
+                      ),
+                      backgroundColor: Color(0xFF2A2720),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                }
+              },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFFD5E24A),
           foregroundColor: const Color(0xFF2A2720),
@@ -695,6 +712,20 @@ class ReferAndEarnScreen extends ConsumerWidget {
               ),
             ],
           ),
+          if (referralData.totalReferrals == 0) ...[
+            const SizedBox(height: 12),
+            const Center(
+              child: Text(
+                'No referrals yet. Live referral stats will appear here.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
+                  color: Color(0xFF78857F),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
