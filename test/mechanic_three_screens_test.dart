@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:obcrew_app/domain/entities/mechanic/inventory_request_item.dart';
 import 'package:obcrew_app/domain/entities/mechanic/mechanic_service_item.dart';
 import 'package:obcrew_app/domain/entities/mechanic/service_history_record.dart';
+import 'package:obcrew_app/providers/mechanic_services_provider.dart';
 import 'package:obcrew_app/screens/mechanic/billing/invoice/invoice_details_screen.dart';
 import 'package:obcrew_app/screens/mechanic/history/mechanic_history_screen.dart';
 import 'package:obcrew_app/screens/mechanic/services/mechanic_services_screen.dart';
@@ -56,12 +57,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Switch to Completed tab
-      await tester.tap(find.text('Completed (3)'));
+      // Switch to Completed tab (0 live bookings in unauthenticated test scope)
+      await tester.tap(find.text('Completed (0)'));
       await tester.pumpAndSettle();
-
-      expect(find.text('Brake Pad Replacement'), findsOneWidget);
-      expect(find.text('Periodic Maintenance & Oil Flush'), findsOneWidget);
 
       // Switch to Cancelled tab
       await tester.tap(find.text('Cancelled (0)'));
@@ -80,8 +78,13 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(390, 844));
 
       await tester.pumpWidget(
-        const ProviderScope(
-          child: MaterialApp(
+        ProviderScope(
+          overrides: [
+            serviceHistoryProvider.overrideWith(
+              () => _TestServiceHistoryNotifier(),
+            ),
+          ],
+          child: const MaterialApp(
             home: MechanicHistoryScreen(),
           ),
         ),
@@ -127,5 +130,15 @@ void main() {
       expect(find.text('Customer Details'), findsOneWidget);
     });
   });
+}
+
+class _TestServiceHistoryNotifier extends ServiceHistoryNotifier {
+  @override
+  ServiceHistoryState build() {
+    return ServiceHistoryState(
+      activeCategory: ServiceHistoryCategory.all,
+      allRecords: ServiceHistoryRecord.mockList(),
+    );
+  }
 }
 

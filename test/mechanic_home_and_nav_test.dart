@@ -6,18 +6,18 @@ import 'package:obcrew_app/domain/entities/partner_type.dart';
 
 void main() {
   group('Mechanic Dashboard Domain Unit Tests', () {
-    test('MechanicDashboardData initializes with mock values', () {
+    test('MechanicDashboardData initializes with neutral zeroed values', () {
       final data = MechanicDashboardData.mock();
-      expect(data.partnerName, 'Nikhil');
-      expect(data.rating, 4.8);
-      expect(data.totalJobsCount, 350);
-      expect(data.todayEarnings, 2450.00);
-      expect(data.weekEarnings, 12680.00);
-      expect(data.milestone.progressFraction, '15/20');
-      expect(data.milestone.progressRatio, 0.75);
-      expect(data.overviewMetrics.completedJobs.value, 5);
-      expect(data.overviewMetrics.onlineDuration.value, '7h 15m');
-      expect(data.overviewMetrics.formattedEarnings, '₹2450');
+      expect(data.partnerName, 'Partner');
+      expect(data.rating, 0.0);
+      expect(data.totalJobsCount, 0);
+      expect(data.todayEarnings, 0.0);
+      expect(data.weekEarnings, 0.0);
+      expect(data.milestone.progressFraction, '0/0');
+      expect(data.milestone.progressRatio, 0.0);
+      expect(data.overviewMetrics.completedJobs.value, 0);
+      expect(data.overviewMetrics.onlineDuration.value, 'Offline');
+      expect(data.overviewMetrics.formattedEarnings, '₹0');
     });
   });
 

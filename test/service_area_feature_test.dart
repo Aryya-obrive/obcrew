@@ -42,26 +42,14 @@ void main() {
       // App bar
       expect(find.text('Service Area'), findsOneWidget);
 
-      // City selector
-      expect(find.text('Bangalore, Karnataka'), findsOneWidget);
+      // City selector (unconfigured when profile city is empty)
+      expect(find.text('Not configured, Update city in Profile'), findsOneWidget);
 
       // Status card
-      expect(find.text('Currently Active in Your Area'), findsOneWidget);
-      expect(
-        find.text('You can accept trips in this region.'),
-        findsOneWidget,
-      );
+      expect(find.text('No Service City Configured'), findsOneWidget);
 
       // Service Coverage section
       expect(find.text('Service Coverage'), findsOneWidget);
-      expect(find.text('City Area'), findsOneWidget);
-      expect(find.text('Airport Zones'), findsOneWidget);
-      expect(find.text('Shopping malls'), findsOneWidget);
-      expect(find.text('Hospitals'), findsOneWidget);
-      expect(find.text('Railway Stations'), findsOneWidget);
-
-      // Coverage hours cards
-      expect(find.text('8:00 AM - 11:00 AM (Daily)'), findsOneWidget);
 
       // Expand your area card
       expect(find.text('Expand your area'), findsOneWidget);

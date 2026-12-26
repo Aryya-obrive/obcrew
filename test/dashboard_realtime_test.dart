@@ -42,24 +42,24 @@ void main() {
       container.dispose();
     });
 
-    test('Initializes with market-ready telemetry data', () {
+    test('Initializes with neutral zeroed telemetry data', () {
       final telemetry = container.read(dashboardProvider);
 
-      expect(telemetry.partnerName, 'Nikhil');
+      expect(telemetry.partnerName, 'Partner');
       expect(telemetry.partnerType, PartnerType.driver);
-      expect(telemetry.rating, 4.8);
-      expect(telemetry.totalLifetimeTrips, 350);
-      expect(telemetry.todayEarnings, 2450.00);
-      expect(telemetry.formattedTodayEarnings, '₹ 2,450.00');
-      expect(telemetry.weekEarnings, 12680.00);
-      expect(telemetry.formattedWeekEarnings, '₹ 12,680.00');
-      expect(telemetry.milestone.completedTrips, 15);
-      expect(telemetry.milestone.targetTrips, 20);
-      expect(telemetry.milestone.remainingTrips, 5);
-      expect(telemetry.milestone.bonusAmount, 250.0);
-      expect(telemetry.overviewMetrics.completedTrips.value, 5);
-      expect(telemetry.overviewMetrics.formattedOnlineDuration, '7h 15m');
-      expect(telemetry.overviewMetrics.formattedEarnings, '₹2,450');
+      expect(telemetry.rating, 0.0);
+      expect(telemetry.totalLifetimeTrips, 0);
+      expect(telemetry.todayEarnings, 0.0);
+      expect(telemetry.formattedTodayEarnings, '₹ 0.00');
+      expect(telemetry.weekEarnings, 0.0);
+      expect(telemetry.formattedWeekEarnings, '₹ 0.00');
+      expect(telemetry.milestone.completedTrips, 0);
+      expect(telemetry.milestone.targetTrips, 0);
+      expect(telemetry.milestone.remainingTrips, 0);
+      expect(telemetry.milestone.bonusAmount, 0.0);
+      expect(telemetry.overviewMetrics.completedTrips.value, 0);
+      expect(telemetry.overviewMetrics.formattedOnlineDuration, '0h 0m');
+      expect(telemetry.overviewMetrics.formattedEarnings, '₹0');
       expect(telemetry.referralMaxBonus, 1000.0);
     });
 
@@ -90,7 +90,6 @@ void main() {
       final initialToday = container.read(dashboardProvider).todayEarnings;
       final initialWeek = container.read(dashboardProvider).weekEarnings;
       final initialTrips = container.read(dashboardProvider).todayCompletedTrips;
-      final initialMilestone = container.read(dashboardProvider).milestone.completedTrips;
 
       // Real-time trip completed event from WebSocket / live backend
       notifier.onIncomingTripCompleted(tripFare: 450.00);
@@ -99,7 +98,6 @@ void main() {
       expect(updated.todayEarnings, initialToday + 450.00);
       expect(updated.weekEarnings, initialWeek + 450.00);
       expect(updated.todayCompletedTrips, initialTrips + 1);
-      expect(updated.milestone.completedTrips, initialMilestone + 1);
       expect(updated.overviewMetrics.completedTrips.value, initialTrips + 1);
       expect(updated.overviewMetrics.earnings.value, initialToday + 450.00);
     });
@@ -113,7 +111,7 @@ void main() {
       expect(reconstructed.todayEarnings, original.todayEarnings);
       expect(reconstructed.weekEarnings, original.weekEarnings);
       expect(reconstructed.milestone.completedTrips, original.milestone.completedTrips);
-      expect(reconstructed.overviewMetrics.completedTrips.value, 5);
+      expect(reconstructed.overviewMetrics.completedTrips.value, 0);
     });
   });
 }

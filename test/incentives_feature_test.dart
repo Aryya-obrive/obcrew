@@ -50,25 +50,20 @@ void main() {
       expect(find.text('History'), findsOneWidget);
       expect(find.text('Leaderboard'), findsOneWidget);
 
-      // Active tab cards
-      expect(find.text('Weekly Trip Bonus'), findsOneWidget);
-      expect(find.text('2/3'), findsOneWidget);
-      expect(find.text('Top Performer Reward'), findsOneWidget);
-      expect(find.text('Your Rank: #6'), findsOneWidget);
+      // Active tab empty state
+      expect(find.text('No active incentive campaigns'), findsOneWidget);
 
       // Switch to History tab
       await tester.tap(find.text('History'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Weekend Rush Bonus'), findsOneWidget);
-      expect(find.text('+₹ 500'), findsOneWidget);
+      expect(find.text('No incentive history yet'), findsOneWidget);
 
       // Switch to Leaderboard tab
       await tester.tap(find.text('Leaderboard'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Nikhil Sharma (You)'), findsOneWidget);
-      expect(find.text('#6'), findsOneWidget);
+      expect(find.text('Leaderboard coming soon'), findsOneWidget);
 
       // Note card
       expect(find.text('Incentives are updated weekly.'), findsOneWidget);
