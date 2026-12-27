@@ -46,53 +46,51 @@ class ObcrewBottomNav extends StatelessWidget {
           builder: (context, morph, child) {
             final t = morph.clamp(0.0, 1.0);
             final navOpacity = (1.0 - t * 3.5).clamp(0.0, 1.0);
-            final borderColor = Color.lerp(
-              Colors.white.withValues(alpha: 0.88),
-              _selectedPillColor.withValues(alpha: 0.82),
-              t,
-            )!;
             return IgnorePointer(
               ignoring: t > 0.05,
               child: Opacity(
                 opacity: navOpacity,
                 child: Container(
-                      height: 66,
+                      height: 64,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF2A2720)
-                                .withValues(alpha: 0.14 * (1.0 - t)),
-                            blurRadius: 22,
-                            offset: const Offset(0, 8),
+                            color: const Color(0xFF263431)
+                                .withValues(alpha: 0.04 * (1.0 - t)),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(16),
                         child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                          filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 6,
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(28),
+                              borderRadius: BorderRadius.circular(16),
                               gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                stops: const [0.0, 0.48, 1.0],
+                                stops: const [0.0, 0.5, 1.0],
                                 colors: [
-                                  Colors.white.withValues(alpha: 0.80),
-                                  Colors.white.withValues(alpha: 0.58),
-                                  const Color(0xFFEAF2EF)
-                                      .withValues(alpha: 0.68),
+                                  Colors.white.withValues(alpha: 0.05),
+                                  Colors.transparent,
+                                  Colors.white.withValues(alpha: 0.06),
                                 ],
                               ),
                               border: Border.all(
-                                color: borderColor,
-                                width: 1.3,
+                                color: Color.lerp(
+                                  Colors.white.withValues(alpha: 0.65),
+                                  _selectedPillColor.withValues(alpha: 0.82),
+                                  t,
+                                )!,
+                                width: 1.1,
                               ),
                             ),
                             child: child,
@@ -127,15 +125,15 @@ class ObcrewBottomNav extends StatelessWidget {
                             _selectedPillColor.withValues(alpha: 0.82),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(22),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.65),
+                          color: Colors.white.withValues(alpha: 0.55),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: _selectedColor.withValues(alpha: 0.12),
-                            blurRadius: 10,
+                            color: _selectedColor.withValues(alpha: 0.10),
+                            blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
                         ],
@@ -148,18 +146,13 @@ class ObcrewBottomNav extends StatelessWidget {
                     children: [
                       for (int i = 0; i < items.length; i++)
                         Expanded(
-                          child: items[i].isEarningsCircle
-                              ? _buildDriverEarningsItem(
-                                  index: i,
-                                  isSelected: safeIndex == i,
-                                )
-                              : _buildNavItem(
-                                  index: i,
-                                  label: items[i].label,
-                                  icon: items[i].icon,
-                                  activeIcon: items[i].activeIcon,
-                                  isSelected: safeIndex == i,
-                                ),
+                          child: _buildNavItem(
+                            index: i,
+                            label: items[i].label,
+                            icon: items[i].icon,
+                            activeIcon: items[i].activeIcon,
+                            isSelected: safeIndex == i,
+                          ),
                         ),
                     ],
                   ),
@@ -192,7 +185,6 @@ class ObcrewBottomNav extends StatelessWidget {
       label: 'Earnings',
       icon: Icons.currency_rupee_rounded,
       activeIcon: Icons.currency_rupee_rounded,
-      isEarningsCircle: true,
     ),
     _NavTabSpec(
       label: 'Profile',
@@ -281,83 +273,16 @@ class ObcrewBottomNav extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildDriverEarningsItem({
-    required int index,
-    required bool isSelected,
-  }) {
-    final color = isSelected ? _selectedColor : _unselectedColor;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap(index);
-      },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AnimatedScale(
-            scale: isSelected ? 1.08 : 1.0,
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutBack,
-            child: AnimatedContainer(
-              duration: _animDuration,
-              curve: Curves.easeOutCubic,
-              width: 23,
-              height: 23,
-              decoration: BoxDecoration(
-                color: isSelected ? _selectedColor : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: color,
-                  width: 1.6,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                '₹',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.bold,
-                  color: isSelected ? _selectedPillColor : _unselectedColor,
-                  height: 1.1,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 10.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: color,
-              ),
-              child: const Text('Earnings', maxLines: 1),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _NavTabSpec {
   final String label;
   final IconData icon;
   final IconData activeIcon;
-  final bool isEarningsCircle;
 
   const _NavTabSpec({
     required this.label,
     required this.icon,
     required this.activeIcon,
-    this.isEarningsCircle = false,
   });
 }

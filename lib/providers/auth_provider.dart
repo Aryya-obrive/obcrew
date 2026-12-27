@@ -48,9 +48,11 @@ class AuthState {
   factory AuthState.error(
     String message, {
     String? pendingFirebaseIdToken,
+    AuthUser? user,
   }) =>
       AuthState(
         status: AuthStatus.error,
+        user: user,
         errorMessage: message,
         pendingFirebaseIdToken: pendingFirebaseIdToken,
       );
@@ -210,14 +212,25 @@ class AuthNotifier extends Notifier<AuthState> {
   /// Initializes the partner crew profile role on the cloud backend.
   Future<bool> initCrewProfile({required String serviceType}) async {
     final repo = ref.read(authRepositoryProvider);
-    final success = await repo.initCrewProfile(serviceType: serviceType);
-    if (success) {
-      final updatedUser = await repo.getSavedUser();
-      if (updatedUser != null) {
-        state = AuthState.authenticated(updatedUser);
+    try {
+      final success = await repo.initCrewProfile(serviceType: serviceType);
+      if (success) {
+        final updatedUser = await repo.getSavedUser();
+        if (updatedUser != null) {
+          state = AuthState.authenticated(updatedUser);
+        }
       }
+      return success;
+    } on AuthException catch (e) {
+      state = AuthState.error(
+        e.message,
+        pendingFirebaseIdToken: state.pendingFirebaseIdToken,
+        user: state.user,
+      );
+      return false;
+    } catch (_) {
+      return false;
     }
-    return success;
   }
 
   /// Refreshes the crew profile directly from GET /crew/profile/me.

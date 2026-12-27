@@ -253,36 +253,21 @@ class _ContactSupportModalContentState
                   ),
                 ),
                 const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0x38839D92)),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _selectedCategory,
-                      isExpanded: true,
-                      style: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 11.5,
-                        color: Color(0xFF263431),
-                      ),
-                      items: _categories.map((c) {
-                        return DropdownMenuItem(
-                          value: c,
-                          child: Text(c),
-                        );
-                      }).toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() {
-                            _selectedCategory = val;
-                          });
-                        }
-                      },
-                    ),
+                AnchoredGlassSelect<String>(
+                  height: 48,
+                  value: _selectedCategory,
+                  hint: 'Select Issue Category',
+                  items: _categories,
+                  labelBuilder: (c) => c,
+                  onChanged: (val) {
+                    setState(() {
+                      _selectedCategory = val;
+                    });
+                  },
+                  textStyle: const TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11.5,
+                    color: Color(0xFF263431),
                   ),
                 ),
                 const SizedBox(height: 12),

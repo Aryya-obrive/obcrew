@@ -63,7 +63,7 @@ class CitySelectorBottomSheet extends StatelessWidget {
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0x38839D92) : const Color(0xFFD0DDD4),
+                color: isSelected ? const Color(0x38839D92) : const Color(0xFFE3ECE7),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: isSelected

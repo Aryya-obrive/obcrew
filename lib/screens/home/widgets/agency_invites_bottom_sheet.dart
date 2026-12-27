@@ -28,7 +28,7 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: Colors.transparent,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -162,7 +162,7 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFD0DDD4),
+                            color: const Color(0xFFE3ECE7),
                             shape: BoxShape.circle,
                             border: Border.all(color: const Color(0xFFA3B197)),
                           ),

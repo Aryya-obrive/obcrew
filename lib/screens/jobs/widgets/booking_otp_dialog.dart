@@ -1,6 +1,6 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/theme/app_colors.dart';
 
 /// A 4-digit OTP verification dialog displayed when crew needs to confirm
 /// physical presence with the customer before starting the job.
@@ -10,6 +10,7 @@ Future<String?> showBookingOtpDialog(BuildContext context) {
   return showDialog<String>(
     context: context,
     barrierDismissible: false,
+    barrierColor: Colors.black.withValues(alpha: 0.50),
     builder: (ctx) => const _BookingOtpDialog(),
   );
 }
@@ -93,30 +94,12 @@ class _BookingOtpDialogState extends State<_BookingOtpDialog> {
       backgroundColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(26),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.90),
-                  const Color(0xFFEAF2EF).withValues(alpha: 0.84),
-                ],
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.92),
-                width: 1.3,
-              ),
-            ),
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-                child: Column(
+      child: Container(
+        decoration: AppColors.popupCardDecoration(radius: 15),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
           // ── Icon ──────────────────────────────────────────────────────────
@@ -173,13 +156,13 @@ class _BookingOtpDialogState extends State<_BookingOtpDialog> {
                     height: boxSize + 4,
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FFFE),
+                      color: const Color(0xFFF4F6F5),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: _focusNodes[i].hasFocus
                             ? const Color(0xFF2A2720)
-                            : const Color(0x38839D92),
-                        width: 1.6,
+                            : const Color(0xFF839D92),
+                        width: _focusNodes[i].hasFocus ? 2.0 : 1.4,
                       ),
                     ),
                     child: KeyboardListener(
@@ -235,8 +218,13 @@ class _BookingOtpDialogState extends State<_BookingOtpDialog> {
                 child: OutlinedButton(
                   onPressed: _cancel,
                   style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    side: const BorderSide(color: Color(0xFFA3B197)),
+                    backgroundColor: Colors.white,
+                    foregroundColor: const Color(0xFF263431),
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    side: const BorderSide(
+                      color: Color(0xFF839D92),
+                      width: 1.4,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -245,9 +233,9 @@ class _BookingOtpDialogState extends State<_BookingOtpDialog> {
                     'Cancel',
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF78857F),
+                      color: Color(0xFF263431),
                     ),
                   ),
                 ),
@@ -259,8 +247,13 @@ class _BookingOtpDialogState extends State<_BookingOtpDialog> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFD5E24A),
                     foregroundColor: const Color(0xFF2A2720),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    elevation: 2,
+                    shadowColor: const Color(0xFF2A2720).withValues(alpha: 0.25),
+                    side: BorderSide(
+                      color: const Color(0xFF2A2720).withValues(alpha: 0.20),
+                      width: 1.0,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -269,7 +262,7 @@ class _BookingOtpDialogState extends State<_BookingOtpDialog> {
                     'Verify',
                     style: TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 13,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -280,8 +273,6 @@ class _BookingOtpDialogState extends State<_BookingOtpDialog> {
         ],
           ),
         ),
-      ),
-      ),
       ),
       ),
     );

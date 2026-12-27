@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/obcrew_pressable.dart';
+import '../../core/widgets/utility_app_bar.dart';
 import '../../domain/entities/help/help_topic.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../providers/help_center_provider.dart';
@@ -43,40 +44,14 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
     final notifier = ref.read(helpCenterProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldCanvas,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF2A2720),
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Help Center',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
-          ),
-        ),
-        centerTitle: true,
+      backgroundColor: AppColors.background,
+      appBar: UtilityAppBar(
+        title: 'Help Center',
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.support_agent_rounded,
-              color: Color(0xFF2A2720),
-              size: 24,
-            ),
-            onPressed: () => showContactSupportModal(context),
+          NeumorphicCircleButton(
+            icon: Icons.support_agent_rounded,
+            onTap: () => showContactSupportModal(context),
           ),
-          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
@@ -131,7 +106,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF2A2720).withValues(alpha: 0.12),
@@ -141,7 +116,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         child: AspectRatio(
           aspectRatio: 1448 / 520,
           child: Stack(
@@ -322,11 +297,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0x38839D92).withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFB9F1DC), width: 1.1),
-      ),
+      decoration: AppColors.claymorphicDecoration(radius: 12),
       child: Column(
         children: [
           Row(
@@ -383,7 +354,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
                 foregroundColor: const Color(0xFF2A2720),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(10),
                 ),
               ),
               child: const Row(

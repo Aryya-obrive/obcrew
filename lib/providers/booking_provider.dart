@@ -17,6 +17,7 @@ import '../domain/entities/booking_models.dart';
 import '../domain/repositories/booking_repository.dart';
 import 'auth_provider.dart';
 import 'earnings_provider.dart';
+import 'start_job_banner_provider.dart';
 
 // ── DI: Repository Provider ───────────────────────────────────────────────────
 
@@ -653,6 +654,11 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
       );
       _persistActiveBooking(merged);
       _syncQuotePolling();
+
+      if (actionName == 'start' &&
+          merged.status == BookingStatus.inProgress) {
+        ref.read(startJobBannerProvider.notifier).triggerForBooking(merged);
+      }
 
       // After completion, refresh history/wallet then clear state so the
       // notification socket can deliver the next job offer unimpeded.

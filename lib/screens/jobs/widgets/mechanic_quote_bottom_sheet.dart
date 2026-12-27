@@ -396,18 +396,18 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                         color: Color(0xFF78857F),
                       ),
                       filled: true,
-                      fillColor: const Color(0xFFD0DDD4),
+                      fillColor: const Color(0xFFE3ECE7),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(10),
                         borderSide: const BorderSide(color: Color(0xFFA3B197)),
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(10),
                         borderSide: const BorderSide(color: Color(0xFFA3B197)),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(10),
                         borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                       ),
                     ),
@@ -509,7 +509,7 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                 backgroundColor: const Color(0xFFD5E24A),
                 foregroundColor: const Color(0xFF2A2720),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 elevation: 2,
               ),
@@ -547,12 +547,12 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
           defaultPrice: price,
         );
       },
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
           color: isSparePart ? const Color(0xFFECFDF5) : const Color(0xFFF0F9FF),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: isSparePart ? const Color(0xFFA7F3D0) : const Color(0xFFBAE6FD),
           ),
@@ -753,8 +753,8 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     height: 28,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD0DDD4),
-                      borderRadius: BorderRadius.circular(6),
+                      color: const Color(0xFFE3ECE7),
+                      borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: hasPriceError
                             ? const Color(0xFFD94B45)

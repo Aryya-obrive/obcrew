@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/utility_app_bar.dart';
 import '../../../domain/entities/mechanic/service_history_record.dart';
 import '../../../providers/mechanic_services_provider.dart';
 import '../billing/invoice/invoice_details_screen.dart';
@@ -15,43 +16,17 @@ class MechanicHistoryScreen extends ConsumerWidget {
     final notifier = ref.read(serviceHistoryProvider.notifier);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF2A2720),
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Service History',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
-          ),
-        ),
-        centerTitle: true,
+      backgroundColor: AppColors.background,
+      appBar: UtilityAppBar(
+        title: 'Service History',
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.support_agent_rounded,
-              color: Color(0xFF2A2720),
-              size: 24,
-            ),
-            onPressed: () => showMechanicSupportSheet(
+          NeumorphicCircleButton(
+            icon: Icons.support_agent_rounded,
+            onTap: () => showMechanicSupportSheet(
               context,
               title: 'Records & Billing Desk',
             ),
           ),
-          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(

@@ -35,7 +35,9 @@ class CrewSocketCoordinator extends Notifier<void> {
     ref.onDispose(() => unawaited(_disposeAll()));
 
     final userId = ref.watch(authNotifierProvider.select((s) => s.user?.id));
+    final userRole = ref.watch(authNotifierProvider.select((s) => s.user?.role));
     final isOnline = ref.watch(dutyStateProvider.select((s) => s.isOnline));
+    final locationPermission = ref.watch(locationPermissionProvider);
     final activeJobId = ref.watch(
       activeBookingProvider.select(
         (s) => (s.booking != null && s.booking!.status.isActive)
@@ -54,8 +56,20 @@ class CrewSocketCoordinator extends Notifier<void> {
 
     _enqueueSync(() => _syncConnections(
           crewId: userId,
+          crewRole: userRole,
           shouldStreamLocation: isOnline || activeJobId != null,
+          hasLocationPermission:
+              locationPermission == LocationPermissionStatus.granted,
         ));
+  }
+
+  /// Triggers FCM permission + device-token registration explicitly
+  /// (e.g. after onboarding/location permission completes or going Online).
+  Future<void> syncPushNotifications({bool requestPermissions = true}) async {
+    await PushNotificationService.syncAndListen(
+      ref,
+      requestPermissions: requestPermissions,
+    );
   }
 
   void _enqueueSync(Future<void> Function() task) {
@@ -76,7 +90,9 @@ class CrewSocketCoordinator extends Notifier<void> {
 
   Future<void> _syncConnections({
     required String crewId,
+    required String? crewRole,
     required bool shouldStreamLocation,
+    required bool hasLocationPermission,
   }) async {
     final token = await ref.read(authRepositoryProvider).getSavedAccessToken();
     var effectiveCrewId = crewId;
@@ -102,14 +118,45 @@ class CrewSocketCoordinator extends Notifier<void> {
         onAnyNotification: () {
           unawaited(ref.read(notificationProvider.notifier).loadNotifications());
         },
+        onConnected: () {
+          unawaited(ref.read(myBookingsProvider.notifier).refresh());
+        },
       );
-      unawaited(PushNotificationService.syncAndListen(ref));
+      unawaited(
+        PushNotificationService.syncAndListen(
+          ref,
+          requestPermissions: false,
+        ),
+      );
     }
 
     if (shouldStreamLocation) {
       _wasStreamingLocation = true;
-      _locationSocket.connect(crewId: effectiveCrewId, accessToken: token);
-      _startLocationStreaming();
+      _locationSocket.connect(
+        crewId: effectiveCrewId,
+        accessToken: token,
+        onConnected: () {
+          final loc = _lastLocation;
+          if (loc != null) {
+            _emitPing(loc);
+          } else if (hasLocationPermission) {
+            ref
+                .read(locationRepositoryProvider)
+                .getCurrentLocation()
+                .then((fresh) {
+              _lastLocation = fresh;
+              _emitPing(fresh);
+            }).catchError((_) {});
+          }
+        },
+      );
+      if (hasLocationPermission) {
+        _startLocationStreaming();
+      } else {
+        debugPrint(
+          '[OBCrew GPS] Online/active ($crewRole), awaiting location permission before starting GPS stream.',
+        );
+      }
     } else {
       await _stopLocationStreamingWithOffline();
     }
@@ -137,6 +184,11 @@ class CrewSocketCoordinator extends Notifier<void> {
       },
       onError: (Object e) {
         debugPrint('[OBCrew GPS] Location stream error: $e');
+        _gpsSub?.cancel();
+        _gpsSub = null;
+      },
+      onDone: () {
+        _gpsSub = null;
       },
     );
 
@@ -146,6 +198,12 @@ class CrewSocketCoordinator extends Notifier<void> {
       final loc = _lastLocation;
       if (loc != null) {
         _emitPing(loc);
+      } else if (ref.read(locationPermissionProvider) ==
+          LocationPermissionStatus.granted) {
+        locationRepo.getCurrentLocation().then((fresh) {
+          _lastLocation = fresh;
+          _emitPing(fresh);
+        }).catchError((_) {});
       }
     });
   }

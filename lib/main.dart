@@ -5,7 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_colors.dart';
+import 'core/widgets/start_job/mechanic_torque_header.dart';
+import 'core/widgets/start_job/seat_belt_ride_header.dart';
+import 'domain/entities/partner_type.dart';
+import 'providers/start_job_banner_provider.dart';
 import 'screens/splash_screen/splash_screen.dart';
+
+/// Root navigator key allowing global overlays to navigate back to the shell.
+final GlobalKey<NavigatorState> obcrewNavigatorKey = GlobalKey<NavigatorState>();
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -59,8 +66,17 @@ class OBCrewApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: obcrewNavigatorKey,
       title: 'OBCREW',
       debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        return Stack(
+          children: [
+            ?child,
+            const _GlobalStartJobHeaderOverlay(),
+          ],
+        );
+      },
       theme: ThemeData(
         useMaterial3: true,
         fontFamily: 'HelveticaNeue',
@@ -117,33 +133,33 @@ class OBCrewApp extends StatelessWidget {
           foregroundColor: AppColors.textPrimary,
         ),
         cardTheme: CardThemeData(
-          color: Colors.white.withValues(alpha: 0.82),
+          color: const Color(0xFFF8FAF9),
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(
-              color: AppColors.frostedCardBorder,
-              width: 1.1,
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: Colors.white.withValues(alpha: 0.75),
+              width: 1.0,
             ),
           ),
         ),
         dialogTheme: DialogThemeData(
-          backgroundColor: Colors.white.withValues(alpha: 0.92),
+          backgroundColor: Colors.white.withValues(alpha: 0.90),
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(
-              color: AppColors.frostedCardBorder,
-              width: 1.2,
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(
+              color: Colors.white.withValues(alpha: 0.78),
+              width: 1.15,
             ),
           ),
         ),
         bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: Colors.white,
+          backgroundColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
           ),
         ),
         splashFactory: InkSparkle.splashFactory,
@@ -161,7 +177,7 @@ class OBCrewApp extends StatelessWidget {
             elevation: 0,
             overlayColor: AppColors.brandTeal.withValues(alpha: 0.14),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
         ),
@@ -201,7 +217,7 @@ class OBCrewApp extends StatelessWidget {
             overlayColor: AppColors.brandTeal.withValues(alpha: 0.10),
             side: const BorderSide(color: AppColors.brandTeal, width: 1.3),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
             ),
           ),
         ),
@@ -225,6 +241,48 @@ class OBCrewApp extends StatelessWidget {
         ),
       ),
       home: home ?? const SplashScreen(),
+    );
+  }
+}
+
+class _GlobalStartJobHeaderOverlay extends ConsumerWidget {
+  const _GlobalStartJobHeaderOverlay();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final event = ref.watch(startJobBannerProvider);
+    if (event == null) return const SizedBox.shrink();
+
+    void handleTap() {
+      ref.read(shellTabJumpProvider.notifier).jumpTo(1);
+      obcrewNavigatorKey.currentState?.popUntil((route) => route.isFirst);
+    }
+
+    void handleDismiss() {
+      ref.read(startJobBannerProvider.notifier).dismissCurrent();
+    }
+
+    return Positioned(
+      top: MediaQuery.viewPaddingOf(context).top,
+      left: 0,
+      right: 0,
+      child: event.partnerType == PartnerType.mechanic
+          ? MechanicTorqueHeader(
+              key: ValueKey(event.onceKey),
+              bookingId: event.bookingId,
+              customerName: event.customerName,
+              bookingCode: event.bookingCode,
+              onTap: handleTap,
+              onDismissed: handleDismiss,
+            )
+          : SeatBeltRideHeader(
+              key: ValueKey(event.onceKey),
+              bookingId: event.bookingId,
+              customerName: event.customerName,
+              bookingCode: event.bookingCode,
+              onTap: handleTap,
+              onDismissed: handleDismiss,
+            ),
     );
   }
 }

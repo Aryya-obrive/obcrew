@@ -277,7 +277,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
         color: isSelected ? const Color(0xFF2A2720) : AppColors.textSecondary,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
         side: BorderSide(
           color: isSelected ? const Color(0xFF2A2720) : const Color(0xFFA3B197),
         ),
@@ -373,7 +373,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
         allBookings.where((b) => b.status == BookingStatus.cancelled).length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
+      backgroundColor: AppColors.background,
       appBar: _buildAppBar(),
       body: RefreshIndicator(
         onRefresh: () => ref.read(myBookingsProvider.notifier).refresh(),
@@ -499,7 +499,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 24),
-              decoration: AppColors.frostedDecoration(radius: 20),
+              decoration: AppColors.neumorphicDecoration(radius: 12),
               child: const Center(
                 child: Text(
                   'No trips found for this category',
@@ -533,7 +533,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
-        decoration: AppColors.frostedDecoration(radius: 18),
+        decoration: AppColors.neumorphicDecoration(radius: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -568,7 +568,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
                   decoration: BoxDecoration(
                     color: statusBg,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     booking.status.displayName,
@@ -864,7 +864,7 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF2A2720).withValues(alpha: 0.18),

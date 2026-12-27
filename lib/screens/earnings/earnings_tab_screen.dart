@@ -50,7 +50,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
     }
     final defaultName = ref.read(earningsProvider).wallet?.fullName ??
         ref.read(profileProvider).fullName;
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showLiquidGlassBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -676,7 +676,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         gradient: AppColors.primaryBannerGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: AppColors.primaryCardShadow,
       ),
       child: Row(
@@ -849,15 +849,15 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.neumorphicDecoration(radius: 12),
       child: Column(
         children: [
           // Segmented Time Period Selector
           Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F4F6),
-              borderRadius: BorderRadius.circular(22),
+              color: AppColors.secondarySurface,
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: EarningsPeriod.values.map((period) {
@@ -869,7 +869,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                         color: isSelected ? const Color(0xFFD5E24A) : Colors.transparent,
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -961,7 +961,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-            decoration: AppColors.frostedDecoration(radius: 20),
+            decoration: AppColors.neumorphicDecoration(radius: 12),
             child: const Column(
               children: [
                 Icon(
@@ -995,7 +995,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
         else
           Container(
             width: double.infinity,
-            decoration: AppColors.frostedDecoration(radius: 20),
+            decoration: AppColors.neumorphicDecoration(radius: 12),
             child: Column(
               children: transactions.asMap().entries.map((entry) {
                 final idx = entry.key;

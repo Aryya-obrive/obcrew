@@ -208,21 +208,7 @@ class NotificationsScreen extends ConsumerWidget {
           child: Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.68),
-                  const Color(0xFFD0DDD4).withValues(alpha: 0.45),
-                ],
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.88),
-                width: 1.2,
-              ),
-            ),
+            decoration: AppColors.neumorphicDecoration(isCircle: true),
             child: Icon(icon, color: const Color(0xFF263431), size: 18),
           ),
         ),
@@ -237,19 +223,19 @@ class NotificationsScreen extends ConsumerWidget {
     return GestureDetector(
       onTap: onTap,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(10),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(10),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
                   Colors.white.withValues(alpha: 0.72),
-                  const Color(0xFFD0DDD4).withValues(alpha: 0.48),
+                  AppColors.secondarySurface.withValues(alpha: 0.48),
                 ],
               ),
               border: Border.all(
@@ -287,19 +273,19 @@ class NotificationsScreen extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(12),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(12),
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
                   Colors.white.withValues(alpha: 0.62),
-                  const Color(0xFFD0DDD4).withValues(alpha: 0.44),
+                  AppColors.secondarySurface.withValues(alpha: 0.44),
                 ],
               ),
               border: Border.all(
@@ -320,7 +306,7 @@ class NotificationsScreen extends ConsumerWidget {
                       curve: Curves.easeOutCubic,
                       padding: const EdgeInsets.symmetric(vertical: 9),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(10),
                         gradient: isSelected
                             ? LinearGradient(
                                 begin: Alignment.topLeft,
@@ -375,21 +361,7 @@ class NotificationsScreen extends ConsumerWidget {
               child: Container(
                 width: 64,
                 height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.72),
-                      const Color(0xFFD0DDD4).withValues(alpha: 0.45),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    width: 1.2,
-                  ),
-                ),
+                decoration: AppColors.neumorphicDecoration(isCircle: true),
                 child: const Icon(
                   Icons.notifications_off_outlined,
                   color: Color(0xFF263431),

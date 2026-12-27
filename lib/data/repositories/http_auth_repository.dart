@@ -93,6 +93,11 @@ class HttpAuthRepository implements AuthRepository {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final loginResponse = LoginResponse.fromJson(responseJson);
+        await _assertTargetRoleAllowed(
+          loginResponse: loginResponse,
+          normalizedRole: normalizedRole,
+          isMobile: true,
+        );
 
         // Securely persist credentials
         await _saveSession(
@@ -108,14 +113,11 @@ class HttpAuthRepository implements AuthRepository {
       // Provide clear feedback on which role the account actually belongs to.
       if (response.statusCode == 403 &&
           (normalizedRole == 'DRIVER' || normalizedRole == 'MECHANIC')) {
-        final existingRoleLabel = normalizedRole == 'DRIVER'
-            ? 'Mechanic Partner'
-            : 'Driver Partner';
-        final correctCardLabel = normalizedRole == 'DRIVER'
-            ? "I'M A MECHANIC"
-            : "I'M A DRIVER";
         throw AuthException(
-          'This mobile number is already registered as a $existingRoleLabel. Please select "$correctCardLabel" to continue.',
+          _buildRoleConflictMessageForTarget(
+            targetRole: normalizedRole,
+            isMobile: true,
+          ),
           statusCode: 403,
         );
       }
@@ -190,6 +192,17 @@ class HttpAuthRepository implements AuthRepository {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         return true;
+      }
+
+      if (response.statusCode == 403 &&
+          (normalizedRole == 'DRIVER' || normalizedRole == 'MECHANIC')) {
+        throw AuthException(
+          _buildRoleConflictMessageForTarget(
+            targetRole: normalizedRole,
+            isMobile: true,
+          ),
+          statusCode: 403,
+        );
       }
 
       final serverMessage = responseJson['message'];
@@ -287,6 +300,11 @@ class HttpAuthRepository implements AuthRepository {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final loginResponse = LoginResponse.fromJson(responseJson);
+        await _assertTargetRoleAllowed(
+          loginResponse: loginResponse,
+          normalizedRole: normalizedRole,
+          isMobile: true,
+        );
 
         await _saveSession(
           accessToken: loginResponse.tokens.accessToken,
@@ -300,14 +318,11 @@ class HttpAuthRepository implements AuthRepository {
       // Handle 403 Forbidden: Account role does not match targetRole
       if (response.statusCode == 403 &&
           (normalizedRole == 'DRIVER' || normalizedRole == 'MECHANIC')) {
-        final existingRoleLabel = normalizedRole == 'DRIVER'
-            ? 'Mechanic Partner'
-            : 'Driver Partner';
-        final correctCardLabel = normalizedRole == 'DRIVER'
-            ? "I'M A MECHANIC"
-            : "I'M A DRIVER";
         throw AuthException(
-          'This mobile number is already registered as a $existingRoleLabel. Please select "$correctCardLabel" to continue.',
+          _buildRoleConflictMessageForTarget(
+            targetRole: normalizedRole,
+            isMobile: true,
+          ),
           statusCode: 403,
         );
       }
@@ -869,15 +884,53 @@ class HttpAuthRepository implements AuthRepository {
             .timeout(const Duration(seconds: 20)),
       );
 
+      if (response.statusCode == 403 || response.statusCode == 409) {
+        throw AuthException(
+          _buildRoleConflictMessageForTarget(targetRole: normalized),
+          statusCode: 403,
+        );
+      }
+
       if (response.statusCode >= 200 && response.statusCode < 300) {
+        String? confirmedServerRole;
+        if (response.body.isNotEmpty) {
+          try {
+            final decoded = jsonDecode(response.body);
+            if (decoded is Map<String, dynamic>) {
+              final rawRole = decoded['serviceType'] ??
+                  decoded['role'] ??
+                  (decoded['user'] is Map
+                      ? (decoded['user'] as Map)['role']
+                      : null);
+              if (rawRole != null && rawRole.toString().trim().isNotEmpty) {
+                confirmedServerRole = rawRole.toString().trim().toUpperCase();
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (confirmedServerRole != null &&
+            (confirmedServerRole == 'DRIVER' ||
+                confirmedServerRole == 'MECHANIC') &&
+            confirmedServerRole != normalized) {
+          throw AuthException(
+            _buildRoleConflictMessageForTarget(targetRole: normalized),
+            statusCode: 403,
+          );
+        }
+
         await _persistTokensFromBody(response.body);
         final savedUser = await getSavedUser();
         if (savedUser != null) {
-          await _saveUser(savedUser.copyWith(role: normalized));
+          await _saveUser(
+            savedUser.copyWith(role: confirmedServerRole ?? normalized),
+          );
         }
         return true;
       }
-    } catch (_) {}
+    } catch (e) {
+      if (e is AuthException) rethrow;
+    }
     return false;
   }
 
@@ -1078,6 +1131,13 @@ class HttpAuthRepository implements AuthRepository {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final loginResponse = LoginResponse.fromJson(responseJson);
+        if (normalizedRole != null) {
+          await _assertTargetRoleAllowed(
+            loginResponse: loginResponse,
+            normalizedRole: normalizedRole,
+            isMobile: false,
+          );
+        }
 
         await _saveSession(
           accessToken: loginResponse.tokens.accessToken,
@@ -1097,14 +1157,11 @@ class HttpAuthRepository implements AuthRepository {
                 backendMsg.toLowerCase().contains('role') ||
                 backendMsg.toLowerCase().contains('driver') ||
                 backendMsg.toLowerCase().contains('mechanic'))) {
-          final existingRoleLabel = normalizedRole == 'DRIVER'
-              ? 'Mechanic Partner'
-              : 'Driver Partner';
-          final correctCardLabel = normalizedRole == 'DRIVER'
-              ? "I'M A MECHANIC"
-              : "I'M A DRIVER";
           throw AuthException(
-            'This account is registered as a $existingRoleLabel. Please select "$correctCardLabel" to continue.',
+            _buildRoleConflictMessageForTarget(
+              targetRole: normalizedRole,
+              isMobile: false,
+            ),
             statusCode: 403,
           );
         }
@@ -1563,6 +1620,112 @@ class HttpAuthRepository implements AuthRepository {
       mapsOk = r2.statusCode >= 200 && r2.statusCode < 300;
     } catch (_) {}
     return {'live': liveOk, 'mapsService': mapsOk};
+  }
+
+  Map<String, dynamic> _decodeJwtClaims(String token) {
+    try {
+      final parts = token.split('.');
+      if (parts.length != 3) return {};
+      final normalized = base64Url.normalize(parts[1]);
+      final payload = utf8.decode(base64Url.decode(normalized));
+      final decoded = jsonDecode(payload);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {}
+    return {};
+  }
+
+  String _buildRoleConflictMessageForTarget({
+    required String targetRole,
+    bool isMobile = false,
+  }) {
+    final normalized = targetRole.trim().toUpperCase();
+    final existingRoleLabel =
+        normalized == 'DRIVER' ? 'Mechanic Partner' : 'Driver Partner';
+    final correctCardLabel =
+        normalized == 'DRIVER' ? "I'M A MECHANIC" : "I'M A DRIVER";
+    final subject =
+        isMobile ? 'This mobile number' : 'This account';
+    return '$subject is already registered as a $existingRoleLabel. Please select "$correctCardLabel" to continue.';
+  }
+
+  Future<void> _assertTargetRoleAllowed({
+    required LoginResponse loginResponse,
+    required String normalizedRole,
+    required bool isMobile,
+  }) async {
+    if (normalizedRole != 'DRIVER' && normalizedRole != 'MECHANIC') return;
+
+    final user = loginResponse.user;
+    final userRole = user.role.trim().toUpperCase();
+    final claims = _decodeJwtClaims(loginResponse.tokens.accessToken);
+    final jwtRole = (claims['role'] ?? '').toString().trim().toUpperCase();
+
+    final hasEstablishedProfile =
+        (user.firstName.trim().isNotEmpty &&
+            user.firstName.trim().toLowerCase() != 'user') ||
+        (user.kycStatus.trim().isNotEmpty &&
+            user.kycStatus.trim().toUpperCase() != 'DRAFT');
+
+    // 1. Backend explicitly returned the other partner role on User or JWT.
+    if (userRole == 'MECHANIC' && normalizedRole == 'DRIVER') {
+      throw AuthException(
+        _buildRoleConflictMessageForTarget(
+          targetRole: normalizedRole,
+          isMobile: isMobile,
+        ),
+        statusCode: 403,
+      );
+    }
+
+    if ((userRole == 'DRIVER' || userRole == 'MECHANIC') &&
+        userRole != normalizedRole &&
+        (hasEstablishedProfile || jwtRole == userRole)) {
+      throw AuthException(
+        _buildRoleConflictMessageForTarget(
+          targetRole: normalizedRole,
+          isMobile: isMobile,
+        ),
+        statusCode: 403,
+      );
+    }
+
+    // 2. Even if User.kycStatus is DRAFT (or User.role defaulted to DRIVER),
+    // verify whether a CrewProfile already exists under the opposite role.
+    if (userRole != normalizedRole || hasEstablishedProfile) {
+      try {
+        final profileRes = await _client
+            .get(
+              Uri.parse('$_baseUrl/crew/profile/me'),
+              headers: _authHeaders(
+                loginResponse.tokens.accessToken,
+                withJson: false,
+              ),
+            )
+            .timeout(const Duration(seconds: 10));
+        if (profileRes.statusCode >= 200 && profileRes.statusCode < 300) {
+          final decoded = jsonDecode(profileRes.body);
+          if (decoded is Map<String, dynamic>) {
+            final crewRole =
+                ((decoded['serviceType'] ?? decoded['role']) ?? '')
+                    .toString()
+                    .trim()
+                    .toUpperCase();
+            if ((crewRole == 'DRIVER' || crewRole == 'MECHANIC') &&
+                crewRole != normalizedRole) {
+              throw AuthException(
+                _buildRoleConflictMessageForTarget(
+                  targetRole: normalizedRole,
+                  isMobile: isMobile,
+                ),
+                statusCode: 403,
+              );
+            }
+          }
+        }
+      } catch (e) {
+        if (e is AuthException) rethrow;
+      }
+    }
   }
 
   String _extractMessage(http.Response response, String fallback) {

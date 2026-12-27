@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/user_avatar.dart';
+import '../../../../core/widgets/utility_app_bar.dart';
 import '../../../../data/services/receipt_service.dart';
 import '../../../../domain/entities/billing/billed_item.dart';
 import '../../../../domain/entities/billing/invoice_model.dart';
@@ -19,28 +20,8 @@ class InvoiceDetailsScreen extends StatelessWidget {
     final vehicle = invoice.vehicle;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          color: const Color(0xFF2A2720),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Invoice',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
-          ),
-        ),
-        centerTitle: true,
-      ),
+      backgroundColor: AppColors.background,
+      appBar: const UtilityAppBar(title: 'Invoice'),
       body: SafeArea(
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),

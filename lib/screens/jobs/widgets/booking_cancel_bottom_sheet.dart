@@ -225,7 +225,7 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: Color(0xFF78857F)),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
@@ -254,7 +254,7 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
                     backgroundColor: const Color(0xFFD94B45),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     elevation: 0,

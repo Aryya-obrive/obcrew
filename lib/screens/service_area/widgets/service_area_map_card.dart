@@ -31,7 +31,7 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
       width: double.infinity,
       decoration: BoxDecoration(
         color: const Color(0xFFE8F3EF),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: const Color(0xFF2A2720).withValues(alpha: 0.3),
           width: 1.2,
@@ -45,7 +45,7 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(21),
+        borderRadius: BorderRadius.circular(11),
         child: Stack(
           children: [
             // Interactive Vector Map Surface
@@ -74,7 +74,7 @@ class _ServiceAreaMapCardState extends State<ServiceAreaMapCard> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: const Color(0xFF2A2720).withValues(alpha: 0.25),
                   ),

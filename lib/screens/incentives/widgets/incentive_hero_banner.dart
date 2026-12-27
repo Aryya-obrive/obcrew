@@ -10,7 +10,7 @@ class IncentiveHeroBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(14),
         gradient: AppColors.primaryBannerGradient,
         boxShadow: AppColors.primaryCardShadow,
       ),

@@ -62,7 +62,11 @@ final locationPermissionProvider =
 /// subscription handling.
 final driverLocationStreamProvider =
     StreamProvider.autoDispose<DriverLocation>((ref) {
+  final permission = ref.watch(locationPermissionProvider);
   final repo = ref.watch(locationRepositoryProvider);
+  if (permission != LocationPermissionStatus.granted) {
+    return const Stream.empty();
+  }
   return repo.getDriverLocationStream(distanceFilterMetres: 5);
 });
 

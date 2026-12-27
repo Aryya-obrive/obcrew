@@ -208,6 +208,7 @@ class CrewNotificationSocketService {
     required void Function(BookingItem offer) onNewJobOffer,
     void Function(QuoteStatusAlert alert)? onQuoteStatusChanged,
     VoidCallback? onAnyNotification,
+    VoidCallback? onConnected,
   }) {
     if (userId.isEmpty || accessToken.isEmpty) return;
     if (_socket != null &&
@@ -237,6 +238,7 @@ class CrewNotificationSocketService {
       debugPrint(
         '[OBCrew Socket] Connected to /notifications gateway (userId=$userId)',
       );
+      onConnected?.call();
     });
 
     socket.onConnectError((err) async {
@@ -271,6 +273,7 @@ class CrewNotificationSocketService {
 
     socket.onReconnect((_) {
       debugPrint('[OBCrew Socket] Notification reconnected (userId=$userId)');
+      onConnected?.call();
     });
 
     socket.on('notification:error', (err) {
@@ -374,6 +377,7 @@ class CrewLocationSocketService {
   void connect({
     required String crewId,
     String? accessToken,
+    VoidCallback? onConnected,
   }) {
     if (crewId.isEmpty) return;
     if (_socket != null &&
@@ -403,6 +407,12 @@ class CrewLocationSocketService {
 
     socket.onConnect((_) {
       debugPrint('[OBCrew Socket] Connected to $_mapsBaseUrl/location (crewId=$crewId)');
+      onConnected?.call();
+    });
+
+    socket.onReconnect((_) {
+      debugPrint('[OBCrew Socket] Location reconnected (crewId=$crewId)');
+      onConnected?.call();
     });
 
     socket.onConnectError((err) async {

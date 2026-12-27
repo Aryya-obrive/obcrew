@@ -164,7 +164,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
         builder: (context) {
           return AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(14),
             ),
             title: const Text(
               'Missing Documents',
@@ -291,7 +291,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
     });
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -435,11 +435,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0x38839D92),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFA3B197), width: 1.0),
-      ),
+      decoration: AppColors.claymorphicDecoration(radius: 12),
       child: Row(
         children: [
           Container(
@@ -500,7 +496,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: const Color(0xFFFEF2F2),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFFCA5A5), width: 1.2),
       ),
       child: Row(
@@ -735,7 +731,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF6ED),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFFFE0C2), width: 1.0),
       ),
       child: Row(
@@ -791,21 +787,11 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
     return Container(
       width: double.infinity,
       height: 52,
-      decoration: BoxDecoration(
-        color: const Color(0xFFD5E24A),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.20),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: AppColors.skeuomorphicCtaDecoration(radius: 10),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(10),
           onTap: _submitVerification,
           child: const Center(
             child: Text(

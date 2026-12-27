@@ -25,7 +25,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
     final selectedType = ref.watch(partnerSelectionProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Stack(
           children: [
@@ -112,11 +112,11 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
                             height: 54,
                             decoration: BoxDecoration(
                               color: const Color(0xFF2A2720),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(10),
                               boxShadow: [
                                 BoxShadow(
                                   color: const Color(0xFF2A2720)
-                                      .withValues(alpha: 0.28),
+                                      .withValues(alpha: 0.24),
                                   blurRadius: 14,
                                   offset: const Offset(0, 6),
                                 ),
@@ -125,7 +125,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
                             child: Material(
                               color: Colors.transparent,
                               child: InkWell(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(10),
                                 onTap: () => _onPartnerSelected(context, ref, selectedType),
                                 child: const Center(
                                   child: Text(
@@ -155,6 +155,27 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  bool _isRoleConflictError(String? message) {
+    if (message == null || message.isEmpty) return false;
+    return message.contains('registered as a') ||
+        message.contains('different role');
+  }
+
+  String _roleConflictMessageForExisting(
+    String existingRole, {
+    bool isMobile = false,
+  }) {
+    final normalizedExisting = existingRole.trim().toUpperCase();
+    final existingLabel = normalizedExisting == 'MECHANIC'
+        ? 'Mechanic Partner'
+        : 'Driver Partner';
+    final correctCard = normalizedExisting == 'MECHANIC'
+        ? "I'M A MECHANIC"
+        : "I'M A DRIVER";
+    final subject = isMobile ? 'This mobile number' : 'This account';
+    return '$subject is already registered as a $existingLabel. Please select "$correctCard" to continue.';
   }
 
   Future<void> _onPartnerSelected(
@@ -210,56 +231,96 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
           .initCrewProfile(serviceType: serviceType);
 
       final signedInUser = ref.read(authNotifierProvider).user;
+      final signedRole = signedInUser?.role.trim().toUpperCase() ?? '';
+      if ((signedRole == 'DRIVER' || signedRole == 'MECHANIC') &&
+          signedRole != serviceType &&
+          ((signedInUser!.firstName.trim().isNotEmpty &&
+                  signedInUser.firstName.trim().toLowerCase() != 'user') ||
+              (signedInUser.kycStatus.trim().isNotEmpty &&
+                  signedInUser.kycStatus.trim().toUpperCase() != 'DRAFT') ||
+              signedRole == 'MECHANIC')) {
+        await ref.read(authNotifierProvider.notifier).logout();
+        if (!context.mounted) return;
+        _showRoleConflictDialog(
+          context,
+          ref,
+          type,
+          _roleConflictMessageForExisting(signedRole),
+        );
+        return;
+      }
+
+      final initOk = await ref
+          .read(authNotifierProvider.notifier)
+          .initCrewProfile(serviceType: serviceType);
+      if (!initOk) {
+        final initErr = ref.read(authNotifierProvider).errorMessage;
+        if (_isRoleConflictError(initErr)) {
+          await ref.read(authNotifierProvider.notifier).logout();
+          if (!context.mounted) return;
+          _showRoleConflictDialog(context, ref, type, initErr!);
+          return;
+        }
+      }
+
+      final resolvedUser = ref.read(authNotifierProvider).user;
+      final resolvedRole = resolvedUser?.role.trim().toUpperCase() ?? '';
+      final effectiveType = resolvedRole == 'MECHANIC'
+          ? PartnerType.mechanic
+          : (resolvedRole == 'DRIVER' ? PartnerType.driver : type);
       final userPhone =
-          signedInUser?.phoneNumber.replaceAll(RegExp(r'\D'), '') ?? phone;
+          resolvedUser?.phoneNumber.replaceAll(RegExp(r'\D'), '') ?? phone;
       if (userPhone.isNotEmpty) {
-        await prefs.setString('obcrew_role_$userPhone', serviceType);
+        await prefs.setString(
+          'obcrew_role_$userPhone',
+          effectiveType == PartnerType.mechanic ? 'MECHANIC' : 'DRIVER',
+        );
       }
 
       if (!context.mounted) return;
 
-      final kycUpper = signedInUser?.kycStatus.trim().toUpperCase() ?? '';
-      final hasCloudName = signedInUser != null &&
-          signedInUser.firstName.trim().isNotEmpty &&
-          signedInUser.firstName.trim().toLowerCase() != 'user';
+      final kycUpper = resolvedUser?.kycStatus.trim().toUpperCase() ?? '';
+      final hasCloudName = resolvedUser != null &&
+          resolvedUser.firstName.trim().isNotEmpty &&
+          resolvedUser.firstName.trim().toLowerCase() != 'user';
       final hasAdvancedKyc =
           kycUpper.isNotEmpty && kycUpper != 'DRAFT';
 
       if (hasCloudName || hasAdvancedKyc) {
-        final partnerName = signedInUser?.fullName.trim().isNotEmpty == true
-            ? signedInUser!.fullName.trim()
+        final partnerName = resolvedUser?.fullName.trim().isNotEmpty == true
+            ? resolvedUser!.fullName.trim()
             : 'Partner';
         ref.read(profileProvider.notifier).setPartnerName(partnerName);
-        if (signedInUser?.email?.trim().isNotEmpty == true) {
-          ref.read(profileProvider.notifier).setEmail(signedInUser!.email!.trim());
+        if (resolvedUser?.email?.trim().isNotEmpty == true) {
+          ref.read(profileProvider.notifier).setEmail(resolvedUser!.email!.trim());
         }
         ref.read(dashboardProvider.notifier).setPartner(
               name: partnerName,
-              type: type,
+              type: effectiveType,
             );
 
         Widget destination;
         if (kycUpper == 'VERIFIED' || kycUpper == 'APPROVED') {
           destination = MainShellScreen(
-            partnerType: type,
+            partnerType: effectiveType,
             partnerName: partnerName,
           );
         } else if (kycUpper == 'PENDING' ||
             kycUpper == 'UNDER_REVIEW' ||
             kycUpper == 'IN_PROGRESS') {
           destination = VerificationInProgressScreen(
-            partnerType: type,
+            partnerType: effectiveType,
             partnerName: partnerName,
           );
         } else if (kycUpper == 'DOCUMENTS_PENDING' ||
             kycUpper == 'REJECTED' ||
             kycUpper == 'ACTION_REQUIRED') {
           destination = VerifyDocumentsScreen(
-            partnerType: type,
+            partnerType: effectiveType,
             partnerName: partnerName,
           );
         } else {
-          destination = PartnerProfileDetailsScreen(partnerType: type);
+          destination = PartnerProfileDetailsScreen(partnerType: effectiveType);
         }
 
         Navigator.pushAndRemoveUntil(
@@ -273,18 +334,51 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => PartnerProfileDetailsScreen(partnerType: type),
+          builder: (context) => PartnerProfileDetailsScreen(partnerType: effectiveType),
         ),
       );
       return;
     }
 
     // If user is already authenticated (e.g. restored session),
-    // bind the chosen serviceType directly instead of forcing another OTP.
-    if (authState.isAuthenticated && authState.user != null) {
-      await ref
+    // verify the account doesn't already belong to the opposite role before proceeding.
+    if (authState.user != null &&
+        (authState.isAuthenticated ||
+            authState.status == AuthStatus.error)) {
+      final serverUser =
+          await ref.read(authNotifierProvider.notifier).getCrewProfile() ??
+              authState.user!;
+      final existingRole = serverUser.role.trim().toUpperCase();
+      final hasCloudName = serverUser.firstName.trim().isNotEmpty &&
+          serverUser.firstName.trim().toLowerCase() != 'user';
+      final hasAdvancedKyc = serverUser.kycStatus.trim().isNotEmpty &&
+          serverUser.kycStatus.trim().toUpperCase() != 'DRAFT';
+
+      if ((existingRole == 'DRIVER' || existingRole == 'MECHANIC') &&
+          existingRole != serviceType &&
+          (hasCloudName || hasAdvancedKyc || existingRole == 'MECHANIC')) {
+        if (!context.mounted) return;
+        _showRoleConflictDialog(
+          context,
+          ref,
+          type,
+          _roleConflictMessageForExisting(existingRole),
+        );
+        return;
+      }
+
+      final initOk = await ref
           .read(authNotifierProvider.notifier)
           .initCrewProfile(serviceType: serviceType);
+      if (!initOk) {
+        final initErr = ref.read(authNotifierProvider).errorMessage;
+        if (_isRoleConflictError(initErr)) {
+          if (!context.mounted) return;
+          _showRoleConflictDialog(context, ref, type, initErr!);
+          return;
+        }
+      }
+
       if (phone.isNotEmpty) {
         await prefs.setString('obcrew_role_$phone', serviceType);
       }
@@ -381,34 +475,91 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         phoneNumber: phone,
         role: serviceType,
         startInSmsMode: startInSmsMode,
+        onRoleConflict: (msg) {
+          if (context.mounted) {
+            _showRoleConflictDialog(context, ref, type, msg);
+          }
+        },
         onVerified: (authUser) async {
           Navigator.pop(sheetCtx); // Close OTP sheet
 
-          // This is the EXACT FIRST TOKEN INITIALIZATION POINT for new partners:
-          // Tokens are already securely persisted inside verifyWhatsAppOtp.
-          // Now initialize crew profile role:
-          await ref.read(authNotifierProvider.notifier).initCrewProfile(serviceType: serviceType);
-          await prefs.setString('obcrew_role_$phone', serviceType);
-
-          // Check if existing partner with completed cloud profile
+          // Check if the returned user already belongs to the opposite role.
           final hasCloudName = authUser.firstName.trim().isNotEmpty &&
               authUser.firstName.trim().toLowerCase() != 'user';
           final hasAdvancedKyc = authUser.kycStatus.trim().isNotEmpty &&
               authUser.kycStatus.trim().toUpperCase() != 'DRAFT';
+          final userRoleUpper = authUser.role.trim().toUpperCase();
+
+          if ((userRoleUpper == 'DRIVER' || userRoleUpper == 'MECHANIC') &&
+              userRoleUpper != serviceType &&
+              (hasCloudName ||
+                  hasAdvancedKyc ||
+                  userRoleUpper == 'MECHANIC')) {
+            await ref.read(authNotifierProvider.notifier).logout();
+            if (!context.mounted) return;
+            _showRoleConflictDialog(
+              context,
+              ref,
+              type,
+              _roleConflictMessageForExisting(userRoleUpper, isMobile: true),
+            );
+            return;
+          }
+
+          // Initialize crew profile role on backend and enforce role consistency.
+          final initOk = await ref
+              .read(authNotifierProvider.notifier)
+              .initCrewProfile(serviceType: serviceType);
+          if (!initOk) {
+            final initErr = ref.read(authNotifierProvider).errorMessage;
+            if (_isRoleConflictError(initErr)) {
+              await ref.read(authNotifierProvider.notifier).logout();
+              if (!context.mounted) return;
+              _showRoleConflictDialog(context, ref, type, initErr!);
+              return;
+            }
+          }
+
+          final resolvedUser = ref.read(authNotifierProvider).user ?? authUser;
+          final resolvedRole = resolvedUser.role.trim().toUpperCase();
+          if ((resolvedRole == 'DRIVER' || resolvedRole == 'MECHANIC') &&
+              resolvedRole != serviceType &&
+              (hasCloudName ||
+                  hasAdvancedKyc ||
+                  resolvedRole == 'MECHANIC')) {
+            await ref.read(authNotifierProvider.notifier).logout();
+            if (!context.mounted) return;
+            _showRoleConflictDialog(
+              context,
+              ref,
+              type,
+              _roleConflictMessageForExisting(resolvedRole, isMobile: true),
+            );
+            return;
+          }
+
+          final effectiveType = resolvedRole == 'MECHANIC'
+              ? PartnerType.mechanic
+              : (resolvedRole == 'DRIVER' ? PartnerType.driver : type);
+
+          await prefs.setString(
+            'obcrew_role_$phone',
+            effectiveType == PartnerType.mechanic ? 'MECHANIC' : 'DRIVER',
+          );
 
           if (!context.mounted) return;
           if (hasCloudName || hasAdvancedKyc) {
-            final partnerName = authUser.fullName;
+            final partnerName = resolvedUser.fullName;
             ref.read(profileProvider.notifier).setPartnerName(partnerName);
             ref.read(dashboardProvider.notifier).setPartner(
                   name: partnerName,
-                  type: type,
+                  type: effectiveType,
                 );
             Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
                 builder: (context) => MainShellScreen(
-                  partnerType: type,
+                  partnerType: effectiveType,
                   partnerName: partnerName,
                 ),
               ),
@@ -421,7 +572,8 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) => PartnerProfileDetailsScreen(partnerType: type),
+              builder: (context) =>
+                  PartnerProfileDetailsScreen(partnerType: effectiveType),
             ),
           );
         },
@@ -441,7 +593,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: Color(0xFFE99A35), size: 24),
@@ -546,7 +698,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Row(
           children: [
             Icon(Icons.info_outline_rounded, color: Color(0xFF2A2720), size: 24),
@@ -616,14 +768,7 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0x38839D92),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFA3B197),
-          width: 1.0,
-        ),
-      ),
+      decoration: AppColors.claymorphicDecoration(radius: 12),
       child: Row(
         children: [
           Container(

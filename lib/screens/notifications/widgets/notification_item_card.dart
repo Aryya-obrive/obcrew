@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/notification_models.dart';
 
 class NotificationItemCard extends StatelessWidget {
@@ -19,33 +20,9 @@ class NotificationItemCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              stops: const [0.0, 0.52, 1.0],
-              colors: [
-                Colors.white.withValues(alpha: isUnread ? 0.90 : 0.76),
-                Colors.white.withValues(alpha: isUnread ? 0.74 : 0.60),
-                const Color(0xFFEAF2EF).withValues(
-                  alpha: isUnread ? 0.84 : 0.68,
-                ),
-              ],
-            ),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: isUnread ? 0.96 : 0.82),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF2A2720).withValues(
-                  alpha: isUnread ? 0.07 : 0.035,
-                ),
-                blurRadius: isUnread ? 14 : 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+          decoration: AppColors.neumorphicDecoration(
+            radius: 12,
+            selected: isUnread,
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

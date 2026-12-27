@@ -573,22 +573,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         statusBarBrightness: Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: AppColors.scaffoldCanvas,
+        backgroundColor: AppColors.background,
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              stops: [0.0, 0.45, 1.0],
-              colors: [
-                Color(0xFFD0DDD4),
-                Color(0xFFE6EFE9),
-                Color(0xFFD0DDD4),
-              ],
-            ),
-          ),
+          color: AppColors.background,
           child: SafeArea(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -811,12 +800,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Container(
       height: 52,
-      decoration: AppColors.frostedDecoration(
-        radius: 26,
-        startAlpha: 0.84,
-        endAlpha: 0.92,
-        borderColor: _errorMessage != null ? const Color(0xFFD94B45) : null,
-      ),
+      decoration: _errorMessage != null
+          ? BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFD94B45), width: 1.4),
+            )
+          : AppColors.tactileTileDecoration(radius: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
@@ -904,10 +894,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         height: 52,
         decoration: BoxDecoration(
           color: const Color(0xFF2A2720),
-          borderRadius: BorderRadius.circular(26),
+          borderRadius: BorderRadius.circular(10),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF2A2720).withValues(alpha: 0.22),
+              color: const Color(0xFF2A2720).withValues(alpha: 0.18),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
@@ -1033,10 +1023,8 @@ class _SocialPillButton extends StatelessWidget {
         width: double.infinity,
         height: 52,
         decoration: AppColors.frostedDecoration(
-          radius: 26,
+          radius: 10,
           selected: isSelected,
-          startAlpha: 0.78,
-          endAlpha: 0.88,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18),

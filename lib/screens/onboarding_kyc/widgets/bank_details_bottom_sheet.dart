@@ -171,7 +171,7 @@ class _BankDetailsBottomSheetState
         bottom: bottomInset > 0 ? bottomInset + 16 : 28,
       ),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: Colors.transparent,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: SingleChildScrollView(
@@ -384,7 +384,7 @@ class _BankDetailsBottomSheetState
                     backgroundColor: const Color(0xFFD5E24A),
                     foregroundColor: const Color(0xFF2A2720),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     elevation: 0,
                   ),

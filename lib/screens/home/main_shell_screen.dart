@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,9 @@ import '../../data/services/job_alert_sound_service.dart';
 import '../../domain/entities/booking_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../providers/booking_provider.dart';
+import '../../providers/duty_provider.dart';
 import '../../providers/socket_provider.dart';
+import '../../providers/start_job_banner_provider.dart';
 import '../earnings/earnings_tab_screen.dart';
 import '../jobs/jobs_screen.dart';
 import '../jobs/widgets/incoming_job_offer_dialog.dart';
@@ -46,7 +49,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       context: context,
       barrierDismissible: false,
       barrierLabel: 'Incoming Job Offer',
-      barrierColor: Colors.black.withValues(alpha: 0.45),
+      barrierColor: Colors.black.withValues(alpha: 0.50),
       transitionDuration: const Duration(milliseconds: 320),
       pageBuilder: (ctx, _, _) => IncomingJobOfferDialog(
         booking: booking,
@@ -89,34 +92,58 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     super.initState();
     _currentIndex = widget.initialIndex;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      LocationPermissionHelper.ensureLocationReady(
-        context,
-        ref,
-        showDialogOnDenied: false,
-      );
-      final current = ref.read(activeBookingProvider).booking;
-      if (current != null &&
-          (current.status == BookingStatus.accepted ||
-              current.status == BookingStatus.arrived ||
-              current.status == BookingStatus.inProgress) &&
-          _currentIndex == 0) {
-        setState(() => _currentIndex = 1);
-      } else if (current != null && current.canAccept && _currentIndex != 1) {
-        _showIncomingJobPopup(current);
-      } else if (current == null) {
-        final pending = ref.read(myBookingsProvider).pendingBookings;
-        if (pending.isNotEmpty) {
-          ref.read(activeBookingProvider.notifier).receiveJobOffer(pending.first);
-        }
-      }
+      unawaited(_initializeFreshSessionConnectivity());
     });
+  }
+
+  Future<void> _initializeFreshSessionConnectivity() async {
+    if (!mounted) return;
+    // Serialize Location and Notification OS permission dialogs so Android 13+
+    // never suppresses one due to concurrent requests on fresh login/reinstall.
+    await LocationPermissionHelper.ensureLocationReady(
+      context,
+      ref,
+      showDialogOnDenied: false,
+    );
+    if (!mounted) return;
+    await ref
+        .read(crewSocketCoordinatorProvider.notifier)
+        .syncPushNotifications(requestPermissions: true);
+    if (!mounted) return;
+
+    unawaited(ref.read(dutyStateProvider.notifier).fetchDutyStatus());
+    unawaited(ref.read(myBookingsProvider.notifier).refresh());
+
+    final current = ref.read(activeBookingProvider).booking;
+    if (current != null &&
+        (current.status == BookingStatus.accepted ||
+            current.status == BookingStatus.arrived ||
+            current.status == BookingStatus.inProgress) &&
+        _currentIndex == 0) {
+      setState(() => _currentIndex = 1);
+    } else if (current != null && current.canAccept && _currentIndex != 1) {
+      _showIncomingJobPopup(current);
+    } else if (current == null) {
+      final pending = ref.read(myBookingsProvider).pendingBookings;
+      if (pending.isNotEmpty) {
+        ref.read(activeBookingProvider.notifier).receiveJobOffer(pending.first);
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     // Keep backend job-offer & obpark-maps GPS sockets active across all tabs.
     ref.watch(crewSocketCoordinatorProvider);
+
+    ref.listen<int?>(shellTabJumpProvider, (previous, next) {
+      if (next != null && mounted) {
+        setState(() => _currentIndex = next);
+        Future.microtask(() {
+          if (mounted) ref.read(shellTabJumpProvider.notifier).clear();
+        });
+      }
+    });
 
     ref.listen<ActiveBookingState>(activeBookingProvider, (previous, next) {
       final prevId = previous?.booking?.id;

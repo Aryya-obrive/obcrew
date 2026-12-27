@@ -17,6 +17,7 @@ class GeolocatorLocationRepository implements LocationRepository {
   StreamController<DriverLocation>? _controller;
   StreamSubscription<Position>? _positionSubscription;
   DriverLocation? _lastKnown;
+  bool _streamHasErrored = false;
 
   @override
   Stream<DriverLocation> getDriverLocationStream({
@@ -24,7 +25,8 @@ class GeolocatorLocationRepository implements LocationRepository {
   }) {
     if (_controller != null &&
         !_controller!.isClosed &&
-        _positionSubscription != null) {
+        _positionSubscription != null &&
+        !_streamHasErrored) {
       if (_lastKnown != null) {
         final cached = _lastKnown!;
         Future.microtask(() {
@@ -36,55 +38,98 @@ class GeolocatorLocationRepository implements LocationRepository {
       return _controller!.stream;
     }
 
+    _positionSubscription?.cancel();
+    _positionSubscription = null;
+    _streamHasErrored = false;
     _controller?.close();
-    _controller = StreamController<DriverLocation>.broadcast();
+    final controller = StreamController<DriverLocation>.broadcast();
+    _controller = controller;
 
-    // Emit last known & immediate current position right away so the map
-    // centers on the driver immediately instead of waiting for 5m movement.
+    // Verify permission & location service before starting native GPS stream
+    // so a pre-permission call does not permanently wedge _positionSubscription.
     Future<void>(() async {
       try {
-        final lastKnown = await Geolocator.getLastKnownPosition();
-        if (lastKnown != null && !(_controller?.isClosed ?? true)) {
-          _lastKnown = _fromPosition(lastKnown);
-          _controller?.add(_lastKnown!);
+        final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (controller.isClosed) return;
+        if (!serviceEnabled) {
+          _streamHasErrored = true;
+          controller.addError(const OBLocationServiceDisabledException());
+          return;
         }
-      } catch (_) {}
 
-      try {
-        final current = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-          ),
-        );
-        if (!(_controller?.isClosed ?? true)) {
-          _lastKnown = _fromPosition(current);
-          _controller?.add(_lastKnown!);
+        final permission = await Geolocator.checkPermission();
+        if (controller.isClosed) return;
+        if (permission == LocationPermission.denied ||
+            permission == LocationPermission.deniedForever) {
+          _streamHasErrored = true;
+          controller.addError(
+            OBPermissionDeniedException(
+              isPermanent: permission == LocationPermission.deniedForever,
+            ),
+          );
+          return;
         }
-      } catch (_) {}
+
+        _positionSubscription = Geolocator.getPositionStream(
+          locationSettings: AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: distanceFilterMetres,
+            intervalDuration: const Duration(seconds: 3),
+            foregroundNotificationConfig: const ForegroundNotificationConfig(
+              notificationText:
+                  'OBCREW is tracking your location for active jobs.',
+              notificationTitle: 'OBCREW Live Navigation',
+              enableWakeLock: true,
+            ),
+          ),
+        ).listen(
+          (Position position) {
+            _lastKnown = _fromPosition(position);
+            if (!controller.isClosed) {
+              controller.add(_lastKnown!);
+            }
+          },
+          onError: (Object error) {
+            _streamHasErrored = true;
+            _positionSubscription?.cancel();
+            _positionSubscription = null;
+            if (!controller.isClosed) {
+              controller.addError(error);
+            }
+          },
+          onDone: () {
+            _positionSubscription = null;
+          },
+        );
+
+        try {
+          final lastKnown = await Geolocator.getLastKnownPosition();
+          if (lastKnown != null && !controller.isClosed) {
+            _lastKnown = _fromPosition(lastKnown);
+            controller.add(_lastKnown!);
+          }
+        } catch (_) {}
+
+        try {
+          final current = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+            ),
+          );
+          if (!controller.isClosed) {
+            _lastKnown = _fromPosition(current);
+            controller.add(_lastKnown!);
+          }
+        } catch (_) {}
+      } catch (error) {
+        _streamHasErrored = true;
+        if (!controller.isClosed) {
+          controller.addError(error);
+        }
+      }
     });
 
-    _positionSubscription = Geolocator.getPositionStream(
-      locationSettings: AndroidSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: distanceFilterMetres,
-        intervalDuration: const Duration(seconds: 3),
-        foregroundNotificationConfig: const ForegroundNotificationConfig(
-          notificationText: 'OBCREW is tracking your location for active jobs.',
-          notificationTitle: 'OBCREW Live Navigation',
-          enableWakeLock: true,
-        ),
-      ),
-    ).listen(
-      (Position position) {
-        _lastKnown = _fromPosition(position);
-        _controller?.add(_lastKnown!);
-      },
-      onError: (Object error) {
-        _controller?.addError(error);
-      },
-    );
-
-    return _controller!.stream;
+    return controller.stream;
   }
 
   @override

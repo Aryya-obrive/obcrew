@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
 
 /// Inherited scope placed around [MainShellScreen]'s tab body so
 /// [showLiquidGlassBottomSheet] knows whether the floating [ObcrewBottomNav]
@@ -71,7 +72,7 @@ class _LiquidGlassSheetRoute<T> extends PopupRoute<T> {
   });
 
   @override
-  Color? get barrierColor => const Color(0xFF263431).withValues(alpha: 0.14);
+  Color? get barrierColor => const Color(0xFF263431).withValues(alpha: 0.10);
 
   @override
   bool get barrierDismissible => isDismissible;
@@ -193,6 +194,10 @@ class _LiquidGlassSheetContainerState extends State<_LiquidGlassSheetContainer>
           final contentOpacity = ((curved - 0.16) / 0.84).clamp(0.0, 1.0);
           final contentSlideY = (1.0 - contentOpacity) * 10.0;
 
+          final sheetRadius = widget.hasBottomNav
+              ? (lerpDouble(28.0, 16.0, curved) ?? 16.0)
+              : 15.0;
+
           return Opacity(
             opacity: shellOpacity,
             child: Transform.translate(
@@ -234,39 +239,16 @@ class _LiquidGlassSheetContainerState extends State<_LiquidGlassSheetContainer>
                       clipper: widget.hasBottomNav
                           ? _NavbarMorphRRectClipper(
                               progress: curved,
-                              startHeight: 66.0,
-                              radius: 28.0,
+                              startHeight: 64.0,
+                              radius: sheetRadius,
                             )
                           : null,
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(sheetRadius),
                       child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
                         child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(28),
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              stops: const [0.0, 0.5, 1.0],
-                              colors: [
-                                Colors.white.withValues(alpha: 0.86),
-                                Colors.white.withValues(alpha: 0.72),
-                                const Color(0xFFEAF2EF)
-                                    .withValues(alpha: 0.80),
-                              ],
-                            ),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.94),
-                              width: 1.3,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF2A2720)
-                                    .withValues(alpha: 0.12),
-                                blurRadius: 22,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
+                          decoration: AppColors.liquidGlassDecoration(
+                            radius: sheetRadius,
                           ),
                           child: Opacity(
                             opacity: contentOpacity,
@@ -302,8 +284,8 @@ class _NavbarMorphRRectClipper extends CustomClipper<RRect> {
 
   _NavbarMorphRRectClipper({
     required this.progress,
-    this.startHeight = 66.0,
-    this.radius = 28.0,
+    this.startHeight = 64.0,
+    this.radius = 16.0,
   });
 
   @override
@@ -322,5 +304,294 @@ class _NavbarMorphRRectClipper extends CustomClipper<RRect> {
 
   @override
   bool shouldReclip(_NavbarMorphRRectClipper oldClipper) =>
-      oldClipper.progress != progress;
+      oldClipper.progress != progress || oldClipper.radius != radius;
+}
+
+/// Anchored Liquid Glass popup menu for inner screens (WITHOUT floating bottom nav).
+/// Blooms directly out of the tapped [anchorKey] using [Rect.lerp], automatically
+/// opening downward or upward depending on available viewport space.
+Future<T?> showAnchoredGlassMenu<T>({
+  required BuildContext context,
+  required GlobalKey anchorKey,
+  required WidgetBuilder builder,
+  double width = 260,
+  double maxHeight = 320,
+}) {
+  final renderObject = anchorKey.currentContext?.findRenderObject();
+  Rect? sourceRect;
+  if (renderObject is RenderBox && renderObject.hasSize) {
+    final topLeft = renderObject.localToGlobal(Offset.zero);
+    sourceRect = topLeft & renderObject.size;
+  }
+
+  return Navigator.of(context).push<T>(
+    _AnchoredGlassMenuRoute<T>(
+      builder: builder,
+      sourceRect: sourceRect,
+      width: width,
+      maxHeight: maxHeight,
+    ),
+  );
+}
+
+class _AnchoredGlassMenuRoute<T> extends PopupRoute<T> {
+  final WidgetBuilder builder;
+  final Rect? sourceRect;
+  final double width;
+  final double maxHeight;
+
+  _AnchoredGlassMenuRoute({
+    required this.builder,
+    required this.sourceRect,
+    required this.width,
+    required this.maxHeight,
+  });
+
+  @override
+  Color? get barrierColor => const Color(0xFF263431).withValues(alpha: 0.10);
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  String? get barrierLabel => 'Dismiss';
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 280);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 210);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    final media = MediaQuery.of(context);
+    final screen = media.size;
+    final safeTop = media.padding.top + 8.0;
+    final safeBottom = screen.height - media.padding.bottom - 12.0;
+    final menuWidth = width.clamp(180.0, screen.width - 28.0);
+    final menuHeight = maxHeight.clamp(120.0, safeBottom - safeTop);
+
+    final fallbackOrigin = Rect.fromCenter(
+      center: Offset(screen.width / 2, screen.height / 2),
+      width: 60,
+      height: 44,
+    );
+    final origin = sourceRect ?? fallbackOrigin;
+
+    final spaceBelow = safeBottom - origin.bottom - 6.0;
+    final spaceAbove = origin.top - safeTop - 6.0;
+    final openDown = spaceBelow >= 180 || spaceBelow >= spaceAbove;
+
+    final targetHeight = openDown
+        ? menuHeight.clamp(100.0, spaceBelow.clamp(100.0, menuHeight))
+        : menuHeight.clamp(100.0, spaceAbove.clamp(100.0, menuHeight));
+
+    double targetLeft = origin.left;
+    if (origin.right > screen.width * 0.55) {
+      targetLeft = origin.right - menuWidth;
+    }
+    targetLeft = targetLeft.clamp(14.0, screen.width - menuWidth - 14.0);
+
+    final targetTop = openDown
+        ? (origin.bottom + 6.0).clamp(safeTop, safeBottom - targetHeight)
+        : (origin.top - targetHeight - 6.0)
+            .clamp(safeTop, safeBottom - targetHeight);
+
+    final targetRect = Rect.fromLTWH(
+      targetLeft,
+      targetTop,
+      menuWidth,
+      targetHeight,
+    );
+
+    return Stack(
+      children: [
+        AnimatedBuilder(
+          animation: animation,
+          builder: (context, child) {
+            final t = animation.value.clamp(0.0, 1.0);
+            final isReversing = animation.status == AnimationStatus.reverse;
+            final curved = (isReversing
+                    ? Curves.easeInCubic.transform(t)
+                    : const Cubic(0.22, 1.0, 0.36, 1.0).transform(t))
+                .clamp(0.0, 1.0);
+            final rect = Rect.lerp(origin, targetRect, curved)!;
+            final contentOpacity = ((curved - 0.18) / 0.82).clamp(0.0, 1.0);
+
+            return Positioned(
+              left: rect.left,
+              top: rect.top,
+              width: rect.width,
+              height: rect.height,
+              child: Opacity(
+                opacity: (t * 3.2).clamp(0.0, 1.0),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                    child: Container(
+                      decoration: AppColors.liquidGlassDecoration(radius: 14),
+                      child: Opacity(
+                        opacity: contentOpacity,
+                        child: child,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+          child: Material(
+            type: MaterialType.transparency,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: builder(context),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Reusable selector field that opens an anchored Liquid Glass menu directly
+/// from the tapped field instead of a plain Material [DropdownButton].
+class AnchoredGlassSelect<T> extends StatefulWidget {
+  final T? value;
+  final String hint;
+  final List<T> items;
+  final String Function(T) labelBuilder;
+  final ValueChanged<T> onChanged;
+  final double height;
+  final EdgeInsetsGeometry padding;
+  final BoxDecoration? decoration;
+  final TextStyle? textStyle;
+  final TextStyle? hintStyle;
+  final double menuWidth;
+  final double menuMaxHeight;
+
+  const AnchoredGlassSelect({
+    super.key,
+    required this.value,
+    required this.hint,
+    required this.items,
+    required this.labelBuilder,
+    required this.onChanged,
+    this.height = 48,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14),
+    this.decoration,
+    this.textStyle,
+    this.hintStyle,
+    this.menuWidth = 260,
+    this.menuMaxHeight = 280,
+  });
+
+  @override
+  State<AnchoredGlassSelect<T>> createState() => _AnchoredGlassSelectState<T>();
+}
+
+class _AnchoredGlassSelectState<T> extends State<AnchoredGlassSelect<T>> {
+  final GlobalKey _anchorKey = GlobalKey();
+
+  Future<void> _openMenu() async {
+    if (widget.items.isEmpty) return;
+    final box = _anchorKey.currentContext?.findRenderObject();
+    final measuredWidth = box is RenderBox && box.hasSize
+        ? box.size.width.clamp(180.0, 360.0)
+        : widget.menuWidth;
+    final chosen = await showAnchoredGlassMenu<T>(
+      context: context,
+      anchorKey: _anchorKey,
+      width: measuredWidth,
+      maxHeight: widget.menuMaxHeight,
+      builder: (menuCtx) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: widget.items.map((item) {
+            final isSel = item == widget.value;
+            return ListTile(
+              dense: true,
+              title: Text(
+                widget.labelBuilder(item),
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 13,
+                  fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              trailing: isSel
+                  ? const Icon(
+                      Icons.check_rounded,
+                      size: 18,
+                      color: AppColors.brandContrast,
+                    )
+                  : null,
+              onTap: () => Navigator.pop(menuCtx, item),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+    if (chosen != null && mounted) {
+      widget.onChanged(chosen);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasValue = widget.value != null;
+    final displayText =
+        hasValue ? widget.labelBuilder(widget.value as T) : widget.hint;
+
+    return GestureDetector(
+      key: _anchorKey,
+      behavior: HitTestBehavior.opaque,
+      onTap: _openMenu,
+      child: Container(
+        height: widget.height,
+        padding: widget.padding,
+        decoration:
+            widget.decoration ?? AppColors.tactileTileDecoration(radius: 10),
+        alignment: Alignment.centerLeft,
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                displayText,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: hasValue
+                    ? (widget.textStyle ??
+                        const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ))
+                    : (widget.hintStyle ??
+                        const TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.textSecondary,
+                        )),
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.textSecondary,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

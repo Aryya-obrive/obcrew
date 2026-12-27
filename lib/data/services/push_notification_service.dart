@@ -47,6 +47,7 @@ class PushNotificationService {
   static bool _listenersAttached = false;
   static bool _initialMessageChecked = false;
   static String? _lastRegisteredKey;
+  static Future<void>? _syncInFlight;
   static StreamSubscription<String>? _tokenRefreshSub;
   static StreamSubscription<RemoteMessage>? _onMessageSub;
   static StreamSubscription<RemoteMessage>? _onOpenedAppSub;
@@ -75,23 +76,60 @@ class PushNotificationService {
     return 'ANDROID';
   }
 
-  /// Requests permission, registers the device FCM token with
-  /// `POST /notifications/device-token`, and binds FCM listeners once.
-  static Future<void> syncAndListen(Ref ref) async {
+  /// Requests permission (when [requestPermissions] is true), registers the
+  /// device FCM token with `POST /notifications/device-token`, and binds FCM
+  /// listeners once. Serialized to prevent overlapping permission prompts.
+  static Future<void> syncAndListen(
+    Ref ref, {
+    bool requestPermissions = true,
+  }) async {
+    if (_syncInFlight != null) {
+      await _syncInFlight;
+      // After awaiting any earlier non-interactive sync, run a fresh check
+      // if this caller explicitly requested interactive OS permission prompts.
+      if (!requestPermissions) return;
+    }
+
+    final future = _doSyncAndListen(
+      ref,
+      requestPermissions: requestPermissions,
+    );
+    _syncInFlight = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_syncInFlight, future)) {
+        _syncInFlight = null;
+      }
+    }
+  }
+
+  static Future<void> _doSyncAndListen(
+    Ref ref, {
+    required bool requestPermissions,
+  }) async {
     try {
       if (Firebase.apps.isEmpty) return;
 
       final messaging = FirebaseMessaging.instance;
-      final settings = await messaging.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      debugPrint(
-        '[OBCrew FCM] Permission status=${settings.authorizationStatus.name}',
-      );
+      if (requestPermissions) {
+        final settings = await messaging.requestPermission(
+          alert: true,
+          badge: true,
+          sound: true,
+        );
+        debugPrint(
+          '[OBCrew FCM] Permission status=${settings.authorizationStatus.name}',
+        );
+      } else {
+        final settings = await messaging.getNotificationSettings();
+        debugPrint(
+          '[OBCrew FCM] Passive permission status=${settings.authorizationStatus.name}',
+        );
+      }
 
       final userId = ref.read(authNotifierProvider).user?.id.trim() ?? '';
+      if (userId.isEmpty) return;
       final token = await messaging.getToken();
       debugPrint(
         '[OBCrew FCM] getToken=${token == null ? "null" : "len=${token.length}"} userId=$userId',

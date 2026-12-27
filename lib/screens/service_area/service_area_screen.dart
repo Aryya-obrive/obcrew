@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/utility_app_bar.dart';
 import '../../domain/entities/service_area_models.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/service_area_provider.dart';
@@ -81,13 +82,13 @@ class ServiceAreaScreen extends ConsumerWidget {
                   vertical: 12,
                 ),
                 filled: true,
-                fillColor: const Color(0xFFD0DDD4),
+                fillColor: AppColors.secondarySurface,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(color: Color(0xFFA3B197)),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
                 ),
               ),
@@ -162,65 +163,22 @@ class ServiceAreaScreen extends ConsumerWidget {
         );
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldCanvas,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF263431),
-            size: 20,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        centerTitle: true,
-        title: const Text(
-          'Service Area',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
-          ),
-        ),
+      backgroundColor: AppColors.background,
+      appBar: UtilityAppBar(
+        title: 'Service Area',
         actions: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              IconButton(
-                icon: const Icon(
-                  Icons.notifications_none_rounded,
-                  color: Color(0xFF263431),
-                  size: 24,
+          NeumorphicCircleButton(
+            icon: Icons.notifications_none_rounded,
+            badgeCount: unreadCount,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const NotificationsScreen(),
                 ),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const NotificationsScreen(),
-                    ),
-                  );
-                },
-              ),
-              if (unreadCount > 0)
-                Positioned(
-                  top: 10,
-                  right: 12,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFD94B45),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-            ],
+              );
+            },
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: SingleChildScrollView(

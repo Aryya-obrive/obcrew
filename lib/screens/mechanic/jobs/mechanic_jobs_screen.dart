@@ -61,7 +61,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
     final bookingsState = ref.watch(myBookingsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -203,7 +203,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: AppColors.primaryBannerGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: AppColors.primaryCardShadow,
       ),
       child: Column(
@@ -534,7 +534,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                       ),
                       icon: const Icon(
@@ -601,7 +601,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                     ),
                   ),
@@ -638,7 +638,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                   side: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
                 child: const FittedBox(
@@ -706,7 +706,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
@@ -773,7 +773,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                   backgroundColor: const Color(0xFFD5E24A),
                   foregroundColor: const Color(0xFF2A2720),
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 ),
               ),
             ),
@@ -892,7 +892,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                 backgroundColor: Colors.white,
                 foregroundColor: const Color(0xFF2A2720),
                 elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
             ),
           ),
@@ -922,7 +922,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
           backgroundColor: Colors.white,
           foregroundColor: const Color(0xFF2A2720),
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
     );
@@ -936,7 +936,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.neumorphicDecoration(radius: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1066,7 +1066,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.neumorphicDecoration(radius: 12),
       child: const Column(
         children: [
           Icon(Icons.search_off_rounded, color: Color(0xFFA3B197), size: 44),

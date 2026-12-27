@@ -269,10 +269,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
+      backgroundColor: AppColors.background,
       appBar: _buildAppBar(),
       body: activeState.isLoading && booking == null
-          ? const ObCrewLoadingView(backgroundColor: Color(0xFFD0DDD4))
+          ? const ObCrewLoadingView(backgroundColor: AppColors.background)
           : booking != null && booking.isActive
               ? _buildActiveJobView(booking, isDriver)
               : _buildIdleView(bookingsState, isDriver),
@@ -380,15 +380,9 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
-        color: const Color(0xFFD5E24A),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.16),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        gradient: AppColors.primaryBannerGradient,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: AppColors.primaryCardShadow,
       ),
       child: Column(
         children: [
@@ -857,7 +851,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         gradient: AppColors.primaryBannerGradient,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: AppColors.primaryCardShadow,
       ),
       child: Row(
@@ -915,7 +909,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.claymorphicDecoration(radius: 12),
       child: Row(
         children: [
           Container(
@@ -1064,7 +1058,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             height: 52,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(color: const Color(0xFF2A2720), width: 1.2),
               boxShadow: [
                 BoxShadow(
@@ -1076,7 +1070,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(10),
                 onTap: leftOnTap,
                 child: Center(
                   child: Column(
@@ -1106,20 +1100,11 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         Expanded(
           child: Container(
             height: 52,
-            decoration: BoxDecoration(
-              color: const Color(0xFFD5E24A),
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(
-                    color: const Color(0xFF2A2720).withValues(alpha: 0.22),
-                    blurRadius: 12,
-                    offset: const Offset(0, 5)),
-              ],
-            ),
+            decoration: AppColors.skeuomorphicCtaDecoration(radius: 10),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(10),
                 onTap: rightOnTap,
                 child: Center(
                   child: Column(
@@ -1195,7 +1180,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           foregroundColor: const Color(0xFF2A2720),
           elevation: 4,
           shadowColor: const Color(0xFF2A2720).withValues(alpha: 0.35),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           padding: const EdgeInsets.symmetric(horizontal: 20),
         ),
       ),
@@ -1222,7 +1207,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         style: OutlinedButton.styleFrom(
           backgroundColor: Colors.white,
           side: const BorderSide(color: Color(0xFFD94B45), width: 1.2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
     );
@@ -1252,7 +1237,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         style: OutlinedButton.styleFrom(
           backgroundColor: Colors.white,
           side: const BorderSide(color: Color(0xFFD97706), width: 1.1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
     );

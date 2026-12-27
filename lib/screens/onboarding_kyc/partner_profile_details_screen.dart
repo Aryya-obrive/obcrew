@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../core/widgets/onboarding_kyc_header.dart';
 import '../../core/widgets/partner_icons.dart';
 import '../../domain/entities/partner_type.dart';
@@ -205,7 +206,7 @@ class _PartnerProfileDetailsScreenState
         : ['Ahmedabad', 'Surat', 'Vadodara', 'Mumbai', 'Pune', 'Delhi', 'Bengaluru'];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Stack(
           children: [
@@ -419,16 +420,16 @@ class _PartnerProfileDetailsScreenState
             Container(
               height: 56,
               alignment: Alignment.centerLeft,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: field.hasError
-                      ? const Color(0xFFE53935)
-                      : const Color(0xFFA3B197),
-                  width: 1.2,
-                ),
-              ),
+              decoration: field.hasError
+                  ? BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: const Color(0xFFE53935),
+                        width: 1.4,
+                      ),
+                    )
+                  : AppColors.tactileTileDecoration(radius: 10),
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: TextFormField(
                 controller: controller,
@@ -475,50 +476,33 @@ class _PartnerProfileDetailsScreenState
     );
   }
 
-  // Reusable Dropdown Field
+  // Reusable Anchored Glass Selector Field
   Widget _buildDropdownField({
     required String hint,
     required String? value,
     required List<String> items,
     required void Function(String?) onChanged,
   }) {
-    return Container(
+    return AnchoredGlassSelect<String>(
       height: 56,
-      alignment: Alignment.centerLeft,
-      decoration: AppColors.frostedDecoration(radius: 16),
       padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          isExpanded: true,
-          icon: const Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: Color(0xFF78857F),
-            size: 22,
-          ),
-          hint: Text(
-            hint,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: Color(0xFFA5C5BE),
-            ),
-          ),
-          style: const TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 14.5,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFF263431),
-          ),
-          onChanged: onChanged,
-          items: items.map((item) {
-            return DropdownMenuItem<String>(
-              value: item,
-              child: Text(item),
-            );
-          }).toList(),
-        ),
+      decoration: AppColors.tactileTileDecoration(radius: 10),
+      value: value,
+      hint: hint,
+      items: items,
+      labelBuilder: (item) => item,
+      onChanged: onChanged,
+      textStyle: const TextStyle(
+        fontFamily: 'HelveticaNeue',
+        fontSize: 14.5,
+        fontWeight: FontWeight.w500,
+        color: Color(0xFF263431),
+      ),
+      hintStyle: const TextStyle(
+        fontFamily: 'HelveticaNeue',
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        color: Color(0xFFA5C5BE),
       ),
     );
   }
@@ -528,14 +512,7 @@ class _PartnerProfileDetailsScreenState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0x38839D92),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: const Color(0xFFA3B197),
-          width: 1.0,
-        ),
-      ),
+      decoration: AppColors.claymorphicDecoration(radius: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -589,21 +566,11 @@ class _PartnerProfileDetailsScreenState
     return Container(
       width: double.infinity,
       height: 54,
-      decoration: BoxDecoration(
-        color: const Color(0xFFD5E24A),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.20),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: AppColors.skeuomorphicCtaDecoration(radius: 10),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(10),
           onTap: _isSubmitting ? null : _submit,
           child: Center(
             child: _isSubmitting

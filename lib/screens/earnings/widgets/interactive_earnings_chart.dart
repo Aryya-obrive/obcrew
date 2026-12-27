@@ -172,7 +172,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: const Color(0xFFD5E24A),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFF2A2720).withValues(alpha: 0.25)),
                   boxShadow: [
                     BoxShadow(
@@ -216,7 +216,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
           padding: const EdgeInsets.only(top: 10, bottom: 6, left: 4, right: 4),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: const Color(0x38839D92),
               width: 1.1,
@@ -274,7 +274,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                                       width: barWidth,
                                       height: chartHeight,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFD0DDD4),
+                                        color: const Color(0xFFE3ECE7),
                                         borderRadius: BorderRadius.circular(barWidth / 2),
                                       ),
                                     ),

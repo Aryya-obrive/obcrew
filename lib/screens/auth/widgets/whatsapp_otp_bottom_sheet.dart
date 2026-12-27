@@ -13,6 +13,7 @@ class WhatsAppOtpBottomSheet extends ConsumerStatefulWidget {
   final String role; // "DRIVER" or "MECHANIC"
   final bool startInSmsMode;
   final Future<void> Function(AuthUser user) onVerified;
+  final void Function(String message)? onRoleConflict;
 
   const WhatsAppOtpBottomSheet({
     super.key,
@@ -20,6 +21,7 @@ class WhatsAppOtpBottomSheet extends ConsumerStatefulWidget {
     required this.role,
     this.startInSmsMode = false,
     required this.onVerified,
+    this.onRoleConflict,
   });
 
   @override
@@ -264,9 +266,17 @@ class _WhatsAppOtpBottomSheetState
         }
       } else {
         final authState = ref.read(authNotifierProvider);
+        final err = authState.errorMessage ?? 'Invalid verification code.';
+        if ((err.contains('registered as a') ||
+                err.contains('different role')) &&
+            widget.onRoleConflict != null) {
+          Navigator.pop(context);
+          widget.onRoleConflict!(err);
+          return;
+        }
         setState(() {
           _isVerifying = false;
-          _errorMessage = authState.errorMessage ?? 'Invalid verification code.';
+          _errorMessage = err;
         });
       }
     } catch (e) {
@@ -494,7 +504,7 @@ class _WhatsAppOtpBottomSheetState
                   disabledBackgroundColor:
                       const Color(0xFFD5E24A).withValues(alpha: 0.45),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   elevation: 0,
                 ),

@@ -42,6 +42,7 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
   IncidentType _selectedType = IncidentType.safetyConcern;
   final TextEditingController _descController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey _typePickerKey = GlobalKey();
   bool _isSubmitting = false;
 
   @override
@@ -201,37 +202,74 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
             ),
             const SizedBox(height: 8),
 
-            // Type Dropdown Picker
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFA3B197)),
-                color: const Color(0xFFD0DDD4),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<IncidentType>(
-                  value: _selectedType,
-                  isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFF2A2720)),
-                  items: IncidentType.values.map((type) {
-                    return DropdownMenuItem<IncidentType>(
-                      value: type,
-                      child: Text(
-                        type.displayName,
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF263431),
-                        ),
+            // Type Picker (Anchored Liquid Glass Menu)
+            GestureDetector(
+              key: _typePickerKey,
+              onTap: () async {
+                final chosen = await showAnchoredGlassMenu<IncidentType>(
+                  context: context,
+                  anchorKey: _typePickerKey,
+                  width: 280,
+                  maxHeight: 240,
+                  builder: (menuCtx) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: IncidentType.values.map((type) {
+                        final isSel = type == _selectedType;
+                        return ListTile(
+                          dense: true,
+                          title: Text(
+                            type.displayName,
+                            style: TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 13,
+                              fontWeight: isSel ? FontWeight.w700 : FontWeight.w500,
+                              color: const Color(0xFF263431),
+                            ),
+                          ),
+                          trailing: isSel
+                              ? const Icon(
+                                  Icons.check_rounded,
+                                  size: 18,
+                                  color: Color(0xFF2A2720),
+                                )
+                              : null,
+                          onTap: () => Navigator.pop(menuCtx, type),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                );
+                if (chosen != null && mounted) {
+                  setState(() => _selectedType = chosen);
+                }
+              },
+              child: Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFA3B197)),
+                  color: Colors.white,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      _selectedType.displayName,
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF263431),
                       ),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedType = val);
-                  },
+                    ),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Color(0xFF2A2720),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -290,7 +328,7 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
                   backgroundColor: const Color(0xFFD94B45),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   elevation: 0,
                 ),

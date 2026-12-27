@@ -264,50 +264,19 @@ class _AddServiceModalState extends State<AddServiceModal> {
             // Discount
             _buildFieldLabel('Discount'),
             const SizedBox(height: 6),
-            Container(
+            AnchoredGlassSelect<double>(
               height: 48,
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<double>(
-                  value: _discountPercent,
-                  isExpanded: true,
-                  icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF78857F)),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 0.0,
-                      child: Text('0%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
-                    ),
-                    DropdownMenuItem(
-                      value: 5.0,
-                      child: Text('5%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
-                    ),
-                    DropdownMenuItem(
-                      value: 10.0,
-                      child: Text('10%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
-                    ),
-                    DropdownMenuItem(
-                      value: 15.0,
-                      child: Text('15%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
-                    ),
-                    DropdownMenuItem(
-                      value: 20.0,
-                      child: Text('20%', style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12)),
-                    ),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) {
-                      setState(() {
-                        _discountPercent = val;
-                      });
-                    }
-                  },
-                ),
-              ),
+              value: _discountPercent,
+              hint: '0%',
+              items: const [0.0, 5.0, 10.0, 15.0, 20.0],
+              labelBuilder: (d) => '${d.toInt()}%',
+              onChanged: (val) {
+                setState(() {
+                  _discountPercent = val;
+                });
+              },
+              textStyle: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
             ),
             const SizedBox(height: 22),
 

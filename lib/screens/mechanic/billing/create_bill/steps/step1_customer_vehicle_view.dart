@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../../core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../../../../core/widgets/obcrew_pressable.dart';
 import '../../../../../domain/entities/billing/customer_details.dart';
 import '../../../../../domain/entities/billing/vehicle_details.dart';
@@ -486,39 +487,23 @@ class _Step1CustomerVehicleViewState
     required List<String> items,
     required ValueChanged<String?> onChanged,
   }) {
-    return Container(
+    return AnchoredGlassSelect<String>(
       height: 48,
-      decoration: AppColors.frostedDecoration(radius: 14),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      alignment: Alignment.center,
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: value,
-          hint: Text(
-            hint,
-            style: const TextStyle(
-              fontFamily: 'HelveticaNeue',
-              fontSize: 11,
-              color: Color(0xFF78857F),
-            ),
-          ),
-          isExpanded: true,
-          icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF78857F)),
-          items: items.map((it) {
-            return DropdownMenuItem(
-              value: it,
-              child: Text(
-                it,
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 12,
-                  color: Color(0xFF263431),
-                ),
-              ),
-            );
-          }).toList(),
-          onChanged: onChanged,
-        ),
+      decoration: AppColors.tactileTileDecoration(radius: 10),
+      value: value,
+      hint: hint,
+      items: items,
+      labelBuilder: (it) => it,
+      onChanged: onChanged,
+      textStyle: const TextStyle(
+        fontFamily: 'HelveticaNeue',
+        fontSize: 12,
+        color: Color(0xFF263431),
+      ),
+      hintStyle: const TextStyle(
+        fontFamily: 'HelveticaNeue',
+        fontSize: 11,
+        color: Color(0xFF78857F),
       ),
     );
   }

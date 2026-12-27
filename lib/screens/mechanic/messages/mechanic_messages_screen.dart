@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/obcrew_pressable.dart';
+import '../../../core/widgets/utility_app_bar.dart';
 
 class MechanicMessagesScreen extends StatelessWidget {
   const MechanicMessagesScreen({super.key});
@@ -8,22 +9,10 @@ class MechanicMessagesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Messages',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 19,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFF263431),
-            letterSpacing: 0.3,
-          ),
-        ),
+      backgroundColor: AppColors.background,
+      appBar: const UtilityAppBar(
+        title: 'Messages',
+        showBackButton: false,
       ),
       body: ListView(
         physics: const BouncingScrollPhysics(),

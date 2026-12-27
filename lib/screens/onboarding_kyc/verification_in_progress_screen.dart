@@ -317,7 +317,7 @@ class _VerificationInProgressScreenState
     return PopScope(
       canPop: false,
       child: Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: Stack(
           children: [
@@ -802,7 +802,7 @@ class _VerificationInProgressScreenState
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0x38839D92),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFA3B197), width: 1.0),
       ),
       child: Row(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../providers/dashboard_provider.dart';
 import '../../providers/duty_provider.dart';
 import '../../providers/earnings_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/socket_provider.dart';
 import '../help/help_center_screen.dart';
 import '../incentives/incentives_screen.dart';
 import '../notifications/notifications_screen.dart';
@@ -72,7 +74,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       );
       if (!ready || !mounted) return;
     }
-    await ref.read(dutyStateProvider.notifier).toggleDutyStatus();
+    final ok = await ref.read(dutyStateProvider.notifier).toggleDutyStatus();
+    if (ok && !isCurrentlyOnline && mounted) {
+      unawaited(
+        ref
+            .read(crewSocketCoordinatorProvider.notifier)
+            .syncPushNotifications(requestPermissions: true),
+      );
+    }
   }
 
   String _getGreeting() {
@@ -270,15 +279,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppColors.primarySoftBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.primary,
-          width: 1.4,
-        ),
-        boxShadow: AppColors.subtleCardShadow,
-      ),
+      decoration: AppColors.claymorphicDecoration(radius: 12),
       child: Row(
         children: [
           Container(
@@ -509,7 +510,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
             decoration: BoxDecoration(
               color: isOnline ? const Color(0xFFD5E24A) : Colors.white,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: isOnline
                     ? const Color(0xFF2A2720)
@@ -562,7 +563,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF2A2720).withValues(alpha: 0.16),
@@ -572,7 +573,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         child: Stack(
           children: [
             // 1. Background Banner Image covering the entire card
@@ -829,7 +830,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         gradient: AppColors.primaryBannerGradient,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: AppColors.primaryCardShadow,
       ),
       child: Row(
@@ -1001,28 +1002,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.72),
-            const Color(0xFFEAF2EF).withValues(alpha: 0.86),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.84),
-          width: 1.1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF263431).withValues(alpha: 0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: AppColors.claymorphicDecoration(radius: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -1224,28 +1204,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.72),
-            const Color(0xFFEAF2EF).withValues(alpha: 0.86),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.84),
-          width: 1.1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF263431).withValues(alpha: 0.06),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
+      decoration: AppColors.tactileTileDecoration(radius: 10),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1337,28 +1296,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildGoOnlineHeroBanner(bool isOnline) {
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.76),
-            const Color(0xFFEAF2EF).withValues(alpha: 0.88),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.84),
-          width: 1.1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF263431).withValues(alpha: 0.06),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      decoration: AppColors.neumorphicDecoration(radius: 12),
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1410,28 +1348,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           const SizedBox(height: 16),
 
-          // Primary "Go Online" Full-Width Pill Button (Dispatches live online status)
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: _handleDutyToggle,
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    isOnline ? const Color(0xFF101817) : const Color(0xFFD5E24A),
-                foregroundColor:
-                    isOnline ? Colors.white : const Color(0xFF2A2720),
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-              ),
+          // Primary "Go Online" Full-Width Button (Dispatches live online status)
+          ObcrewPressable(
+            onTap: _handleDutyToggle,
+            child: Container(
+              width: double.infinity,
+              height: 48,
+              decoration: isOnline
+                  ? BoxDecoration(
+                      color: const Color(0xFF101817),
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: AppColors.primaryCardShadow,
+                    )
+                  : AppColors.skeuomorphicCtaDecoration(radius: 10),
+              alignment: Alignment.center,
               child: Text(
                 isOnline ? 'Go Offline' : 'Go Online',
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'HelveticaNeue',
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
+                  color: isOnline ? Colors.white : AppColors.brandContrast,
                   letterSpacing: 0.4,
                 ),
               ),
@@ -1557,7 +1494,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Container(
         width: 88,
         height: 88,
-        decoration: AppColors.frostedDecoration(radius: 20),
+        decoration: AppColors.tactileTileDecoration(radius: 10),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Column(
@@ -1601,26 +1538,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           (Match m) => '${m[1]},',
         );
 
-    return InkWell(
+    return ObcrewPressable(
       onTap: () {
         Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const ReferAndEarnScreen()),
         );
       },
-      borderRadius: BorderRadius.circular(18),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: AppColors.cardBorder,
-            width: 1.2,
-          ),
-          boxShadow: AppColors.subtleCardShadow,
-        ),
+        decoration: AppColors.claymorphicDecoration(radius: 12),
         child: Row(
           children: [
             // Circular People Icon

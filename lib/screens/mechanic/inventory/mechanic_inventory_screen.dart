@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/utility_app_bar.dart';
 import '../../../providers/mechanic_services_provider.dart';
 import '../common/mechanic_support_sheet.dart';
 import 'widgets/inventory_part_card.dart';
@@ -32,43 +33,17 @@ class _MechanicInventoryScreenState
     final hasSelection = selectedCount > 0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFD0DDD4),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF2A2720),
-            size: 20,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Inventory Request',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
-          ),
-        ),
-        centerTitle: true,
+      backgroundColor: AppColors.background,
+      appBar: UtilityAppBar(
+        title: 'Inventory Request',
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.support_agent_rounded,
-              color: Color(0xFF2A2720),
-              size: 24,
-            ),
-            onPressed: () => showMechanicSupportSheet(
+          NeumorphicCircleButton(
+            icon: Icons.support_agent_rounded,
+            onTap: () => showMechanicSupportSheet(
               context,
               title: 'Inventory Support Desk',
             ),
           ),
-          const SizedBox(width: 4),
         ],
       ),
       body: SafeArea(
@@ -399,7 +374,7 @@ class _MechanicInventoryScreenState
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFD0DDD4),
+                color: AppColors.secondarySurface,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: const Color(0x38839D92)),
               ),

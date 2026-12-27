@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
@@ -112,36 +111,20 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
           margin: const EdgeInsets.symmetric(horizontal: 18),
           constraints: const BoxConstraints(maxWidth: 420),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(15),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.22),
-                blurRadius: 28,
-                offset: const Offset(0, 12),
+                color: AppColors.primary.withValues(alpha: 0.16),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(26),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(26),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.90),
-                      const Color(0xFFEAF2EF).withValues(alpha: 0.84),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.92),
-                    width: 1.3,
-                  ),
-                ),
-                child: Column(
+            borderRadius: BorderRadius.circular(15),
+            child: Container(
+              decoration: AppColors.popupCardDecoration(radius: 15),
+              child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // ── Animated Gradient Header ─────────────────────────────────
@@ -241,11 +224,12 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                       child: LinearProgressIndicator(
                         value: progress,
                         minHeight: 4,
-                        backgroundColor: Colors.white.withValues(alpha: 0.22),
+                        backgroundColor:
+                            const Color(0xFF2A2720).withValues(alpha: 0.16),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           _secondsLeft <= 10
-                              ? const Color(0xFFFCA5A5)
-                              : Colors.white,
+                              ? const Color(0xFFD94B45)
+                              : const Color(0xFF2A2720),
                         ),
                       ),
                     ),
@@ -359,11 +343,12 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                          backgroundColor: Colors.white,
+                          foregroundColor: const Color(0xFF2A2720),
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           side: const BorderSide(
-                            color: AppColors.primary,
-                            width: 1.2,
+                            color: Color(0xFF2A2720),
+                            width: 1.4,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -381,12 +366,13 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                             child: OutlinedButton(
                               onPressed: _isAccepting ? null : _handleDecline,
                               style: OutlinedButton.styleFrom(
+                                backgroundColor: const Color(0xFFFEF2F2),
                                 foregroundColor: const Color(0xFFD94B45),
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 8),
                                 side: const BorderSide(
-                                  color: Color(0xFFFCA5A5),
-                                  width: 1.2,
+                                  color: Color(0xFFD94B45),
+                                  width: 1.5,
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
@@ -400,7 +386,7 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                                   style: TextStyle(
                                     fontFamily: 'HelveticaNeue',
                                     fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -417,8 +403,16 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.brandLime,
                                 foregroundColor: AppColors.brandTeal,
+                                elevation: 2,
+                                shadowColor:
+                                    AppColors.brandTeal.withValues(alpha: 0.25),
                                 padding:
                                     const EdgeInsets.symmetric(horizontal: 10),
+                                side: BorderSide(
+                                  color: AppColors.brandTeal
+                                      .withValues(alpha: 0.20),
+                                  width: 1.0,
+                                ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(14),
                                 ),
@@ -455,7 +449,6 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
                 ),
               ),
             ],
-          ),
           ),
           ),
           ),
@@ -557,7 +550,7 @@ class _MetricTile extends StatelessWidget {
               fontFamily: 'HelveticaNeue',
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              color: AppColors.textPrimary,
             ),
           ),
         ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/theme/app_colors.dart';
 import '../auth/login_screen.dart';
 
 class OnboardingSlideData {
@@ -100,7 +101,7 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          color: const Color(0xFFD0DDD4),
+          color: AppColors.background,
           child: SafeArea(
             child: Column(
               children: [
@@ -257,36 +258,26 @@ class _AppOnboardingScreenState extends State<AppOnboardingScreen> {
     );
   }
 
-  // Button for Screen 3: "Get Started" Pill Button
+  // Button for Screen 3: "Get Started" CTA Button
   Widget _buildGetStartedButton() {
     return Container(
       width: double.infinity,
-      height: 56,
-      decoration: BoxDecoration(
-        color: const Color(0xFF2A2720),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2A2720).withValues(alpha: 0.24),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+      height: 54,
+      decoration: AppColors.skeuomorphicCtaDecoration(radius: 10),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(10),
           onTap: _navigateToNext,
           child: const Center(
             child: Text(
               'Get Started',
               style: TextStyle(
                 fontFamily: 'HelveticaNeue',
-                fontSize: 18,
+                fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
-                letterSpacing: 0.8,
+                color: AppColors.brandContrast,
+                letterSpacing: 0.6,
               ),
             ),
           ),

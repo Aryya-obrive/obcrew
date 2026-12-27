@@ -43,7 +43,7 @@ class ProfileTabScreen extends ConsumerStatefulWidget {
 
 class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
   Future<void> _openBankDetailsSheet(PartnerProfile profile) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showLiquidGlassBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -598,7 +598,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Text(
           'Confirm Logout',
           style: TextStyle(
@@ -811,7 +811,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: AppColors.primaryBannerGradient,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: AppColors.primaryCardShadow,
       ),
       child: Row(
@@ -1032,7 +1032,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.neumorphicDecoration(radius: 12),
       child: Row(
         children: [
           // 1. Wallet Balance
@@ -1249,7 +1249,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
   // ── 3. Settings & Verification Menu List ──────────────────────────────────
   Widget _buildSettingsMenuList(PartnerProfile profile) {
     return Container(
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.claymorphicDecoration(radius: 12),
       child: Column(
         children: [
           // 1. Personal Information
@@ -1616,7 +1616,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
         onPressed: _showLogoutDialog,
         style: OutlinedButton.styleFrom(
           side: const BorderSide(color: Color(0xFFD94B45), width: 1.2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           backgroundColor: Colors.white,
         ),
         child: const Text(

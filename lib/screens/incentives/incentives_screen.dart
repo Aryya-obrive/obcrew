@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/obcrew_loading_view.dart';
+import '../../core/widgets/utility_app_bar.dart';
 import '../../domain/entities/incentive_models.dart';
 import '../../providers/incentive_provider.dart';
 import 'widgets/incentive_card.dart';
@@ -18,38 +19,13 @@ class IncentivesScreen extends ConsumerWidget {
     final selectedTab = ref.watch(incentiveSelectedTabProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldCanvas,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF263431),
-            size: 20,
-          ),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        centerTitle: true,
-        title: const Text(
-          'Incentives',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-            letterSpacing: 0.5,
-          ),
-        ),
+      backgroundColor: AppColors.background,
+      appBar: UtilityAppBar(
+        title: 'Incentives',
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.card_giftcard_rounded,
-              color: Color(0xFF2A2720),
-              size: 24,
-            ),
-            onPressed: () {
+          NeumorphicCircleButton(
+            icon: Icons.card_giftcard_rounded,
+            onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: const Text('All active incentives are synced with weekly payout.'),
@@ -62,7 +38,6 @@ class IncentivesScreen extends ConsumerWidget {
               );
             },
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: RefreshIndicator(
@@ -250,12 +225,12 @@ class IncentivesScreen extends ConsumerWidget {
       onTap: () {
         ref.read(incentiveSelectedTabProvider.notifier).selectTab(tab);
       },
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF2A2720) : Colors.transparent,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: const Color(0xFF2A2720),
             width: 1.2,

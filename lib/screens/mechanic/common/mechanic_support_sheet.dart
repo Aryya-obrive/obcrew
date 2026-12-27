@@ -84,7 +84,7 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD0DDD4),
+                  color: const Color(0xFFE3ECE7),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0x38839D92)),
                 ),

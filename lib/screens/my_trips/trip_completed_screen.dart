@@ -259,7 +259,7 @@ class TripCompletedScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.neumorphicDecoration(radius: 12),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final mapBoxSize = (constraints.maxWidth * 0.21).clamp(58.0, 78.0);
@@ -606,7 +606,7 @@ class TripCompletedScreen extends ConsumerWidget {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-          decoration: AppColors.frostedDecoration(radius: 20),
+          decoration: AppColors.neumorphicDecoration(radius: 12),
           child: Row(
             children: [
               if (_isMechanic) ...[
@@ -714,7 +714,7 @@ class TripCompletedScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.neumorphicDecoration(radius: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -828,15 +828,11 @@ class TripCompletedScreen extends ConsumerWidget {
           customerName: details.customerName,
         );
       },
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0x38839D92),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFA3B197), width: 1.1),
-        ),
+        decoration: AppColors.claymorphicDecoration(radius: 12),
         child: Row(
           children: [
             Container(
@@ -987,7 +983,7 @@ class TripCompletedScreen extends ConsumerWidget {
       child: Container(
         width: 72,
         height: 72,
-        decoration: AppColors.frostedDecoration(radius: 18),
+        decoration: AppColors.neumorphicDecoration(radius: 12),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
