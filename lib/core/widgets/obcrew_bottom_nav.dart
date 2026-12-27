@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../domain/entities/partner_type.dart';
+import '../theme/app_colors.dart';
 import 'liquid_glass_bottom_sheet.dart';
 
 /// Bottom scroll clearance for tab bodies inside [MainShellScreen] so the
@@ -26,9 +27,6 @@ class ObcrewBottomNav extends StatelessWidget {
     this.partnerType = PartnerType.driver,
   });
 
-  static const Color _selectedColor = Color(0xFF2A2720);
-  static const Color _selectedPillColor = Color(0xFFD5E24A);
-  static const Color _unselectedColor = Color(0xFF78857F);
   static const Duration _animDuration = Duration(milliseconds: 280);
 
   @override
@@ -46,59 +44,63 @@ class ObcrewBottomNav extends StatelessWidget {
           builder: (context, morph, child) {
             final t = morph.clamp(0.0, 1.0);
             final navOpacity = (1.0 - t * 3.5).clamp(0.0, 1.0);
-            return IgnorePointer(
-              ignoring: t > 0.05,
-              child: Opacity(
-                opacity: navOpacity,
-                child: Container(
-                      height: 64,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF263431)
-                                .withValues(alpha: 0.04 * (1.0 - t)),
-                            blurRadius: 16,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 5,
+            // IMPORTANT: Do NOT wrap the navbar in RepaintBoundary or an
+            // active Opacity saveLayer when t == 0, otherwise
+            // _RenderBlendMask's BlendMode.difference blends against a
+            // transparent offscreen layer instead of the scrolling body below.
+            final bar = SizedBox(
+              height: 64,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.textPrimary.withValues(alpha: 0.04),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Layer 1: Transparent blurred glass shell
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Colors.white.withValues(alpha: 0.05),
+                                Colors.transparent,
+                                Colors.white.withValues(alpha: 0.06),
+                              ],
                             ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                stops: const [0.0, 0.5, 1.0],
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.05),
-                                  Colors.transparent,
-                                  Colors.white.withValues(alpha: 0.06),
-                                ],
-                              ),
-                              border: Border.all(
-                                color: Color.lerp(
-                                  Colors.white.withValues(alpha: 0.65),
-                                  _selectedPillColor.withValues(alpha: 0.82),
-                                  t,
-                                )!,
-                                width: 1.1,
-                              ),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.65),
+                              width: 1.1,
                             ),
-                            child: child,
                           ),
                         ),
                       ),
                     ),
+                    // Layer 2: Sliding lime pill + reactive BlendMode.difference tabs
+                    if (child != null) child,
+                  ],
+                ),
               ),
+            );
+
+            return IgnorePointer(
+              ignoring: t > 0.05,
+              child: navOpacity < 1.0
+                  ? Opacity(opacity: navOpacity, child: bar)
+                  : bar,
             );
           },
           child: LayoutBuilder(
@@ -111,28 +113,28 @@ class ObcrewBottomNav extends StatelessWidget {
                   AnimatedPositioned(
                     duration: _animDuration,
                     curve: Curves.easeOutCubic,
-                    left: slotWidth * safeIndex + 3,
-                    top: 0,
-                    bottom: 0,
-                    width: slotWidth - 6,
+                    top: 6,
+                    bottom: 6,
+                    left: safeIndex * slotWidth + 4,
+                    width: slotWidth - 8,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            _selectedPillColor.withValues(alpha: 0.96),
-                            _selectedPillColor.withValues(alpha: 0.82),
+                            AppColors.brandPrimary.withValues(alpha: 0.96),
+                            AppColors.brandPrimary.withValues(alpha: 0.82),
                           ],
                         ),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.55),
+                          color: Colors.white.withValues(alpha: 0.65),
                           width: 1.0,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: _selectedColor.withValues(alpha: 0.10),
+                            color: AppColors.brandPrimary.withValues(alpha: 0.25),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -228,7 +230,7 @@ class ObcrewBottomNav extends StatelessWidget {
     required IconData activeIcon,
     required bool isSelected,
   }) {
-    final color = isSelected ? _selectedColor : _unselectedColor;
+    final itemColor = isSelected ? AppColors.brandContrast : Colors.black;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -236,40 +238,42 @@ class ObcrewBottomNav extends StatelessWidget {
         HapticFeedback.selectionClick();
         onTap(index);
       },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AnimatedScale(
-            scale: isSelected ? 1.08 : 1.0,
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutBack,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Icon(
-                isSelected ? activeIcon : icon,
-                key: ValueKey('${index}_$isSelected'),
-                color: color,
-                size: 23,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedScale(
+              scale: isSelected ? 1.08 : 1.0,
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutBack,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: Icon(
+                  isSelected ? activeIcon : icon,
+                  key: ValueKey('${index}_$isSelected'),
+                  color: itemColor,
+                  size: 22,
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut,
-              style: TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 10.5,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: color,
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOut,
+                style: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 10,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                  color: itemColor,
+                ),
+                child: Text(label, maxLines: 1),
               ),
-              child: Text(label, maxLines: 1),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
