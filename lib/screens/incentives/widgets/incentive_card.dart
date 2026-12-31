@@ -14,7 +14,7 @@ class IncentiveCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.frostedDecoration(radius: 12),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Column(
         children: [

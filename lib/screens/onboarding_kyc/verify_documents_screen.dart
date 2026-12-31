@@ -549,7 +549,7 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: AppColors.frostedDecoration(
-        radius: 18,
+        radius: 12,
         selected: isUploaded,
         borderColor: isRejected
             ? const Color(0xFFD94B45)
@@ -562,17 +562,14 @@ class _VerifyDocumentsScreenState extends ConsumerState<VerifyDocumentsScreen> {
       ),
       child: Row(
         children: [
-          // Circular Icon Badge
+          // Circular Icon Badge (borderless flat)
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(
+            decoration: AppColors.flatIconBadgeDecoration(
               color: isRejected || doc.uploadError != null
                   ? const Color(0xFFFEF2F2)
-                  : (isUploaded
-                        ? const Color(0x38839D92)
-                        : const Color(0xFFF2F9F6)),
-              shape: BoxShape.circle,
+                  : AppColors.formCard,
             ),
             child: Icon(
               isRejected || doc.uploadError != null

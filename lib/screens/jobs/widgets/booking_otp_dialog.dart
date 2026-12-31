@@ -156,13 +156,13 @@ class _BookingOtpDialogState extends State<_BookingOtpDialog> {
                     height: boxSize + 4,
                     margin: const EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F6F5),
-                      borderRadius: BorderRadius.circular(14),
+                      color: AppColors.formCard,
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: _focusNodes[i].hasFocus
-                            ? const Color(0xFF2A2720)
-                            : const Color(0xFF839D92),
-                        width: _focusNodes[i].hasFocus ? 2.0 : 1.4,
+                            ? AppColors.brandContrast
+                            : AppColors.formBorder,
+                        width: _focusNodes[i].hasFocus ? 1.8 : 1.0,
                       ),
                     ),
                     child: KeyboardListener(

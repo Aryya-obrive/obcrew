@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../../../domain/entities/mechanic/mechanic_service_item.dart';
 
@@ -104,18 +105,15 @@ void showServiceTrackModal(BuildContext context, MechanicServiceItem service) {
               // Vehicle & Estimate Info Box
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE3ECE7),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0x38839D92)),
-                ),
+                decoration: AppColors.formCardDecoration(radius: 12),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: const Color(0x38839D92),
-                        borderRadius: BorderRadius.circular(10),
+                      decoration: AppColors.flatIconBadgeDecoration(
+                        isCircle: false,
+                        radius: 10,
+                        color: Colors.white,
                       ),
                       child: const Icon(
                         Icons.directions_car_rounded,

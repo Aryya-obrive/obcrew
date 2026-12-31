@@ -208,16 +208,13 @@ class ReferAndEarnScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Row(
         children: [
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: Color(0x38839D92),
-            ),
+            decoration: AppColors.flatIconBadgeDecoration(),
             child: const Icon(
               Icons.groups_rounded,
               color: Color(0xFF2A2720),
@@ -308,7 +305,7 @@ class ReferAndEarnScreen extends ConsumerWidget {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
-          decoration: AppColors.frostedDecoration(radius: 20),
+          decoration: AppColors.frostedDecoration(radius: 12),
           child: Column(
             children: [
               _buildStepItem(
@@ -711,15 +708,12 @@ class ReferAndEarnScreen extends ConsumerWidget {
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: AppColors.frostedDecoration(radius: 18),
+        decoration: AppColors.frostedDecoration(radius: 12),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0x38839D92),
-              ),
+              decoration: AppColors.flatIconBadgeDecoration(),
               child: const Icon(
                 Icons.support_agent_rounded,
                 color: Color(0xFF2A2720),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/service_area_models.dart';
 
 class CitySelectorBottomSheet extends StatelessWidget {
@@ -62,28 +63,18 @@ class CitySelectorBottomSheet extends StatelessWidget {
             final isSelected = city.id == currentCity?.id;
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
-              decoration: BoxDecoration(
-                color: isSelected ? const Color(0x38839D92) : const Color(0xFFE3ECE7),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: isSelected
-                      ? const Color(0xFF2A2720)
-                      : const Color(0xFFA3B197),
-                  width: isSelected ? 1.4 : 1.0,
-                ),
-              ),
+              decoration: isSelected
+                  ? AppColors.neumorphicDecoration(radius: 12, selected: true)
+                  : AppColors.formCardDecoration(radius: 12),
               child: ListTile(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 leading: Container(
                   width: 36,
                   height: 36,
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? const Color(0xFF2A2720)
-                        : const Color(0x38839D92),
-                    shape: BoxShape.circle,
+                  decoration: AppColors.flatIconBadgeDecoration(
+                    color: isSelected ? AppColors.brandContrast : Colors.white,
                   ),
                   child: Icon(
                     Icons.location_on_rounded,

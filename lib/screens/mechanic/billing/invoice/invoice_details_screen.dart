@@ -440,7 +440,7 @@ class InvoiceDetailsScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: child,
     );
   }

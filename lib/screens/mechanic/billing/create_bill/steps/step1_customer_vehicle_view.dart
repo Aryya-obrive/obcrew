@@ -111,7 +111,7 @@ class _Step1CustomerVehicleViewState
               Expanded(
                 child: Container(
                   height: 48,
-                  decoration: AppColors.frostedDecoration(radius: 14),
+                  decoration: AppColors.formCardDecoration(radius: 10),
                   child: TextField(
                     controller: _searchController,
                     style: const TextStyle(
@@ -141,7 +141,7 @@ class _Step1CustomerVehicleViewState
               Container(
                 width: 48,
                 height: 48,
-                decoration: AppColors.frostedDecoration(radius: 14),
+                decoration: AppColors.neumorphicDecoration(radius: 10),
                 child: IconButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -166,7 +166,7 @@ class _Step1CustomerVehicleViewState
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: AppColors.frostedDecoration(
-              radius: 18,
+              radius: 12,
               selected: true,
             ),
             child: Row(
@@ -174,9 +174,8 @@ class _Step1CustomerVehicleViewState
                 Container(
                   width: 42,
                   height: 42,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF2A2720),
-                    shape: BoxShape.circle,
+                  decoration: AppColors.flatIconBadgeDecoration(
+                    color: AppColors.brandContrast,
                   ),
                   child: const Icon(
                     Icons.emoji_events_rounded,
@@ -214,7 +213,7 @@ class _Step1CustomerVehicleViewState
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
                     color: const Color(0xFF2A2720),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Text(
                     'Select',

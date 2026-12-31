@@ -510,7 +510,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Color(0xFF2A2720)),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                         ),
@@ -544,7 +544,7 @@ class _EarningsTabScreenState extends ConsumerState<EarningsTabScreen> {
                             foregroundColor: const Color(0xFF2A2720),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(22),
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
                         ),

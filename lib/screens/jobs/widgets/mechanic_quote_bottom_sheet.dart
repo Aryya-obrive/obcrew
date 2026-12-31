@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../domain/entities/booking_models.dart';
@@ -385,30 +386,22 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                   const SizedBox(height: 12),
 
                   // Notes TextField
-                  TextField(
-                    controller: _notesController,
-                    style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5),
-                    decoration: InputDecoration(
-                      hintText: 'Notes for customer (e.g. OEM parts with 6-month warranty)...',
-                      hintStyle: const TextStyle(
-                        fontFamily: 'HelveticaNeue',
-                        fontSize: 10.5,
-                        color: Color(0xFF78857F),
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFFE3ECE7),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFA3B197)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFA3B197)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.2),
+                  Container(
+                    decoration: AppColors.formCardDecoration(radius: 10),
+                    child: TextField(
+                      controller: _notesController,
+                      style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11.5),
+                      decoration: const InputDecoration(
+                        hintText: 'Notes for customer (e.g. OEM parts with 6-month warranty)...',
+                        hintStyle: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 10.5,
+                          color: Color(0xFF78857F),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
                       ),
                     ),
                   ),
@@ -422,11 +415,7 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
           // Pinned Bottom Section: Cost Breakdown Card
           Container(
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F9F6),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFCCEADE)),
-            ),
+            decoration: AppColors.formCardDecoration(radius: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -752,14 +741,11 @@ class _MechanicQuoteSheetState extends ConsumerState<_MechanicQuoteSheet> {
                     width: 78,
                     height: 28,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE3ECE7),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: hasPriceError
-                            ? const Color(0xFFD94B45)
-                            : (item.unitPrice > 0 ? const Color(0xFFB4E3DA) : const Color(0xFFA3B197)),
-                      ),
+                    decoration: AppColors.formCardDecoration(
+                      radius: 8,
+                      borderColor: hasPriceError
+                          ? AppColors.error
+                          : AppColors.formBorder,
                     ),
                     child: TextField(
                       controller: item.priceController,

@@ -29,7 +29,7 @@ class IncentiveLeaderboardTab extends StatelessWidget {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-        decoration: AppColors.frostedDecoration(radius: 20),
+        decoration: AppColors.frostedDecoration(radius: 12),
         child: const Column(
           children: [
             Icon(

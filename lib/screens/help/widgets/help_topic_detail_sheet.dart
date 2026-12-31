@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../../../domain/entities/help/help_topic.dart';
 import 'contact_support_modal.dart';
@@ -108,11 +109,7 @@ void showHelpTopicDetailSheet(BuildContext context, HelpTopic topic) {
                   itemBuilder: (context, index) {
                     final faq = topic.faqs[index];
                     return Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE3ECE7),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0x38839D92)),
-                      ),
+                      decoration: AppColors.formCardDecoration(radius: 12),
                       child: Theme(
                         data: Theme.of(context).copyWith(
                           dividerColor: Colors.transparent,

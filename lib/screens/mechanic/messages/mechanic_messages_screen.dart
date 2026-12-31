@@ -68,12 +68,12 @@ class MechanicMessagesScreen extends StatelessWidget {
     return ObcrewPressable(
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
-        decoration: AppColors.frostedDecoration(radius: 18),
+        decoration: AppColors.frostedDecoration(radius: 12),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
         child: ListTile(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           leading: Stack(
           children: [
             CircleAvatar(

@@ -75,7 +75,7 @@ class IncentivesScreen extends ConsumerWidget {
                       horizontal: 20,
                       vertical: 28,
                     ),
-                    decoration: AppColors.frostedDecoration(radius: 20),
+                    decoration: AppColors.frostedDecoration(radius: 12),
                     child: const Column(
                       children: [
                         Icon(

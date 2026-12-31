@@ -160,7 +160,7 @@ class _ServiceRequirementScreenState
 
               // Text Area
               Container(
-                decoration: AppColors.frostedDecoration(radius: 16),
+                decoration: AppColors.formCardDecoration(radius: 10),
                 child: TextField(
                   controller: _notesController,
                   maxLines: 4,

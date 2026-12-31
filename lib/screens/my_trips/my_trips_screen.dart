@@ -790,16 +790,15 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
     return Container(
       width: width,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Column(
         children: [
           // 3D Isometric Cube badge
           Container(
             width: 34,
             height: 34,
-            decoration: BoxDecoration(
-              color: isCancelled ? const Color(0xFFFEE2E2) : const Color(0x38839D92),
-              shape: BoxShape.circle,
+            decoration: AppColors.flatIconBadgeDecoration(
+              color: isCancelled ? const Color(0xFFFEE2E2) : AppColors.formCard,
             ),
             child: Center(
               child: CustomPaint(
@@ -942,16 +941,13 @@ class _MyTripsScreenState extends ConsumerState<MyTripsScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Row(
         children: [
           Container(
             width: 38,
             height: 38,
-            decoration: const BoxDecoration(
-              color: Color(0x38839D92),
-              shape: BoxShape.circle,
-            ),
+            decoration: AppColors.flatIconBadgeDecoration(),
             child: const Icon(
               Icons.headset_mic_outlined,
               color: Color(0xFF2A2720),

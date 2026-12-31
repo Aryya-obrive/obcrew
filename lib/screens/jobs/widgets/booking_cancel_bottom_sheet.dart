@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 
 /// Shows an interactive bottom sheet for cancelling an unstarted booking.
@@ -191,25 +192,22 @@ class _BookingCancelSheetState extends State<_BookingCancelSheet> {
           // Custom Reason Input if "Other reason" is selected
           if (_selectedReason == 'Other reason') ...[
             const SizedBox(height: 6),
-            TextField(
-              controller: _customReasonController,
-              autofocus: true,
-              maxLines: 2,
-              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
-              decoration: InputDecoration(
-                hintText: 'Please specify the exact reason...',
-                hintStyle:
-                    const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFA3B197)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      const BorderSide(color: Color(0xFFD94B45), width: 1.5),
+            Container(
+              decoration: AppColors.formCardDecoration(radius: 10),
+              child: TextField(
+                controller: _customReasonController,
+                autofocus: true,
+                maxLines: 2,
+                style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
+                decoration: const InputDecoration(
+                  hintText: 'Please specify the exact reason...',
+                  hintStyle:
+                      TextStyle(fontFamily: 'HelveticaNeue', fontSize: 11),
+                  contentPadding:
+                      EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                 ),
               ),
             ),

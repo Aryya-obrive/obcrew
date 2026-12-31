@@ -69,7 +69,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF2A2720).withValues(alpha: 0.15),
@@ -79,7 +79,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         child: AspectRatio(
           aspectRatio: 1448 / 520,
           child: Stack(
@@ -245,7 +245,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -254,9 +254,9 @@ class MechanicHistoryScreen extends ConsumerWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0x38839D92),
-                  borderRadius: BorderRadius.circular(10),
+                decoration: AppColors.flatIconBadgeDecoration(
+                  isCircle: false,
+                  radius: 10,
                 ),
                 child: Icon(
                   record.vehicleIcon,
@@ -503,7 +503,7 @@ class MechanicHistoryScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Column(
         children: const [
           Icon(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -433,22 +434,22 @@ class _BankDetailsBottomSheetState
       hintStyle: const TextStyle(
         fontFamily: 'HelveticaNeue',
         fontSize: 12.5,
-        color: Color(0xFFB0C4BF),
+        color: AppColors.textSecondary,
       ),
       filled: true,
-      fillColor: const Color(0xFFF8FCFA),
+      fillColor: AppColors.formCard,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFA3B197)),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.formBorder, width: 1.0),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFA3B197)),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.formBorder, width: 1.0),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.8),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.brandContrast, width: 1.5),
       ),
     );
   }

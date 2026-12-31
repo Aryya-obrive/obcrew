@@ -1208,14 +1208,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Circular Icon
+          // Circular Icon (borderless flat badge)
           Container(
             width: 30,
             height: 30,
-            decoration: const BoxDecoration(
-              color: Color(0x38839D92),
-              shape: BoxShape.circle,
-            ),
+            decoration: AppColors.flatIconBadgeDecoration(),
             child: Icon(
               icon,
               size: 15,
@@ -1551,14 +1548,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         decoration: AppColors.claymorphicDecoration(radius: 12),
         child: Row(
           children: [
-            // Circular People Icon
+            // Circular People Icon (borderless flat badge)
             Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(
-                color: AppColors.primarySoftBg,
-                shape: BoxShape.circle,
-              ),
+              decoration: AppColors.flatIconBadgeDecoration(),
               child: const Icon(
                 Icons.groups_rounded,
                 color: Color(0xFF2A2720),

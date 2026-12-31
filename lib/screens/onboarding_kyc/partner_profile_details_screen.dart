@@ -421,15 +421,12 @@ class _PartnerProfileDetailsScreenState
               height: 56,
               alignment: Alignment.centerLeft,
               decoration: field.hasError
-                  ? BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: const Color(0xFFE53935),
-                        width: 1.4,
-                      ),
+                  ? AppColors.formCardDecoration(
+                      radius: 10,
+                      borderColor: AppColors.error,
+                      borderWidth: 1.4,
                     )
-                  : AppColors.tactileTileDecoration(radius: 10),
+                  : AppColors.formCardDecoration(radius: 10),
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: TextFormField(
                 controller: controller,
@@ -486,7 +483,7 @@ class _PartnerProfileDetailsScreenState
     return AnchoredGlassSelect<String>(
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: AppColors.tactileTileDecoration(radius: 10),
+      decoration: AppColors.formCardDecoration(radius: 10),
       value: value,
       hint: hint,
       items: items,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../domain/entities/booking_models.dart';
@@ -286,33 +287,32 @@ class _ReportIncidentSheetState extends ConsumerState<_ReportIncidentSheet> {
             ),
             const SizedBox(height: 8),
 
-            TextFormField(
-              controller: _descController,
-              maxLines: 4,
-              validator: (val) {
-                if (val == null || val.trim().length < 10) {
-                  return 'Please provide a description (min 10 characters).';
-                }
-                return null;
-              },
-              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
-              decoration: InputDecoration(
-                hintText:
-                    'Provide exact details of what occurred, time, and safety or payment dispute specifics...',
-                hintStyle: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 11,
-                  color: Color(0xFF78857F),
-                ),
-                contentPadding: const EdgeInsets.all(14),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFA3B197)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide:
-                      const BorderSide(color: Color(0xFF2A2720), width: 1.5),
+            Container(
+              decoration: AppColors.formCardDecoration(radius: 10),
+              child: TextFormField(
+                controller: _descController,
+                maxLines: 4,
+                validator: (val) {
+                  if (val == null || val.trim().length < 10) {
+                    return 'Please provide a description (min 10 characters).';
+                  }
+                  return null;
+                },
+                style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
+                decoration: const InputDecoration(
+                  hintText:
+                      'Provide exact details of what occurred, time, and safety or payment dispute specifics...',
+                  hintStyle: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 11,
+                    color: Color(0xFF78857F),
+                  ),
+                  contentPadding: EdgeInsets.all(14),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
                 ),
               ),
             ),

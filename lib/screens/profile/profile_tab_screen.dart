@@ -42,6 +42,23 @@ class ProfileTabScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
+  bool _isLogoutExpanded = false;
+  bool _isLoggingOut = false;
+
+  Future<void> _performLogout() async {
+    if (_isLoggingOut) return;
+    setState(() => _isLoggingOut = true);
+    await ref.read(profileProvider.notifier).logout();
+    await ref.read(authNotifierProvider.notifier).logout();
+    if (mounted) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    }
+  }
+
   Future<void> _openBankDetailsSheet(PartnerProfile profile) async {
     final saved = await showLiquidGlassBottomSheet<bool>(
       context: context,
@@ -327,32 +344,28 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
           ],
         ),
         const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          readOnly: readOnly,
-          keyboardType: keyboardType,
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 13,
-            color: readOnly ? const Color(0xFF78857F) : const Color(0xFF2A2720),
-          ),
-          decoration: InputDecoration(
-            hintText: hintText,
-            hintStyle: const TextStyle(
+        Container(
+          decoration: AppColors.formCardDecoration(radius: 10),
+          child: TextFormField(
+            controller: controller,
+            readOnly: readOnly,
+            keyboardType: keyboardType,
+            style: TextStyle(
               fontFamily: 'HelveticaNeue',
-              fontSize: 11,
-              color: Color(0xFF78857F),
+              fontSize: 13,
+              color: readOnly ? const Color(0xFF78857F) : const Color(0xFF2A2720),
             ),
-            filled: true,
-            fillColor: readOnly ? const Color(0x38839D92) : const Color(0xFFF9FAFB),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0x38839D92)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: const TextStyle(
+                fontFamily: 'HelveticaNeue',
+                fontSize: 11,
+                color: Color(0xFF78857F),
+              ),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
             ),
           ),
         ),
@@ -589,55 +602,6 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
               ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _showLogoutDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: const Text(
-          'Confirm Logout',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF2A2720),
-          ),
-        ),
-        content: const Text(
-          'Are you sure you want to log out of your OBCREW partner account?',
-          style: TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12, color: Color(0xFF78857F), height: 1.4),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(fontFamily: 'HelveticaNeue', color: Color(0xFF78857F))),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await ref.read(profileProvider.notifier).logout();
-              await ref.read(authNotifierProvider.notifier).logout();
-              if (mounted) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LoginScreen()),
-                  (route) => false,
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFD94B45),
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            ),
-            child: const Text('Logout', style: TextStyle(fontFamily: 'HelveticaNeue', fontWeight: FontWeight.bold)),
-          ),
-        ],
       ),
     );
   }
@@ -1607,26 +1571,155 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
     );
   }
 
-  // ── 4. Logout Button ──────────────────────────────────────────────────────
+  // ── 4. Inline Expandable Logout Pill ──────────────────────────────────────
   Widget _buildLogoutButton() {
-    return SizedBox(
+    return Container(
       width: double.infinity,
-      height: 48,
-      child: OutlinedButton(
-        onPressed: _showLogoutDialog,
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFD94B45), width: 1.2),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          backgroundColor: Colors.white,
-        ),
-        child: const Text(
-          'Logout',
-          style: TextStyle(
-            fontFamily: 'HelveticaNeue',
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFFD94B45),
-            letterSpacing: 0.5,
+      decoration: AppColors.claymorphicDecoration(radius: 22),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              InkWell(
+                onTap: () {
+                  setState(() => _isLogoutExpanded = !_isLogoutExpanded);
+                },
+                borderRadius: BorderRadius.circular(22),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.logout_rounded,
+                        size: 18,
+                        color: AppColors.error,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Logout',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.error,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      AnimatedRotation(
+                        turns: _isLogoutExpanded ? 0.5 : 0.0,
+                        duration: const Duration(milliseconds: 260),
+                        curve: Curves.easeOutCubic,
+                        child: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: 18,
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_isLogoutExpanded)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                  padding: const EdgeInsets.all(14),
+                  decoration: AppColors.formCardDecoration(radius: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Are you sure you want to log out of your OBCREW partner account?',
+                        style: TextStyle(
+                          fontFamily: 'HelveticaNeue',
+                          fontSize: 12.5,
+                          color: AppColors.textPrimary,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _isLoggingOut
+                                  ? null
+                                  : () => setState(
+                                        () => _isLogoutExpanded = false,
+                                      ),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: AppColors.textPrimary,
+                                side: const BorderSide(
+                                  color: AppColors.formBorder,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
+                              ),
+                              child: const Text(
+                                'Cancel',
+                                style: TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: _isLoggingOut ? null : _performLogout,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.error,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 11,
+                                ),
+                              ),
+                              child: _isLoggingOut
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Confirm Logout',
+                                      style: TextStyle(
+                                        fontFamily: 'HelveticaNeue',
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -1765,21 +1858,25 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
             style: const TextStyle(fontSize: 13, color: Color(0xFF78857F)),
           ),
           const SizedBox(height: 14),
-          TextField(
-            controller: _otpController,
-            keyboardType: TextInputType.number,
-            maxLength: 6,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 20,
-              letterSpacing: 6,
-              fontWeight: FontWeight.bold,
-            ),
-            decoration: InputDecoration(
-              counterText: '',
-              hintText: '••••••',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+          Container(
+            decoration: AppColors.formCardDecoration(radius: 10),
+            child: TextField(
+              controller: _otpController,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                letterSpacing: 6,
+                fontWeight: FontWeight.bold,
+              ),
+              decoration: const InputDecoration(
+                counterText: '',
+                hintText: '••••••',
+                contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
               ),
             ),
           ),
@@ -2011,15 +2108,19 @@ class _PhoneChangeDialogState extends State<_PhoneChangeDialog> {
             style: TextStyle(fontSize: 13, color: Color(0xFF78857F)),
           ),
           const SizedBox(height: 12),
-          TextField(
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            enabled: !_isSending,
-            decoration: InputDecoration(
-              labelText: 'New Phone Number',
-              hintText: 'e.g. 9876543210 or +919876543210',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
+          Container(
+            decoration: AppColors.formCardDecoration(radius: 10),
+            child: TextField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              enabled: !_isSending,
+              decoration: const InputDecoration(
+                labelText: 'New Phone Number',
+                hintText: 'e.g. 9876543210 or +919876543210',
+                contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
               ),
             ),
           ),

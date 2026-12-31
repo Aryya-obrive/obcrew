@@ -27,29 +27,14 @@ class NotificationItemCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Frosted Glass Icon Orb
+              // Borderless Flat Icon Badge
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: isUnread
-                        ? [
-                            const Color(0xFFD5E24A).withValues(alpha: 0.95),
-                            const Color(0xFFD5E24A).withValues(alpha: 0.75),
-                          ]
-                        : [
-                            Colors.white.withValues(alpha: 0.85),
-                            const Color(0x38839D92),
-                          ],
-                  ),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.90),
-                    width: 1.0,
-                  ),
+                decoration: AppColors.flatIconBadgeDecoration(
+                  color: isUnread
+                      ? AppColors.brandPrimary.withValues(alpha: 0.25)
+                      : AppColors.formCard,
                 ),
                 child: Icon(
                   notification.customIcon ??

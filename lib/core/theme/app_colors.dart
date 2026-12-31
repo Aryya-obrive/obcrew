@@ -15,20 +15,23 @@ class AppColors {
   static const Color primaryDark = Color(0xFF101817);
   static const Color primaryMedium = Color(0xFF2A2720);
   static const Color primaryLight = Color(0xFF2A2720);
-  static const Color secondarySurface = Color(0xFFE3ECE7);
-  static const Color primarySoftBg = Color(0xFFE3ECE7);
+  static const Color formCard = Color(0xFFEAF2EF);
+  static const Color formBorder = Color(0xFFD5E1DC);
+  static const Color secondarySurface = Color(0xFFEAF2EF);
+  static const Color primarySoftBg = Color(0xFFEAF2EF);
   static const Color accentLime = Color(0xFFD5E24A);
   static const Color accentMint = Color(0xFFD5E24A);
 
   // Card & Background Colors
-  static const Color background = Color(0xFFF4F6F5);
-  static const Color scaffoldCanvas = Color(0xFFF4F6F5);
+  static const Color background = Color(0xFFF8FAF5);
+  static const Color scaffoldCanvas = Color(0xFFF8FAF5);
   static const Color surface = Color(0xFFFFFFFF);
   static const Color darkBackground = Color(0xFF101817);
+  static const Color border = Color(0xFFA3B197);
   static const Color cardBorder = Color(0xFFA3B197);
   static const Color cardBorderSelected = Color(0xFF2A2720);
   static const Color cardBg = Color(0xFFFFFFFF);
-  static const Color cardBgSelected = Color(0xFFE3ECE7);
+  static const Color cardBgSelected = Color(0xFFEAF2EF);
 
   // Frosted & Glass Surface Tokens
   static const Color frostedCardStart = Color(0xB8FFFFFF);
@@ -75,7 +78,7 @@ class AppColors {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFFF8FAF9), Color(0xFFEDF1EE)],
+        colors: [Color(0xFFF8FAF5), Color(0xFFECEFE8)],
       ),
       shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
       borderRadius: isCircle ? null : BorderRadius.circular(radius),
@@ -137,14 +140,14 @@ class AppColors {
 
   /// Claymorphic Card / Badge decoration for Profile menu rows, icon containers & banners.
   static BoxDecoration claymorphicDecoration({
-    double radius = 12,
+    double radius = 14,
     bool isCircle = false,
   }) {
     return BoxDecoration(
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFFFFFFFF), Color(0xFFEFF4F0)],
+        colors: [Color(0xFFFFFFFF), Color(0xFFEFF2EB)],
       ),
       shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
       borderRadius: isCircle ? null : BorderRadius.circular(radius),
@@ -199,10 +202,41 @@ class AppColors {
     );
   }
 
+  /// Borderless flat icon badge used inside neumorphic / claymorphic cards
+  /// to prevent double-neumorphism (nested shadows or outlines).
+  static BoxDecoration flatIconBadgeDecoration({
+    bool isCircle = true,
+    double radius = 10,
+    Color? color,
+  }) {
+    return BoxDecoration(
+      color: color ?? formCard,
+      shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+      borderRadius: isCircle ? null : BorderRadius.circular(radius),
+    );
+  }
+
+  /// Recessed form card / input / summary well decoration (`#EAF2EF` + `1px` `#D5E1DC`).
+  static BoxDecoration formCardDecoration({
+    double radius = 10,
+    Color? fillColor,
+    Color? borderColor,
+    double borderWidth = 1.0,
+  }) {
+    return BoxDecoration(
+      color: fillColor ?? formCard,
+      borderRadius: BorderRadius.circular(radius),
+      border: Border.all(
+        color: borderColor ?? formBorder,
+        width: borderWidth,
+      ),
+    );
+  }
+
   /// High-contrast near-opaque popup card decoration for critical overlays
   /// (incoming job offers, OTP verification) where buttons and text must stay crisp.
   static BoxDecoration popupCardDecoration({
-    double radius = 15,
+    double radius = 14,
   }) {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(radius),
@@ -211,11 +245,11 @@ class AppColors {
         end: Alignment.bottomRight,
         colors: [
           Color(0xFCFFFFFF),
-          Color(0xFAF4F6F5),
+          Color(0xFAF8FAF5),
         ],
       ),
       border: Border.all(
-        color: const Color(0xFFE3ECE7),
+        color: formBorder,
         width: 1.4,
       ),
       boxShadow: [
@@ -306,7 +340,7 @@ class AppColors {
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFFF8FAF9), Color(0xFFEDF1EE)],
+        colors: [Color(0xFFF8FAF5), Color(0xFFECEFE8)],
       ),
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(

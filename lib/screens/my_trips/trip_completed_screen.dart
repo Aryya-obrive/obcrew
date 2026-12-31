@@ -1011,7 +1011,7 @@ class TripCompletedScreen extends ConsumerWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Row(
         children: [
           Container(

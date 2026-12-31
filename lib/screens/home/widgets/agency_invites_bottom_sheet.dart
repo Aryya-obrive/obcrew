@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -161,11 +162,7 @@ class AgencyInvitesBottomSheet extends ConsumerWidget {
                       children: [
                         Container(
                           padding: const EdgeInsets.all(18),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE3ECE7),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: const Color(0xFFA3B197)),
-                          ),
+                          decoration: AppColors.flatIconBadgeDecoration(),
                           child: const Icon(
                             Icons.mail_outline_rounded,
                             size: 36,

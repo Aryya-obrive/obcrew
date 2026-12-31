@@ -628,7 +628,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
 
     return Container(
       width: double.infinity,
-      decoration: AppColors.frostedDecoration(radius: 20),
+      decoration: AppColors.frostedDecoration(radius: 12),
       padding: const EdgeInsets.all(16),
       child: Column(
         children: [

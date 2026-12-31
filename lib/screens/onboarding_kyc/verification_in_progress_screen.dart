@@ -432,7 +432,7 @@ class _VerificationInProgressScreenState
   Widget _buildMainStatusCard() {
     return Container(
       width: double.infinity,
-      decoration: AppColors.frostedDecoration(radius: 24),
+      decoration: AppColors.frostedDecoration(radius: 14),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

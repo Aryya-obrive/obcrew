@@ -38,16 +38,13 @@ class IncentiveHistoryTab extends StatelessWidget {
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: AppColors.frostedDecoration(radius: 18),
+          decoration: AppColors.frostedDecoration(radius: 12),
           child: Row(
             children: [
               Container(
                 width: 38,
                 height: 38,
-                decoration: const BoxDecoration(
-                  color: Color(0x38839D92),
-                  shape: BoxShape.circle,
-                ),
+                decoration: AppColors.flatIconBadgeDecoration(),
                 child: const Icon(
                   Icons.check_circle_outline_rounded,
                   color: Color(0xFF2A2720),

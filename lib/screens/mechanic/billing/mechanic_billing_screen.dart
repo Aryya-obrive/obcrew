@@ -382,7 +382,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
                         // ── Support Footer Card: "Need help with a trip?" ───
                         Container(
                           padding: const EdgeInsets.all(14),
-                          decoration: AppColors.frostedDecoration(radius: 18),
+                          decoration: AppColors.frostedDecoration(radius: 12),
                           child: Row(
                             children: [
                               Container(
@@ -543,11 +543,11 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
           ),
         );
       },
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: AppColors.frostedDecoration(radius: 18),
+        decoration: AppColors.frostedDecoration(radius: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -656,7 +656,7 @@ class _MechanicBillingScreenState extends ConsumerState<MechanicBillingScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: AppColors.frostedDecoration(radius: 18),
+        decoration: AppColors.frostedDecoration(radius: 12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/earnings_models.dart';
 import '../../../domain/entities/partner_type.dart';
 
@@ -274,7 +275,7 @@ class _InteractiveEarningsChartState extends State<InteractiveEarningsChart> {
                                       width: barWidth,
                                       height: chartHeight,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFE3ECE7),
+                                        color: AppColors.formCard,
                                         borderRadius: BorderRadius.circular(barWidth / 2),
                                       ),
                                     ),

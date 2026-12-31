@@ -133,7 +133,7 @@ class OBCrewApp extends StatelessWidget {
           foregroundColor: AppColors.textPrimary,
         ),
         cardTheme: CardThemeData(
-          color: const Color(0xFFF8FAF9),
+          color: AppColors.background,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
           shape: RoundedRectangleBorder(
@@ -143,6 +143,13 @@ class OBCrewApp extends StatelessWidget {
               width: 1.0,
             ),
           ),
+        ),
+        inputDecorationTheme: const InputDecorationTheme(
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          focusedErrorBorder: InputBorder.none,
         ),
         dialogTheme: DialogThemeData(
           backgroundColor: Colors.white.withValues(alpha: 0.90),

@@ -212,7 +212,7 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
           side: const BorderSide(color: Color(0xFF99F6E4), width: 1.2),
           backgroundColor: const Color(0xFFF0FDF4),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
         child: Row(
@@ -243,16 +243,13 @@ class BillCreatedSuccessScreen extends ConsumerWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: AppColors.frostedDecoration(radius: 18),
+        decoration: AppColors.frostedDecoration(radius: 12),
         child: Row(
           children: [
             Container(
               width: 36,
               height: 36,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE6F4EA),
-                shape: BoxShape.circle,
-              ),
+              decoration: AppColors.flatIconBadgeDecoration(),
               child: const Icon(
                 Icons.receipt_rounded,
                 color: Color(0xFF2A2720),

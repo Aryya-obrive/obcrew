@@ -184,7 +184,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
   // ── Search Bar ─────────────────────────────────────────────────────────────
   Widget _buildSearchBar(HelpCenterNotifier notifier) {
     return Container(
-      decoration: AppColors.frostedDecoration(radius: 24),
+      decoration: AppColors.formCardDecoration(radius: 10),
       child: TextField(
         controller: _searchController,
         onChanged: (val) => notifier.setSearchQuery(val),
@@ -236,16 +236,13 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
         onTap: () => showHelpTopicDetailSheet(context, topic),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: AppColors.frostedDecoration(radius: 18),
+          decoration: AppColors.frostedDecoration(radius: 12),
           child: Row(
             children: [
               Container(
                 width: 40,
                 height: 40,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Color(0x38839D92),
-                ),
+                decoration: AppColors.flatIconBadgeDecoration(),
                 child: Center(
                   child: Icon(
                     topic.iconData,
@@ -384,7 +381,7 @@ class _HelpCenterScreenState extends ConsumerState<HelpCenterScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Column(
         children: const [
           Icon(

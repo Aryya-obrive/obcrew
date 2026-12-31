@@ -121,7 +121,7 @@ class _MechanicInventoryScreenState
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF2A2720).withValues(alpha: 0.15),
@@ -131,7 +131,7 @@ class _MechanicInventoryScreenState
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(14),
         child: AspectRatio(
           aspectRatio: 1448 / 520,
           child: Stack(
@@ -235,7 +235,7 @@ class _MechanicInventoryScreenState
   // ── Search Bar ─────────────────────────────────────────────────────────────
   Widget _buildSearchBar(InventoryRequestNotifier notifier) {
     return Container(
-      decoration: AppColors.frostedDecoration(radius: 24),
+      decoration: AppColors.formCardDecoration(radius: 10),
       child: TextField(
         controller: _searchController,
         onChanged: (val) => notifier.setSearchQuery(val),
@@ -415,7 +415,7 @@ class _MechanicInventoryScreenState
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Column(
         children: const [
           Icon(

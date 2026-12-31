@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../../../../domain/entities/billing/billed_item.dart';
 import '../../../../../domain/entities/billing/catalog_item.dart';
@@ -361,19 +362,19 @@ class _AddServiceModalState extends State<AddServiceModal> {
   InputDecoration _inputDecoration() {
     return InputDecoration(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.formCard,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFA3B197), width: 1.1),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.formBorder, width: 1.0),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFA3B197), width: 1.1),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.formBorder, width: 1.0),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.brandContrast, width: 1.4),
       ),
     );
   }

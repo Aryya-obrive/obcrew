@@ -382,7 +382,7 @@ class _Step2ServicesPartsViewState
     required ValueChanged<CatalogItem> onAddTapped,
   }) {
     return Container(
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: ListView.separated(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),

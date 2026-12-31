@@ -300,28 +300,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              TextField(
-                controller: passwordController,
-                obscureText: isObscured,
-                decoration: InputDecoration(
-                  labelText: 'Password',
-                  hintText: 'Enter account password',
-                  prefixIcon: const Icon(Icons.lock_outline_rounded,
-                      color: Color(0xFF2A2720)),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      isObscured ? Icons.visibility_off : Icons.visibility,
-                      color: const Color(0xFF78857F),
+              Container(
+                decoration: AppColors.formCardDecoration(radius: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                child: TextField(
+                  controller: passwordController,
+                  obscureText: isObscured,
+                  decoration: InputDecoration(
+                    labelText: 'Password',
+                    hintText: 'Enter account password',
+                    prefixIcon: const Icon(Icons.lock_outline_rounded,
+                        color: Color(0xFF2A2720)),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        isObscured ? Icons.visibility_off : Icons.visibility,
+                        color: const Color(0xFF78857F),
+                      ),
+                      onPressed: () =>
+                          setModalState(() => isObscured = !isObscured),
                     ),
-                    onPressed: () =>
-                        setModalState(() => isObscured = !isObscured),
-                  ),
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(
-                        color: Color(0xFF2A2720), width: 1.8),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
                   ),
                 ),
               ),
@@ -801,12 +801,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Container(
       height: 52,
       decoration: _errorMessage != null
-          ? BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFD94B45), width: 1.4),
+          ? AppColors.formCardDecoration(
+              radius: 10,
+              borderColor: AppColors.error,
+              borderWidth: 1.4,
             )
-          : AppColors.tactileTileDecoration(radius: 10),
+          : AppColors.formCardDecoration(radius: 10),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [

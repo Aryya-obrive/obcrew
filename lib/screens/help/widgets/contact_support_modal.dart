@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -283,37 +284,29 @@ class _ContactSupportModalContentState
                   ),
                 ),
                 const SizedBox(height: 6),
-                TextField(
-                  controller: _subjectController,
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    color: Color(0xFF263431),
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'e.g. Fare discrepancy on trip #TR-8821',
-                    hintStyle: const TextStyle(
+                Container(
+                  decoration: AppColors.formCardDecoration(radius: 10),
+                  child: TextField(
+                    controller: _subjectController,
+                    style: const TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 11,
-                      color: Color(0xFF78857F),
+                      fontSize: 12,
+                      color: Color(0xFF263431),
                     ),
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0x38839D92)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0x38839D92)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.4),
+                    decoration: const InputDecoration(
+                      hintText: 'e.g. Fare discrepancy on trip #TR-8821',
+                      hintStyle: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        color: Color(0xFF78857F),
+                      ),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                     ),
                   ),
                 ),
@@ -330,38 +323,30 @@ class _ContactSupportModalContentState
                   ),
                 ),
                 const SizedBox(height: 6),
-                TextField(
-                  controller: _descController,
-                  maxLines: 3,
-                  style: const TextStyle(
-                    fontFamily: 'HelveticaNeue',
-                    fontSize: 12,
-                    color: Color(0xFF263431),
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Explain the issue in detail...',
-                    hintStyle: const TextStyle(
+                Container(
+                  decoration: AppColors.formCardDecoration(radius: 10),
+                  child: TextField(
+                    controller: _descController,
+                    maxLines: 3,
+                    style: const TextStyle(
                       fontFamily: 'HelveticaNeue',
-                      fontSize: 11,
-                      color: Color(0xFF78857F),
+                      fontSize: 12,
+                      color: Color(0xFF263431),
                     ),
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0x38839D92)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0x38839D92)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.4),
+                    decoration: const InputDecoration(
+                      hintText: 'Explain the issue in detail...',
+                      hintStyle: TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 11,
+                        color: Color(0xFF78857F),
+                      ),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
                     ),
                   ),
                 ),

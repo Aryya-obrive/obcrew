@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../domain/entities/booking_models.dart';
@@ -279,27 +280,24 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
           const SizedBox(height: 12),
 
           // Feedback Input
-          TextField(
-            controller: _commentController,
-            maxLines: 2,
-            style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
-            decoration: InputDecoration(
-              hintText: 'Additional feedback (optional)...',
-              hintStyle: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 11,
-                color: Color(0xFF78857F),
-              ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFA3B197)),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide:
-                    const BorderSide(color: Color(0xFF2A2720), width: 1.5),
+          Container(
+            decoration: AppColors.formCardDecoration(radius: 10),
+            child: TextField(
+              controller: _commentController,
+              maxLines: 2,
+              style: const TextStyle(fontFamily: 'HelveticaNeue', fontSize: 12),
+              decoration: const InputDecoration(
+                hintText: 'Additional feedback (optional)...',
+                hintStyle: TextStyle(
+                  fontFamily: 'HelveticaNeue',
+                  fontSize: 11,
+                  color: Color(0xFF78857F),
+                ),
+                contentPadding:
+                    EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
               ),
             ),
           ),
@@ -315,7 +313,7 @@ class _CustomerRatingSheetState extends ConsumerState<_CustomerRatingSheet> {
                 backgroundColor: const Color(0xFFD5E24A),
                 foregroundColor: const Color(0xFF2A2720),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 elevation: 0,
               ),

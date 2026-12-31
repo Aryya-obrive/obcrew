@@ -1201,10 +1201,7 @@ class _MechanicHomeScreenState extends ConsumerState<MechanicHomeScreen> {
           Container(
             width: 30,
             height: 30,
-            decoration: const BoxDecoration(
-              color: Color(0x38839D92),
-              shape: BoxShape.circle,
-            ),
+            decoration: AppColors.flatIconBadgeDecoration(),
             child: Icon(
               icon,
               size: 15,

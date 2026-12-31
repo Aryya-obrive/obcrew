@@ -16,7 +16,7 @@ class CoverageCategoryCard extends StatelessWidget {
       width: 72,
       height: 76,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      decoration: AppColors.frostedDecoration(radius: 18),
+      decoration: AppColors.frostedDecoration(radius: 12),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

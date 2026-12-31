@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/auth/auth_models.dart';
 import '../../../../providers/auth_provider.dart';
 
@@ -429,23 +430,23 @@ class _WhatsAppOtpBottomSheetState
                         counterText: '',
                         filled: true,
                         fillColor: isFilled
-                            ? const Color(0x38839D92)
-                            : const Color(0xFFF8FCFA),
+                            ? AppColors.formCard
+                            : AppColors.background,
                         contentPadding: EdgeInsets.zero,
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide(
                             color: isFilled
-                                ? const Color(0xFF2A2720)
-                                : const Color(0xFFA3B197),
-                            width: 1.5,
+                                ? AppColors.brandContrast
+                                : AppColors.formBorder,
+                            width: 1.4,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                           borderSide: const BorderSide(
-                            color: Color(0xFF2A2720),
-                            width: 2,
+                            color: AppColors.brandContrast,
+                            width: 1.8,
                           ),
                         ),
                       ),

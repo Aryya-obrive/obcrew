@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/utility_app_bar.dart';
@@ -7,39 +6,25 @@ import '../../domain/entities/service_area_models.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/service_area_provider.dart';
 import '../notifications/notifications_screen.dart';
-import 'widgets/city_selector_bottom_sheet.dart';
 import 'widgets/coverage_category_card.dart';
 import 'widgets/service_area_map_card.dart';
 
-class ServiceAreaScreen extends ConsumerWidget {
+class ServiceAreaScreen extends ConsumerStatefulWidget {
   const ServiceAreaScreen({super.key});
 
-  void _showCitySelector(
-    BuildContext context,
-    WidgetRef ref,
-    List<ServiceCity> cities,
-    ServiceCity? currentCity,
-  ) {
-    showLiquidGlassBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => CitySelectorBottomSheet(
-        cities: cities,
-        currentCity: currentCity,
-        onSelectCity: (selected) {
-          ref.read(serviceAreaProvider.notifier).selectCity(selected.id);
-        },
-      ),
-    );
-  }
+  @override
+  ConsumerState<ServiceAreaScreen> createState() => _ServiceAreaScreenState();
+}
+
+class _ServiceAreaScreenState extends ConsumerState<ServiceAreaScreen> {
+  bool _isCityExpanded = false;
 
   void _showExpandAreaDialog(BuildContext context, WidgetRef ref) {
     final controller = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Text(
           'Expand Operational Area',
           style: TextStyle(
@@ -63,33 +48,29 @@ class ServiceAreaScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 14),
-            TextField(
-              controller: controller,
-              style: const TextStyle(
-                fontFamily: 'HelveticaNeue',
-                fontSize: 14,
-                color: Color(0xFF263431),
-              ),
-              decoration: InputDecoration(
-                hintText: 'e.g. Sarjapur Road, Bangalore',
-                hintStyle: const TextStyle(
+            Container(
+              decoration: AppColors.formCardDecoration(radius: 10),
+              child: TextField(
+                controller: controller,
+                style: const TextStyle(
                   fontFamily: 'HelveticaNeue',
-                  fontSize: 12,
-                  color: Color(0xFF78857F),
+                  fontSize: 14,
+                  color: Color(0xFF263431),
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                filled: true,
-                fillColor: AppColors.secondarySurface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFFA3B197)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Color(0xFF2A2720), width: 1.5),
+                decoration: const InputDecoration(
+                  hintText: 'e.g. Sarjapur Road, Bangalore',
+                  hintStyle: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 12,
+                    color: Color(0xFF78857F),
+                  ),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                 ),
               ),
             ),
@@ -130,7 +111,7 @@ class ServiceAreaScreen extends ConsumerWidget {
               backgroundColor: const Color(0xFFD5E24A),
               foregroundColor: const Color(0xFF2A2720),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(10),
               ),
             ),
             child: const Text(
@@ -148,7 +129,7 @@ class ServiceAreaScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final state = ref.watch(serviceAreaProvider);
     final unreadCount = ref.watch(unreadNotificationCountProvider);
     final details = state.details;
@@ -189,43 +170,116 @@ class ServiceAreaScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── 1. City Selector Dropdown Card ──────────────────────────────
-            InkWell(
-              onTap: () => _showCitySelector(
-                context,
-                ref,
-                state.supportedCities,
-                city,
-              ),
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: AppColors.frostedDecoration(radius: 18),
-                child: Row(
+            // ── 1. Inline Expandable City Selector Card ─────────────────────
+            Container(
+              decoration: AppColors.neumorphicDecoration(radius: 12),
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.location_on_rounded,
-                      color: Color(0xFF2A2720),
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        city.displayName,
-                        style: const TextStyle(
-                          fontFamily: 'HelveticaNeue',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF2A2720),
+                    InkWell(
+                      onTap: () =>
+                          setState(() => _isCityExpanded = !_isCityExpanded),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.location_on_rounded,
+                              color: Color(0xFF2A2720),
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                city.displayName,
+                                style: const TextStyle(
+                                  fontFamily: 'HelveticaNeue',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF2A2720),
+                                ),
+                              ),
+                            ),
+                            AnimatedRotation(
+                              turns: _isCityExpanded ? 0.5 : 0.0,
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutCubic,
+                              child: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: Color(0xFF78857F),
+                                size: 22,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    const Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: Color(0xFF78857F),
-                      size: 22,
-                    ),
+                    if (_isCityExpanded)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: state.supportedCities.map((c) {
+                            final isSelected = c.id == city.id;
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: InkWell(
+                                onTap: () {
+                                  ref
+                                      .read(serviceAreaProvider.notifier)
+                                      .selectCity(c.id);
+                                  setState(() => _isCityExpanded = false);
+                                },
+                                borderRadius: BorderRadius.circular(10),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  decoration: isSelected
+                                      ? AppColors.formCardDecoration(
+                                          radius: 10,
+                                          borderColor: AppColors.brandContrast,
+                                          borderWidth: 1.3,
+                                        )
+                                      : AppColors.formCardDecoration(radius: 10),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          c.displayName,
+                                          style: TextStyle(
+                                            fontFamily: 'HelveticaNeue',
+                                            fontSize: 12.5,
+                                            fontWeight: isSelected
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      if (isSelected)
+                                        const Icon(
+                                          Icons.check_circle_rounded,
+                                          size: 18,
+                                          color: AppColors.brandContrast,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -371,16 +425,13 @@ class ServiceAreaScreen extends ConsumerWidget {
                 margin: const EdgeInsets.only(bottom: 12),
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: AppColors.frostedDecoration(radius: 18),
+                decoration: AppColors.frostedDecoration(radius: 12),
                 child: Row(
                   children: [
                     Container(
                       width: 36,
                       height: 36,
-                      decoration: const BoxDecoration(
-                        color: Color(0x38839D92),
-                        shape: BoxShape.circle,
-                      ),
+                      decoration: AppColors.flatIconBadgeDecoration(),
                       child: const Icon(
                         Icons.work_outline_rounded,
                         color: Color(0xFF2A2720),

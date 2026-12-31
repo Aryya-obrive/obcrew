@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:obcrew_app/core/theme/app_colors.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import '../../help/help_center_screen.dart';
 import '../../../domain/entities/partner_type.dart';
@@ -83,11 +84,7 @@ void showMechanicSupportSheet(BuildContext context, {String title = 'OBCrew Supp
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE3ECE7),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0x38839D92)),
-                ),
+                decoration: AppColors.formCardDecoration(radius: 12),
                 child: Column(
                   children: [
                     _buildSupportOption(
