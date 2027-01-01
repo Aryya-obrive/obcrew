@@ -271,6 +271,10 @@ class _VerificationInProgressScreenState
 
   Future<void> _navigateToHomeScreen() async {
     try {
+      await ref.read(authNotifierProvider.notifier).getCrewProfile();
+    } catch (_) {}
+
+    try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(
         'obcrew_onboarding_completed',

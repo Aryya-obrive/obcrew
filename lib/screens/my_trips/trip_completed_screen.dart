@@ -61,6 +61,28 @@ class TripCompletedScreen extends ConsumerWidget {
 
             // 7. Bottom Incentive Banner
             _buildIncentiveBanner(),
+            const SizedBox(height: 18),
+
+            // 8. Return to Jobs / Next Request CTA
+            ObcrewPressable(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                width: double.infinity,
+                height: 48,
+                decoration: AppColors.skeuomorphicCtaDecoration(radius: 10),
+                alignment: Alignment.center,
+                child: const Text(
+                  'Done • Ready for Next Job',
+                  style: TextStyle(
+                    fontFamily: 'HelveticaNeue',
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.brandContrast,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: 28),
           ],
         ),

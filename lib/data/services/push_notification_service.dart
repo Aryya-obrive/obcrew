@@ -130,7 +130,18 @@ class PushNotificationService {
 
       final userId = ref.read(authNotifierProvider).user?.id.trim() ?? '';
       if (userId.isEmpty) return;
-      final token = await messaging.getToken();
+      String? token;
+      try {
+        token = await messaging.getToken();
+      } catch (_) {}
+      if ((token == null || token.isEmpty) && requestPermissions) {
+        // On a cold first install, Firebase Messaging can return null briefly
+        // while the installation ID / Play Services registration completes.
+        await Future<void>.delayed(const Duration(seconds: 2));
+        try {
+          token = await messaging.getToken();
+        } catch (_) {}
+      }
       debugPrint(
         '[OBCrew FCM] getToken=${token == null ? "null" : "len=${token.length}"} userId=$userId',
       );

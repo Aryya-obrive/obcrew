@@ -34,6 +34,11 @@ class LocationPermissionNotifier
     state = await repo.checkPermission();
   }
 
+  /// Refreshes cached GPS/permission state (e.g. on app resume from OS settings).
+  Future<void> refreshStatus() async {
+    await _checkOnBuild();
+  }
+
   /// Prompts the OS permission dialog and updates state with the result.
   Future<void> request() async {
     final repo = ref.read(locationRepositoryProvider);

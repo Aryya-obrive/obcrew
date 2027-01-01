@@ -121,6 +121,9 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
     MyBookingsState bookingsState,
   ) {
     final activeBooking = activeState.booking;
+    final visiblePendingBookings = bookingsState.pendingBookings
+        .where((b) => !activeState.declinedOfferIds.contains(b.id))
+        .toList();
 
     return SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -152,16 +155,16 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
             const SizedBox(height: 14),
             _buildActiveJobCard(context, ref, activeBooking),
             const SizedBox(height: 20),
-          ] else if (bookingsState.pendingBookings.isNotEmpty) ...[
+          ] else if (visiblePendingBookings.isNotEmpty) ...[
             // Pending dispatched jobs + route map to first request
             JobInteractiveMapWidget(
-              key: ValueKey('mech-pending-map-${bookingsState.pendingBookings.first.id}'),
+              key: ValueKey('mech-pending-map-${visiblePendingBookings.first.id}'),
               height: 220,
-              pickupLat: bookingsState.pendingBookings.first.pickupLat,
-              pickupLng: bookingsState.pendingBookings.first.pickupLng,
-              pickupAddress: bookingsState.pendingBookings.first.displayPickup,
-              distanceKm: bookingsState.pendingBookings.first.distanceKm,
-              durationMinutes: bookingsState.pendingBookings.first.durationMinutes,
+              pickupLat: visiblePendingBookings.first.pickupLat,
+              pickupLng: visiblePendingBookings.first.pickupLng,
+              pickupAddress: visiblePendingBookings.first.displayPickup,
+              distanceKm: visiblePendingBookings.first.distanceKm,
+              durationMinutes: visiblePendingBookings.first.durationMinutes,
               pickupMarkerTitle: 'Service Location',
             ),
             const SizedBox(height: 14),
@@ -176,7 +179,7 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
               ),
             ),
             const SizedBox(height: 10),
-            ...bookingsState.pendingBookings.map(
+            ...visiblePendingBookings.map(
               (b) => _buildDispatchedJobCard(context, ref, b),
             ),
             const SizedBox(height: 16),
@@ -631,7 +634,16 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
               child: OutlinedButton(
                 onPressed: isLoading
                     ? null
-                    : () => ref.read(activeBookingProvider.notifier).dismiss(),
+                    : () {
+                        ref
+                            .read(activeBookingProvider.notifier)
+                            .declineOffer(booking.id);
+                        _showSnack(
+                          context,
+                          'Request declined. Looking for next job...',
+                          isError: false,
+                        );
+                      },
                 style: OutlinedButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: const Color(0xFF2A2720),
@@ -830,6 +842,10 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                         ? '${completed.durationMinutes}m'
                         : 'Completed';
 
+                    ref
+                        .read(activeBookingProvider.notifier)
+                        .clearCompletedIfBooking(completed.id);
+
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -1011,7 +1027,16 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () => ref.read(activeBookingProvider.notifier).dismiss(),
+                  onPressed: () {
+                    ref
+                        .read(activeBookingProvider.notifier)
+                        .declineOffer(booking.id);
+                    _showSnack(
+                      context,
+                      'Request declined. Looking for next job...',
+                      isError: false,
+                    );
+                  },
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     minimumSize: Size.zero,

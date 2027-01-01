@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:flutter/services.dart';
@@ -623,18 +624,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       onTap: () => _handleSocialAuth('Google'),
                     ),
 
-                    const SizedBox(height: 12),
+                    if (defaultTargetPlatform == TargetPlatform.iOS ||
+                        defaultTargetPlatform == TargetPlatform.macOS) ...[
+                      const SizedBox(height: 12),
 
-                    // 2. Continue with Apple Button
-                    _SocialPillButton(
-                      label: 'Continue with Apple',
-                      icon: const Icon(
-                        Icons.apple,
-                        size: 24,
-                        color: Colors.black,
+                      // 2. Continue with Apple Button (Apple platforms only)
+                      _SocialPillButton(
+                        label: 'Continue with Apple',
+                        icon: const Icon(
+                          Icons.apple,
+                          size: 24,
+                          color: Colors.black,
+                        ),
+                        onTap: () => _handleSocialAuth('Apple'),
                       ),
-                      onTap: () => _handleSocialAuth('Apple'),
-                    ),
+                    ],
 
                     const SizedBox(height: 12),
 
@@ -1078,62 +1082,41 @@ class _GoogleLogoPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double w = size.width;
     final double h = size.height;
-
-    // Google Blue (#4285F4)
-    final bluePaint = Paint()
-      ..color = const Color(0xFF4285F4)
-      ..style = PaintingStyle.fill;
-
-    // Google Green (#34A853)
-    final greenPaint = Paint()
-      ..color = const Color(0xFF34A853)
-      ..style = PaintingStyle.fill;
-
-    // Google Yellow (#FBBC05)
-    final yellowPaint = Paint()
-      ..color = const Color(0xFFFBBC05)
-      ..style = PaintingStyle.fill;
-
-    // Google Red (#EA4335)
-    final redPaint = Paint()
-      ..color = const Color(0xFFEA4335)
-      ..style = PaintingStyle.fill;
-
     final center = Offset(w / 2, h / 2);
-    final radius = w / 2;
+    final strokeWidth = w * 0.21;
+    final ringRadius = (w - strokeWidth) * 0.48;
+    final arcRect = Rect.fromCircle(center: center, radius: ringRadius);
 
-    // Blue horizontal bar
-    final barRect = Rect.fromLTRB(w * 0.45, h * 0.38, w, h * 0.62);
+    Paint strokePaint(Color color) => Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.butt
+      ..isAntiAlias = true;
+
+    // Google 4-color "G" ring (transparent center, zero white blob)
+    canvas.drawArc(arcRect, -0.06, 0.86, false, strokePaint(const Color(0xFF4285F4)));
+    canvas.drawArc(arcRect, 0.78, 1.56, false, strokePaint(const Color(0xFF34A853)));
+    canvas.drawArc(arcRect, 2.32, 1.50, false, strokePaint(const Color(0xFFFBBC05)));
+    canvas.drawArc(arcRect, 3.80, 1.75, false, strokePaint(const Color(0xFFEA4335)));
+
+    // Clean horizontal blue crossbar aligned flush with outer ring right edge
+    final barPaint = Paint()
+      ..color = const Color(0xFF4285F4)
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+    final barRight = center.dx + ringRadius + strokeWidth / 2;
+    final barTop = center.dy - strokeWidth * 0.46;
+    final barBottom = center.dy + strokeWidth * 0.46;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(barRect, const Radius.circular(2)),
-      bluePaint,
-    );
-
-    // Outer circle bounds
-    final rect = Rect.fromCircle(center: center, radius: radius * 0.85);
-
-    // Blue arc (bottom right to right)
-    canvas.drawArc(rect, -0.4, 0.9, true, bluePaint);
-
-    // Green arc (bottom)
-    canvas.drawArc(rect, 0.5, 1.4, true, greenPaint);
-
-    // Yellow arc (left)
-    canvas.drawArc(rect, 1.9, 1.4, true, yellowPaint);
-
-    // Red arc (top)
-    canvas.drawArc(rect, 3.3, 1.5, true, redPaint);
-
-    // Inner cutout to make it a "G" ring
-    final innerPaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, radius * 0.50, innerPaint);
-
-    // Re-draw inner blue crossbar over inner circle cutout
-    canvas.drawRect(
-      Rect.fromLTRB(w * 0.48, h * 0.40, w * 0.92, h * 0.60),
-      bluePaint,
+      RRect.fromRectAndCorners(
+        Rect.fromLTRB(center.dx - w * 0.02, barTop, barRight, barBottom),
+        topLeft: const Radius.circular(1.5),
+        bottomLeft: const Radius.circular(1.5),
+        topRight: const Radius.circular(1.5),
+        bottomRight: const Radius.circular(3.0),
+      ),
+      barPaint,
     );
   }
 

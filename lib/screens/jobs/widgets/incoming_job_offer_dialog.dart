@@ -46,7 +46,7 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
       }
       if (_secondsLeft <= 1) {
         timer.cancel();
-        ref.read(activeBookingProvider.notifier).dismiss();
+        ref.read(activeBookingProvider.notifier).declineOffer(widget.booking.id);
         Navigator.of(context, rootNavigator: true).pop();
       } else {
         setState(() => _secondsLeft -= 1);
@@ -86,7 +86,7 @@ class _IncomingJobOfferDialogState extends ConsumerState<IncomingJobOfferDialog>
   }
 
   void _handleDecline() {
-    ref.read(activeBookingProvider.notifier).dismiss();
+    ref.read(activeBookingProvider.notifier).declineOffer(widget.booking.id);
     Navigator.of(context, rootNavigator: true).pop();
   }
 

@@ -13,11 +13,19 @@ import 'package:socket_io_client/src/manager.dart';
 
 import 'package:obcrew_app/data/repositories/http_auth_repository.dart';
 import 'package:obcrew_app/data/services/crew_socket_service.dart';
+import 'package:obcrew_app/domain/entities/agency_invite.dart';
 import 'package:obcrew_app/domain/entities/auth/auth_models.dart';
 import 'package:obcrew_app/domain/entities/booking_models.dart';
 import 'package:obcrew_app/domain/entities/location_models.dart';
+import 'package:obcrew_app/domain/repositories/auth_repository.dart';
+import 'package:obcrew_app/domain/repositories/booking_repository.dart';
+import 'package:obcrew_app/domain/repositories/duty_repository.dart';
 import 'package:obcrew_app/domain/repositories/location_repository.dart';
+import 'package:obcrew_app/providers/auth_provider.dart';
+import 'package:obcrew_app/providers/booking_provider.dart';
+import 'package:obcrew_app/providers/duty_provider.dart';
 import 'package:obcrew_app/providers/location_provider.dart';
+import 'package:obcrew_app/providers/socket_provider.dart';
 import 'package:obcrew_app/screens/jobs/widgets/booking_otp_dialog.dart';
 import 'package:obcrew_app/screens/jobs/widgets/incoming_job_offer_dialog.dart';
 
@@ -128,6 +136,8 @@ class _FakeManager extends Fake implements Manager {
 
 class _FakeCrewSocket extends Fake implements socket_io.Socket {
   final Map<String, List<Function(dynamic)>> _handlers = {};
+  final List<({String event, dynamic data})> emitted = [];
+  int connectCalls = 0;
   late final _FakeManager _manager;
 
   @override
@@ -158,7 +168,16 @@ class _FakeCrewSocket extends Fake implements socket_io.Socket {
       this;
 
   @override
-  socket_io.Socket connect() => this;
+  socket_io.Socket connect() {
+    connectCalls++;
+    return this;
+  }
+
+  @override
+  dynamic emit(String event, [dynamic data]) {
+    emitted.add((event: event, data: data));
+    return null;
+  }
 
   @override
   void dispose() {
@@ -171,6 +190,69 @@ class _FakeCrewSocket extends Fake implements socket_io.Socket {
       h(data);
     }
     _manager.trigger(event, data);
+  }
+}
+
+class _FakeAuthRepository extends Fake implements AuthRepository {
+  final AuthUser user;
+  final String token;
+
+  _FakeAuthRepository({required this.user, required this.token});
+
+  @override
+  Future<bool> isAuthenticated() async => true;
+
+  @override
+  Future<AuthUser?> getSavedUser() async => user;
+
+  @override
+  Future<AuthUser?> getCrewProfile() async => user;
+
+  @override
+  Future<String?> getSavedAccessToken() async => token;
+}
+
+class _FakeDutyRepository extends Fake implements DutyRepository {
+  final bool online;
+
+  _FakeDutyRepository({this.online = true});
+
+  @override
+  Future<bool> getDutyStatus() async => online;
+
+  @override
+  Future<List<AgencyInvite>> getAgencyInvites() async => const [];
+}
+
+class _FakeBookingRepository extends Fake implements BookingRepository {
+  List<BookingItem> myBookings = const [];
+
+  @override
+  Future<List<BookingItem>> getMyBookings() async => myBookings;
+
+  @override
+  Future<BookingItem> getBookingById(String id) async {
+    return myBookings.firstWhere(
+      (b) => b.id == id,
+      orElse: () => BookingItem(
+        id: id,
+        bookingCode: 'OB-$id',
+        status: BookingStatus.dispatched,
+        serviceType: BookingServiceType.driver,
+        fare: const BookingFare(estimatedFare: 350),
+      ),
+    );
+  }
+
+  @override
+  Future<BookingItem> completeBooking(String id) async {
+    return BookingItem(
+      id: id,
+      bookingCode: 'OB-DONE-1',
+      status: BookingStatus.completed,
+      serviceType: BookingServiceType.mechanic,
+      fare: const BookingFare(estimatedFare: 450, finalFare: 450),
+    );
   }
 }
 
@@ -472,6 +554,221 @@ void main() {
 
       socket!.trigger('reconnect');
       expect(connectedHits, 2);
+    });
+
+    test('ensureConnected reconnects disconnected sockets and dedupe handles distinct deliveries', () {
+      _FakeCrewSocket? notifSocket;
+      final notifService = CrewNotificationSocketService(
+        socketFactory: (url, opts) {
+          notifSocket = _FakeCrewSocket(opts);
+          return notifSocket!;
+        },
+      );
+
+      final receivedOffers = <String>[];
+      notifService.connect(
+        userId: 'user-1',
+        accessToken: 'a.b.c',
+        onNewJobOffer: (offer) => receivedOffers.add(offer.id),
+      );
+
+      expect(notifService.ensureConnected(), isFalse);
+      expect(notifSocket!.connectCalls, 1);
+
+      notifSocket!.connected = true;
+      expect(notifService.ensureConnected(), isTrue);
+      expect(notifSocket!.connectCalls, 1);
+
+      // Burst duplicate on notification:new + notification:alert is collapsed,
+      // while a distinct booking offer still delivers immediately.
+      notifSocket!.trigger('notification:new', {
+        'id': 'n-1',
+        'type': 'NEW_JOB_OFFER',
+        'data': {'bookingId': 'bk-1', 'serviceType': 'DRIVER'},
+      });
+      notifSocket!.trigger('notification:alert', {
+        'id': 'n-2',
+        'type': 'NEW_JOB_OFFER',
+        'data': {'bookingId': 'bk-1', 'serviceType': 'DRIVER'},
+      });
+      notifSocket!.trigger('notification:new', {
+        'id': 'n-3',
+        'type': 'NEW_JOB_OFFER',
+        'data': {'bookingId': 'bk-2', 'serviceType': 'MECHANIC'},
+      });
+      expect(receivedOffers, ['bk-1', 'bk-2']);
+    });
+
+    test('declineOffer blocks re-polling of declined booking while admitting other Driver/Mechanic offers', () async {
+      SharedPreferences.setMockInitialValues({});
+      final authRepo = _FakeAuthRepository(
+        user: const AuthUser(
+          id: 'crew-u-1',
+          phoneNumber: '+919999999999',
+          role: 'MECHANIC',
+          kycStatus: 'APPROVED',
+        ),
+        token: 'hdr.eyJzdWIiOiJjcmV3LXUtMSJ9.sig',
+      );
+      final bookingRepo = _FakeBookingRepository();
+      const offer1 = BookingItem(
+        id: 'bk-decline-1',
+        bookingCode: 'OB-DEC-1',
+        status: BookingStatus.dispatched,
+        serviceType: BookingServiceType.mechanic,
+        fare: BookingFare(estimatedFare: 500),
+      );
+      const offer2 = BookingItem(
+        id: 'bk-next-2',
+        bookingCode: 'OB-NEXT-2',
+        status: BookingStatus.dispatched,
+        serviceType: BookingServiceType.driver,
+        fare: BookingFare(estimatedFare: 350),
+      );
+      bookingRepo.myBookings = [offer1];
+
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo),
+          bookingRepositoryProvider.overrideWithValue(bookingRepo),
+          dutyRepositoryProvider.overrideWithValue(_FakeDutyRepository()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Force auth build
+      await container.read(authNotifierProvider.notifier).restoreSession();
+      container.read(activeBookingProvider);
+      await container.read(myBookingsProvider.notifier).refresh();
+
+      expect(container.read(activeBookingProvider).booking?.id, 'bk-decline-1');
+
+      // Decline offer1 -> state clears & stays declined even if GET /bookings/my
+      // still returns offer1 on the next poll
+      container.read(activeBookingProvider.notifier).declineOffer('bk-decline-1');
+      expect(container.read(activeBookingProvider).booking, isNull);
+      expect(
+        container.read(activeBookingProvider).declinedOfferIds,
+        contains('bk-decline-1'),
+      );
+
+      await container.read(myBookingsProvider.notifier).refresh();
+      expect(container.read(activeBookingProvider).booking, isNull);
+
+      // Even direct socket delivery of offer1 is ignored during cooldown,
+      // while offer2 is immediately admitted.
+      container.read(activeBookingProvider.notifier).receiveJobOffer(offer1);
+      expect(container.read(activeBookingProvider).booking, isNull);
+
+      container.read(activeBookingProvider.notifier).receiveJobOffer(offer2);
+      expect(container.read(activeBookingProvider).booking?.id, 'bk-next-2');
+    });
+
+    test('CrewSocketCoordinator emits free ping on permission grant, after complete, and recovers on app resume', () async {
+      SharedPreferences.setMockInitialValues({});
+      final authRepo = _FakeAuthRepository(
+        user: const AuthUser(
+          id: 'crew-u-2',
+          phoneNumber: '+918888888888',
+          role: 'MECHANIC',
+          kycStatus: 'APPROVED',
+        ),
+        token: 'hdr.eyJzdWIiOiJjcmV3LXUtMiJ9.sig',
+      );
+      final locationRepo = _PermissionReactiveLocationRepo();
+      final bookingRepo = _FakeBookingRepository();
+      _FakeCrewSocket? notifSocket;
+      _FakeCrewSocket? locSocket;
+
+      final notifService = CrewNotificationSocketService(
+        socketFactory: (_, opts) {
+          notifSocket = _FakeCrewSocket(opts);
+          return notifSocket!;
+        },
+      );
+      final locService = CrewLocationSocketService(
+        socketFactory: (_, opts) {
+          locSocket = _FakeCrewSocket(opts);
+          return locSocket!;
+        },
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(authRepo),
+          locationRepositoryProvider.overrideWithValue(locationRepo),
+          bookingRepositoryProvider.overrideWithValue(bookingRepo),
+          dutyRepositoryProvider.overrideWithValue(_FakeDutyRepository(online: true)),
+          notificationSocketServiceProvider.overrideWithValue(notifService),
+          locationSocketServiceProvider.overrideWithValue(locService),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container.listen(crewSocketCoordinatorProvider, (_, _) {});
+      await container.read(authNotifierProvider.notifier).restoreSession();
+      await container.read(dutyStateProvider.notifier).fetchDutyStatus();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      // Socket created in Pass 1 while permission was denied -> 0 pings emitted
+      expect(locSocket, isNotNull);
+      locSocket!.connected = true;
+      locSocket!.trigger('connect');
+      notifSocket!.connected = true;
+      notifSocket!.trigger('connect');
+      expect(locSocket!.emitted, isEmpty);
+
+      // Grant permission -> Pass 2 immediately emits free location ping (no jobId)
+      locationRepo.currentPermission = LocationPermissionStatus.granted;
+      await container.read(locationPermissionProvider.notifier).request();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      final firstPings = locSocket!.emitted
+          .where((e) => e.event == 'crew:location_ping')
+          .toList();
+      expect(firstPings, isNotEmpty);
+      expect((firstPings.last.data as Map).containsKey('jobId'), isFalse);
+
+      // Start an active mechanic job, then complete it -> immediately emits free ping (no jobId)
+      container.read(activeBookingProvider.notifier).setDispatched(
+        const BookingItem(
+          id: 'bk-mech-run-1',
+          bookingCode: 'OB-M-1',
+          status: BookingStatus.inProgress,
+          serviceType: BookingServiceType.mechanic,
+          fare: BookingFare(estimatedFare: 450),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final beforeCompleteCount = locSocket!.emitted.length;
+
+      final ok = await container
+          .read(activeBookingProvider.notifier)
+          .complete('bk-mech-run-1');
+      expect(ok, isTrue);
+      container
+          .read(activeBookingProvider.notifier)
+          .clearCompletedIfBooking('bk-mech-run-1');
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      final afterCompletePings = locSocket!.emitted
+          .skip(beforeCompleteCount)
+          .where((e) => e.event == 'crew:location_ping')
+          .toList();
+      expect(afterCompletePings, isNotEmpty);
+      expect((afterCompletePings.last.data as Map).containsKey('jobId'), isFalse);
+
+      // Simulate OS background disconnect -> onAppResumed() reconnects both sockets
+      locSocket!.connected = false;
+      notifSocket!.connected = false;
+      final prevLocConnects = locSocket!.connectCalls;
+      final prevNotifConnects = notifSocket!.connectCalls;
+
+      await container.read(crewSocketCoordinatorProvider.notifier).onAppResumed();
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+
+      expect(locSocket!.connectCalls, greaterThan(prevLocConnects));
+      expect(notifSocket!.connectCalls, greaterThan(prevNotifConnects));
     });
   });
 }

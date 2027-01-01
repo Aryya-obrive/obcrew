@@ -38,13 +38,15 @@ class MainShellScreen extends ConsumerStatefulWidget {
   ConsumerState<MainShellScreen> createState() => _MainShellScreenState();
 }
 
-class _MainShellScreenState extends ConsumerState<MainShellScreen> {
+class _MainShellScreenState extends ConsumerState<MainShellScreen>
+    with WidgetsBindingObserver {
   late int _currentIndex;
   String? _lastPopupBookingId;
 
   void _showIncomingJobPopup(BookingItem booking) {
     if (_lastPopupBookingId == booking.id || !mounted) return;
     _lastPopupBookingId = booking.id;
+    final shellRoute = ModalRoute.of(context);
     showGeneralDialog(
       context: context,
       barrierDismissible: false,
@@ -54,10 +56,20 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
       pageBuilder: (ctx, _, _) => IncomingJobOfferDialog(
         booking: booking,
         onViewMap: () {
-          if (mounted) setState(() => _currentIndex = 1);
+          if (!mounted) return;
+          if (shellRoute != null && !shellRoute.isCurrent) {
+            Navigator.of(context)
+                .popUntil((route) => route == shellRoute || route.isFirst);
+          }
+          setState(() => _currentIndex = 1);
         },
         onAccepted: () {
-          if (mounted) setState(() => _currentIndex = 1);
+          if (!mounted) return;
+          if (shellRoute != null && !shellRoute.isCurrent) {
+            Navigator.of(context)
+                .popUntil((route) => route == shellRoute || route.isFirst);
+          }
+          setState(() => _currentIndex = 1);
         },
       ),
       transitionBuilder: (ctx, anim, _, child) {
@@ -91,9 +103,23 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   void initState() {
     super.initState();
     _currentIndex = widget.initialIndex;
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_initializeFreshSessionConnectivity());
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      unawaited(ref.read(crewSocketCoordinatorProvider.notifier).onAppResumed());
+    }
   }
 
   Future<void> _initializeFreshSessionConnectivity() async {
@@ -111,22 +137,34 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         .syncPushNotifications(requestPermissions: true);
     if (!mounted) return;
 
-    unawaited(ref.read(dutyStateProvider.notifier).fetchDutyStatus());
+    await ref.read(dutyStateProvider.notifier).fetchDutyStatus();
+    if (!mounted) return;
     unawaited(ref.read(myBookingsProvider.notifier).refresh());
 
+    final activeNotifier = ref.read(activeBookingProvider.notifier);
     final current = ref.read(activeBookingProvider).booking;
+    final isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
+    final isViewingJobsTabDirectly = _currentIndex == 1 && isTopRoute;
+
     if (current != null &&
         (current.status == BookingStatus.accepted ||
             current.status == BookingStatus.arrived ||
             current.status == BookingStatus.inProgress) &&
         _currentIndex == 0) {
       setState(() => _currentIndex = 1);
-    } else if (current != null && current.canAccept && _currentIndex != 1) {
+    } else if (current != null &&
+        current.canAccept &&
+        !activeNotifier.isDeclined(current.id) &&
+        !isViewingJobsTabDirectly) {
       _showIncomingJobPopup(current);
     } else if (current == null) {
-      final pending = ref.read(myBookingsProvider).pendingBookings;
+      final pending = ref
+          .read(myBookingsProvider)
+          .pendingBookings
+          .where((b) => !activeNotifier.isDeclined(b.id))
+          .toList();
       if (pending.isNotEmpty) {
-        ref.read(activeBookingProvider.notifier).receiveJobOffer(pending.first);
+        activeNotifier.receiveJobOffer(pending.first);
       }
     }
   }
@@ -163,22 +201,27 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         return;
       }
 
+      final isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
+      final isViewingJobsTabDirectly = _currentIndex == 1 && isTopRoute;
       if (nextBooking.id != prevId &&
           nextBooking.canAccept &&
-          _currentIndex != 1 &&
+          !ref.read(activeBookingProvider.notifier).isDeclined(nextBooking.id) &&
+          !isViewingJobsTabDirectly &&
           mounted) {
         _showIncomingJobPopup(nextBooking);
       }
     });
 
     ref.listen<MyBookingsState>(myBookingsProvider, (previous, next) {
-      if (next.pendingBookings.isEmpty) return;
+      final activeNotifier = ref.read(activeBookingProvider.notifier);
+      final eligible = next.pendingBookings
+          .where((b) => !activeNotifier.isDeclined(b.id))
+          .toList();
+      if (eligible.isEmpty) return;
       final current = ref.read(activeBookingProvider).booking;
       if (current != null && current.isActive) return;
       if (current == null || (!current.isActive && !current.canAccept)) {
-        ref
-            .read(activeBookingProvider.notifier)
-            .receiveJobOffer(next.pendingBookings.first);
+        activeNotifier.receiveJobOffer(eligible.first);
       }
     });
 

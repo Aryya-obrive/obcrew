@@ -185,6 +185,10 @@ class CrewNotificationSocketService {
   String? _connectedUserId;
   bool _refreshInFlight = false;
   DateTime? _lastRefreshAt;
+  void Function(BookingItem offer)? _onNewJobOffer;
+  void Function(QuoteStatusAlert alert)? _onQuoteStatusChanged;
+  VoidCallback? _onAnyNotification;
+  VoidCallback? _onConnected;
 
   CrewNotificationSocketService({
     CrewSocketFactory? socketFactory,
@@ -202,6 +206,18 @@ class CrewNotificationSocketService {
     return 'https://api.obpark.in';
   }
 
+  /// Ensures an initialized notification socket is connected after app resume.
+  /// Returns `true` if already connected, or `false` if a connect/reconnect
+  /// is needed (or no socket has been initialized yet).
+  bool ensureConnected() {
+    final socket = _socket;
+    if (socket == null) return false;
+    if (socket.connected) return true;
+    debugPrint('[OBCrew Socket] ensureConnected -> reconnecting /notifications');
+    socket.connect();
+    return false;
+  }
+
   void connect({
     required String userId,
     required String accessToken,
@@ -211,6 +227,11 @@ class CrewNotificationSocketService {
     VoidCallback? onConnected,
   }) {
     if (userId.isEmpty || accessToken.isEmpty) return;
+    _onNewJobOffer = onNewJobOffer;
+    _onQuoteStatusChanged = onQuoteStatusChanged;
+    _onAnyNotification = onAnyNotification;
+    _onConnected = onConnected;
+
     if (_socket != null &&
         _connectedToken == accessToken &&
         _connectedUserId == userId &&
@@ -221,6 +242,10 @@ class CrewNotificationSocketService {
     disconnect();
     _connectedToken = accessToken;
     _connectedUserId = userId;
+    _onNewJobOffer = onNewJobOffer;
+    _onQuoteStatusChanged = onQuoteStatusChanged;
+    _onAnyNotification = onAnyNotification;
+    _onConnected = onConnected;
 
     final base = _backendBaseUrl.replaceAll(RegExp(r'/+$'), '');
     final socket = _socketFactory(
@@ -238,7 +263,7 @@ class CrewNotificationSocketService {
       debugPrint(
         '[OBCrew Socket] Connected to /notifications gateway (userId=$userId)',
       );
-      onConnected?.call();
+      _onConnected?.call();
     });
 
     socket.onConnectError((err) async {
@@ -273,7 +298,7 @@ class CrewNotificationSocketService {
 
     socket.onReconnect((_) {
       debugPrint('[OBCrew Socket] Notification reconnected (userId=$userId)');
-      onConnected?.call();
+      _onConnected?.call();
     });
 
     socket.on('notification:error', (err) {
@@ -285,6 +310,7 @@ class CrewNotificationSocketService {
     });
 
     final recentNotificationKeys = <String>[];
+    final recentOfferTimestamps = <String, DateTime>{};
     bool markSeenIfNew(String key) {
       if (key.isEmpty) return true;
       if (recentNotificationKeys.contains(key)) return false;
@@ -295,38 +321,50 @@ class CrewNotificationSocketService {
       return true;
     }
 
+    bool isDuplicateOfferBurst(String offerId) {
+      final now = DateTime.now();
+      recentOfferTimestamps.removeWhere(
+        (_, seenAt) => now.difference(seenAt) >= const Duration(seconds: 8),
+      );
+      if (recentOfferTimestamps.containsKey(offerId)) {
+        return true;
+      }
+      recentOfferTimestamps[offerId] = now;
+      return false;
+    }
+
     void handleNotification(dynamic raw) {
       if (raw is Map && raw['id'] != null) {
         if (!markSeenIfNew('id:${raw['id']}')) return;
       }
       final offer = parseNewJobOfferNotification(raw);
       if (offer != null) {
-        if (!markSeenIfNew('offer:${offer.id}')) return;
+        if (isDuplicateOfferBurst(offer.id)) return;
         debugPrint('[OBCrew Socket] Received NEW_JOB_OFFER: ${offer.shortId}');
-        onNewJobOffer(offer);
+        _onNewJobOffer?.call(offer);
         return;
       }
       final quoteAlert = parseQuoteStatusNotification(raw);
-      if (quoteAlert != null && onQuoteStatusChanged != null) {
+      if (quoteAlert != null && _onQuoteStatusChanged != null) {
         if (!markSeenIfNew('quote:${quoteAlert.bookingId}:${quoteAlert.status}')) {
           return;
         }
         debugPrint(
           '[OBCrew Socket] Received quote status ${quoteAlert.status} for ${quoteAlert.bookingId}',
         );
-        onQuoteStatusChanged(quoteAlert);
+        _onQuoteStatusChanged?.call(quoteAlert);
       }
     }
 
     socket.on('notification:new', (raw) {
       debugPrint('[OBCrew Socket] notification:new raw=$raw');
-      onAnyNotification?.call();
+      _onAnyNotification?.call();
       handleNotification(raw);
     });
 
     socket.on('notification:alert', (raw) {
       debugPrint('[OBCrew Socket] notification:alert raw=$raw');
-      onAnyNotification?.call();
+      _onAnyNotification?.call();
       handleNotification(raw);
     });
 
@@ -343,6 +381,10 @@ class CrewNotificationSocketService {
     _socket = null;
     _connectedToken = null;
     _connectedUserId = null;
+    _onNewJobOffer = null;
+    _onQuoteStatusChanged = null;
+    _onAnyNotification = null;
+    _onConnected = null;
   }
 }
 
@@ -357,6 +399,7 @@ class CrewLocationSocketService {
   String? _connectedToken;
   bool _refreshInFlight = false;
   DateTime? _lastRefreshAt;
+  VoidCallback? _onConnected;
 
   CrewLocationSocketService({
     CrewSocketFactory? socketFactory,
@@ -374,12 +417,23 @@ class CrewLocationSocketService {
     return 'https://maps.obpark.in';
   }
 
+  /// Ensures an initialized location socket is connected after app resume.
+  bool ensureConnected() {
+    final socket = _socket;
+    if (socket == null) return false;
+    if (socket.connected) return true;
+    debugPrint('[OBCrew Socket] ensureConnected -> reconnecting /location');
+    socket.connect();
+    return false;
+  }
+
   void connect({
     required String crewId,
     String? accessToken,
     VoidCallback? onConnected,
   }) {
     if (crewId.isEmpty) return;
+    _onConnected = onConnected;
     if (_socket != null &&
         _connectedCrewId == crewId &&
         _connectedToken == accessToken &&
@@ -390,6 +444,7 @@ class CrewLocationSocketService {
     disconnect();
     _connectedCrewId = crewId;
     _connectedToken = accessToken;
+    _onConnected = onConnected;
 
     final builder = io.OptionBuilder()
         .setTransports(['websocket'])
@@ -407,12 +462,12 @@ class CrewLocationSocketService {
 
     socket.onConnect((_) {
       debugPrint('[OBCrew Socket] Connected to $_mapsBaseUrl/location (crewId=$crewId)');
-      onConnected?.call();
+      _onConnected?.call();
     });
 
     socket.onReconnect((_) {
       debugPrint('[OBCrew Socket] Location reconnected (crewId=$crewId)');
-      onConnected?.call();
+      _onConnected?.call();
     });
 
     socket.onConnectError((err) async {
@@ -493,5 +548,6 @@ class CrewLocationSocketService {
     _socket = null;
     _connectedCrewId = null;
     _connectedToken = null;
+    _onConnected = null;
   }
 }

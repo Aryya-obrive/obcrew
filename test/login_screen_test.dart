@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,10 +37,25 @@ void main() {
       // Verify "Sign in to continue"
       expect(find.text('Sign in to continue'), findsOneWidget);
 
-      // Verify the 3 authentication buttons requested by user
+      // Verify authentication buttons (Apple Sign-In hidden on Android)
       expect(find.text('Continue with Google'), findsOneWidget);
-      expect(find.text('Continue with Apple'), findsOneWidget);
+      expect(find.text('Continue with Apple'), findsNothing);
       expect(find.text('Continue with Mobile Number'), findsOneWidget);
+
+      // Verify Apple Sign-In appears on iOS
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      try {
+        await tester.pumpWidget(
+          const ProviderScope(
+            child: MaterialApp(
+              home: LoginScreen(),
+            ),
+          ),
+        );
+        expect(find.text('Continue with Apple'), findsOneWidget);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
 
       // Verify OR divider
       expect(find.text('OR'), findsOneWidget);

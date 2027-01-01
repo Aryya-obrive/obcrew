@@ -16,6 +16,7 @@ import '../data/services/routing_service.dart';
 import '../domain/entities/booking_models.dart';
 import '../domain/repositories/booking_repository.dart';
 import 'auth_provider.dart';
+import 'duty_provider.dart';
 import 'earnings_provider.dart';
 import 'start_job_banner_provider.dart';
 
@@ -36,6 +37,7 @@ class ActiveBookingState {
   final String? errorMessage;
   final MechanicCustomerContact? customerContact;
   final RepairQuoteResult? activeQuote;
+  final Set<String> declinedOfferIds;
 
   const ActiveBookingState({
     this.booking,
@@ -43,6 +45,7 @@ class ActiveBookingState {
     this.errorMessage,
     this.customerContact,
     this.activeQuote,
+    this.declinedOfferIds = const <String>{},
   });
 
   ActiveBookingState copyWith({
@@ -51,6 +54,7 @@ class ActiveBookingState {
     String? errorMessage,
     MechanicCustomerContact? customerContact,
     RepairQuoteResult? activeQuote,
+    Set<String>? declinedOfferIds,
     bool clearBooking = false,
     bool clearError = false,
     bool clearContact = false,
@@ -63,6 +67,7 @@ class ActiveBookingState {
       customerContact:
           clearContact ? null : (customerContact ?? this.customerContact),
       activeQuote: clearQuote ? null : (activeQuote ?? this.activeQuote),
+      declinedOfferIds: declinedOfferIds ?? this.declinedOfferIds,
     );
   }
 }
@@ -71,13 +76,18 @@ class ActiveBookingState {
 /// DISPATCHED → ACCEPTED → ARRIVED → IN_PROGRESS → COMPLETED
 class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
   static const String _activeBookingPrefPrefix = 'obcrew_active_booking_';
+  static const Duration _declineCooldown = Duration(minutes: 3);
   String? _currentUserId;
   Timer? _quotePollTimer;
+  final Map<String, DateTime> _declinedOfferExpiry = <String, DateTime>{};
 
   @override
   ActiveBookingState build() {
     ref.onDispose(_stopQuotePolling);
     final userId = ref.watch(authNotifierProvider.select((s) => s.user?.id));
+    if (_currentUserId != userId) {
+      _declinedOfferExpiry.clear();
+    }
     _currentUserId = userId;
     if (userId == null || userId.isEmpty) {
       _stopQuotePolling();
@@ -276,9 +286,20 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
     refreshActiveQuoteStatus(current.id);
   }
 
+  Set<String> _activeDeclinedIds() {
+    final now = DateTime.now();
+    _declinedOfferExpiry.removeWhere((_, expiresAt) => !now.isBefore(expiresAt));
+    return Set<String>.unmodifiable(_declinedOfferExpiry.keys);
+  }
+
+  /// Returns `true` if the partner recently declined this booking offer.
+  bool isDeclined(String bookingId) =>
+      _activeDeclinedIds().contains(bookingId);
+
   /// Handles an incoming `NEW_JOB_OFFER` pushed over Socket.IO.
   /// Does not replace an already-active accepted/arrived/in-progress trip.
   void receiveJobOffer(BookingItem offer) {
+    if (isDeclined(offer.id)) return;
     final current = state.booking;
     // Guard: only block if the driver already has an accepted/arrived/in-progress trip.
     // Do NOT block if current is null, completed, cancelled, or another pending/dispatched offer.
@@ -290,7 +311,10 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
     }
     if (current?.id == offer.id) return;
 
-    state = ActiveBookingState(booking: offer);
+    state = ActiveBookingState(
+      booking: offer,
+      declinedOfferIds: _activeDeclinedIds(),
+    );
     unawaited(JobAlertSoundService.playNewJobAlert());
 
     // Enrich missing coordinates/customer details from GET /bookings/:id,
@@ -468,8 +492,27 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
   /// Clears the active booking after completion / dismissal.
   void dismiss() {
     _stopQuotePolling();
-    state = const ActiveBookingState();
+    state = ActiveBookingState(declinedOfferIds: _activeDeclinedIds());
     _persistActiveBooking(null);
+  }
+
+  /// Declines a dispatched offer locally with a cooldown so polling does not
+  /// resurrect it immediately while still allowing any other incoming job.
+  void declineOffer(String bookingId) {
+    final trimmed = bookingId.trim();
+    if (trimmed.isNotEmpty) {
+      _declinedOfferExpiry[trimmed] = DateTime.now().add(_declineCooldown);
+    }
+    dismiss();
+  }
+
+  /// Immediately clears [state] when a completed job has already been handed off
+  /// to `TripCompletedScreen`.
+  void clearCompletedIfBooking(String bookingId) {
+    final current = state.booking;
+    if (current != null && current.id == bookingId && current.isCompleted) {
+      dismiss();
+    }
   }
 
   /// Accepts the dispatched booking: DISPATCHED → ACCEPTED.
@@ -525,7 +568,7 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
     final repo = ref.read(bookingRepositoryProvider);
     try {
       await repo.cancelBooking(bookingId, reason);
-      state = const ActiveBookingState();
+      state = ActiveBookingState(declinedOfferIds: _activeDeclinedIds());
       _persistActiveBooking(null);
       ref.read(myBookingsProvider.notifier).refresh();
       return true;
@@ -650,6 +693,7 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
         booking: merged,
         activeQuote: preservedQuote,
         customerContact: state.customerContact,
+        declinedOfferIds: _activeDeclinedIds(),
         isLoading: false,
       );
       _persistActiveBooking(merged);
@@ -660,19 +704,19 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
         ref.read(startJobBannerProvider.notifier).triggerForBooking(merged);
       }
 
-      // After completion, refresh history/wallet then clear state so the
-      // notification socket can deliver the next job offer unimpeded.
+      // After completion, refresh duty/history/wallet then clear state quickly
+      // so sockets & polling accept the next job offer immediately.
       if (updated.status == BookingStatus.completed) {
         if (preservedQuote != null) {
           await QuotePersistenceService.saveQuote(updated.id, preservedQuote);
         }
         ref.read(myBookingsProvider.notifier).refresh();
         ref.read(earningsProvider.notifier).refresh();
-        // Delay dismissal slightly so TripCompletedScreen can read the state.
-        Future.delayed(const Duration(seconds: 3), () {
-          final current = state.booking;
-          if (current != null && current.isCompleted) {
-            dismiss();
+        ref.read(dutyStateProvider.notifier).fetchDutyStatus();
+        // Brief fallback cleanup in case the UI didn't call clearCompletedIfBooking.
+        Future.delayed(const Duration(seconds: 1), () {
+          if (ref.mounted) {
+            clearCompletedIfBooking(updated.id);
           }
         });
       }
@@ -775,10 +819,16 @@ class MyBookingsNotifier extends Notifier<MyBookingsState> {
       unawaited(_hydrateCompletedMechanicDetails(repo, hydrated));
 
       // Auto-promote the most recent active/dispatched booking to activeBookingProvider
-      final actionable = hydrated.where((b) => b.isActive || b.canAccept).toList();
+      // while skipping offers the partner already declined during this cooldown window.
+      final activeNotifier = ref.read(activeBookingProvider.notifier);
+      final actionable = hydrated
+          .where(
+            (b) => b.isActive && !(b.canAccept && activeNotifier.isDeclined(b.id)),
+          )
+          .toList();
       if (actionable.isNotEmpty) {
         final top = actionable.first;
-        ref.read(activeBookingProvider.notifier).setDispatched(top);
+        activeNotifier.setDispatched(top);
       } else {
         // Do not blindly dismiss an active accepted/arrived/in-progress trip if
         // GET /bookings/my omits it. Verify its actual status via GET /bookings/:id.

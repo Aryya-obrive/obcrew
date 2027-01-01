@@ -77,8 +77,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         setState(() => _secondsRemaining--);
       } else {
         timer.cancel();
-        // Auto-decline: just dismiss the active booking display
-        ref.read(activeBookingProvider.notifier).dismiss();
+        // Auto-decline: add to cooldown list and dismiss the active offer
+        ref.read(activeBookingProvider.notifier).declineOffer(bookingId);
       }
     });
   }
@@ -165,6 +165,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
         .complete(booking.id);
     if (mounted) {
       if (success) {
+        final completed = ref.read(activeBookingProvider).booking ?? booking;
+        ref
+            .read(activeBookingProvider.notifier)
+            .clearCompletedIfBooking(completed.id);
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -172,22 +176,26 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
               partnerType: widget.partnerType,
               partnerName: 'Crew Partner',
               details: TripCompletedDetails(
-                tripId: booking.shortId,
-                bookingId: booking.id,
-                customerName: booking.customer?.fullName,
+                tripId: completed.shortId,
+                bookingId: completed.id,
+                customerName: completed.customer?.fullName,
                 partnerName: 'Crew Partner',
-                earnedAmount: booking.fare.crewEarning ?? (booking.fare.effectiveFare * 0.85),
-                pickupLocation: booking.displayPickup,
-                dropLocation: booking.displayDropoff,
+                earnedAmount: completed.fare.crewEarning ??
+                    (completed.fare.effectiveFare * 0.85),
+                pickupLocation: completed.displayPickup,
+                dropLocation: completed.displayDropoff,
                 timestampText: 'Just now',
-                rideCategory: booking.serviceType == BookingServiceType.driver
+                rideCategory: completed.serviceType == BookingServiceType.driver
                     ? 'Driver Trip'
                     : 'Mechanic Service',
-                distanceKm: 5.0,
-                durationText: 'Completed',
-                tripFare: booking.fare.effectiveFare,
-                platformFee: booking.fare.effectiveFare * 0.15,
-                paymentMethod: 'Wallet Transfer',
+                distanceKm: completed.distanceKm ?? 5.0,
+                durationText: completed.durationMinutes != null
+                    ? '${completed.durationMinutes}m'
+                    : 'Completed',
+                tripFare: completed.fare.effectiveFare,
+                platformFee: completed.fare.platformFee ??
+                    (completed.fare.effectiveFare * 0.15),
+                paymentMethod: completed.fare.paymentMethod ?? 'Wallet Transfer',
               ),
             ),
           ),
@@ -227,10 +235,10 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     }
   }
 
-  // ── Decline (Dismiss) ─────────────────────────────────────────────────────
-  void _handleDecline() {
+  // ── Decline (Dismiss with cooldown) ───────────────────────────────────────
+  void _handleDecline(BookingItem booking) {
     _countdownTimer?.cancel();
-    ref.read(activeBookingProvider.notifier).dismiss();
+    ref.read(activeBookingProvider.notifier).declineOffer(booking.id);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -985,7 +993,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
       return _buildTwoButtonRow(
         leftLabel: 'DECLINE',
         leftSub: 'See other requests',
-        leftOnTap: _handleDecline,
+        leftOnTap: () => _handleDecline(booking),
         rightLabel: isDriver ? 'ACCEPT TRIP' : 'ACCEPT JOB',
         rightSub: 'Start earning',
         rightOnTap: () => _handleAccept(booking),
