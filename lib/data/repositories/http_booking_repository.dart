@@ -213,6 +213,79 @@ class HttpBookingRepository implements BookingRepository {
   Future<BookingItem> completeBooking(String id) async {
     try {
       final response = await _post(Uri.parse('$_baseUrl/bookings/$id/complete'));
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map) {
+          final inner = decoded['data'] is Map
+              ? decoded['data'] as Map
+              : (decoded['booking'] is Map ? decoded['booking'] as Map : decoded);
+          final merged = Map<String, dynamic>.from(inner);
+
+          // Merge any sibling earning / settlement fields returned at the top
+          // level or nested under 'earning' / 'walletEarning' / 'payment'.
+          void mergeFareKeys(dynamic source) {
+            if (source is! Map) return;
+            const keys = [
+              'finalFare',
+              'finalAmount',
+              'totalAmount',
+              'totalFare',
+              'estimatedFare',
+              'crewEarning',
+              'netCrewEarning',
+              'netEarnings',
+              'netEarning',
+              'earning',
+              'platformFee',
+              'platformCommission',
+              'paymentMethod',
+              'distanceKm',
+              'durationMinutes',
+            ];
+            for (final k in keys) {
+              if (source[k] != null && source[k] is! Map) {
+                merged[k] ??= source[k];
+              }
+            }
+          }
+
+          mergeFareKeys(decoded['earning']);
+          mergeFareKeys(decoded['walletEarning']);
+          mergeFareKeys(decoded['payment']);
+          mergeFareKeys(decoded);
+
+          // Ensure finalFare recognizes totalFare if present
+          merged['finalFare'] ??= merged['totalFare'];
+
+          var item = BookingItem.fromJson(merged);
+          final hasAmount = item.fare.effectiveFare > 0 ||
+              (item.fare.crewEarning != null && item.fare.crewEarning! > 0);
+          if (!hasAmount) {
+            try {
+              final fresh = await getBookingById(id);
+              item = item.copyWith(
+                fare: BookingFare(
+                  estimatedFare:
+                      item.fare.estimatedFare ?? fresh.fare.estimatedFare,
+                  finalFare: item.fare.finalFare ?? fresh.fare.finalFare,
+                  crewEarning: item.fare.crewEarning ?? fresh.fare.crewEarning,
+                  platformFee: item.fare.platformFee ?? fresh.fare.platformFee,
+                  paymentMethod:
+                      item.fare.paymentMethod ?? fresh.fare.paymentMethod,
+                ),
+                distanceKm: item.distanceKm ?? fresh.distanceKm,
+                durationMinutes: item.durationMinutes ?? fresh.durationMinutes,
+                customer: item.customer ?? fresh.customer,
+                vehicle: item.vehicle ?? fresh.vehicle,
+                pickupAddress: item.pickupAddress ?? fresh.pickupAddress,
+                dropoffAddress: item.dropoffAddress ?? fresh.dropoffAddress,
+                activeQuote: item.activeQuote ?? fresh.activeQuote,
+              );
+            } catch (_) {}
+          }
+          return item;
+        }
+      }
       return _parseBooking(response, 'complete booking');
     } on TimeoutException {
       throw const BookingException('Complete request timed out.');

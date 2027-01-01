@@ -1,3 +1,6 @@
+import 'booking_models.dart';
+import 'earnings_models.dart';
+
 enum TripStatus {
   upcoming,
   completed,
@@ -162,6 +165,10 @@ class TripCompletedDetails {
 
   TripCompletedDetails copyWith({
     String? tripId,
+    String? bookingId,
+    String? customerName,
+    String? customerPhone,
+    String? vehicleInfo,
     String? partnerName,
     double? earnedAmount,
     String? pickupLocation,
@@ -175,9 +182,16 @@ class TripCompletedDetails {
     String? paymentMethod,
     int? milestoneCurrent,
     int? milestoneTarget,
+    bool? isMechanicService,
+    double? partsCost,
+    double? laborCost,
   }) {
     return TripCompletedDetails(
       tripId: tripId ?? this.tripId,
+      bookingId: bookingId ?? this.bookingId,
+      customerName: customerName ?? this.customerName,
+      customerPhone: customerPhone ?? this.customerPhone,
+      vehicleInfo: vehicleInfo ?? this.vehicleInfo,
       partnerName: partnerName ?? this.partnerName,
       earnedAmount: earnedAmount ?? this.earnedAmount,
       pickupLocation: pickupLocation ?? this.pickupLocation,
@@ -191,6 +205,93 @@ class TripCompletedDetails {
       paymentMethod: paymentMethod ?? this.paymentMethod,
       milestoneCurrent: milestoneCurrent ?? this.milestoneCurrent,
       milestoneTarget: milestoneTarget ?? this.milestoneTarget,
+      isMechanicService: isMechanicService ?? this.isMechanicService,
+      partsCost: partsCost ?? this.partsCost,
+      laborCost: laborCost ?? this.laborCost,
+    );
+  }
+
+  /// Resolves receipt & breakdown numbers from the completed booking, pre-completion
+  /// snapshot, approved mechanic quote, and wallet ledger history so completed receipts
+  /// never display ₹0 when any source already holds the settled or estimated fare.
+  factory TripCompletedDetails.resolveFromBooking({
+    required BookingItem completed,
+    required BookingItem fallback,
+    required String partnerName,
+    List<WalletEarningItem> walletHistory = const <WalletEarningItem>[],
+  }) {
+    double? pos(double? v) => (v != null && v > 0) ? v : null;
+
+    final rawQuote = completed.activeQuote ?? fallback.activeQuote;
+    final approvedQuote =
+        (rawQuote != null && rawQuote.isApproved) ? rawQuote : null;
+    final isMechanic =
+        completed.serviceType == BookingServiceType.mechanic ||
+            fallback.serviceType == BookingServiceType.mechanic;
+
+    WalletEarningItem? matchedWallet;
+    for (final item in walletHistory) {
+      if (item.matchesBooking(
+        id: completed.id,
+        code: completed.bookingCode ?? fallback.bookingCode,
+        shortId: completed.shortId,
+      )) {
+        matchedWallet = item;
+        break;
+      }
+    }
+
+    final resolvedCustomer = completed.customer ?? fallback.customer;
+    final resolvedVehicle = completed.vehicle ?? fallback.vehicle;
+    final totalFare = pos(completed.fare.finalFare) ??
+        pos(approvedQuote?.totalQuoteAmount) ??
+        pos(completed.fare.estimatedFare) ??
+        pos(fallback.fare.finalFare) ??
+        pos(fallback.fare.estimatedFare) ??
+        pos(matchedWallet?.totalFare) ??
+        0.0;
+    final earned = pos(completed.fare.crewEarning) ??
+        pos(fallback.fare.crewEarning) ??
+        pos(matchedWallet?.netEarnings) ??
+        (totalFare * 0.85);
+    final fee = pos(completed.fare.platformFee) ??
+        pos(fallback.fare.platformFee) ??
+        pos(matchedWallet?.platformFee) ??
+        (totalFare * 0.15);
+
+    final durMins = completed.durationMinutes ?? fallback.durationMinutes;
+    final distKm =
+        pos(completed.distanceKm) ?? pos(fallback.distanceKm) ?? 0.0;
+    final resolvedName = partnerName.trim().isNotEmpty
+        ? partnerName.trim()
+        : (isMechanic ? 'Mechanic Partner' : 'Crew Partner');
+
+    return TripCompletedDetails(
+      tripId: completed.shortId,
+      bookingId: completed.id,
+      customerName: resolvedCustomer?.fullName,
+      customerPhone: resolvedCustomer?.phoneNumber,
+      vehicleInfo: resolvedVehicle?.licensePlate != null
+          ? '${resolvedVehicle!.displayName} • ${resolvedVehicle.licensePlate}'
+          : resolvedVehicle?.displayName,
+      partnerName: resolvedName,
+      earnedAmount: earned,
+      pickupLocation: completed.pickupAddress ?? fallback.displayPickup,
+      dropLocation: isMechanic
+          ? (resolvedVehicle?.displayName ?? 'On-Site Breakdown Repair')
+          : (completed.dropoffAddress ?? fallback.displayDropoff),
+      timestampText: 'Just now',
+      rideCategory: isMechanic ? 'Mechanic Service' : 'Driver Trip',
+      distanceKm: distKm,
+      durationText: durMins != null ? '${durMins}m' : 'Completed',
+      tripFare: totalFare,
+      platformFee: fee,
+      paymentMethod: completed.fare.paymentMethod ??
+          fallback.fare.paymentMethod ??
+          'Wallet Transfer',
+      isMechanicService: isMechanic,
+      partsCost: approvedQuote?.totalPartsCost,
+      laborCost: approvedQuote?.totalLaborCost,
     );
   }
 

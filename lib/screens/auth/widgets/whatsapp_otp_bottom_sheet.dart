@@ -146,9 +146,11 @@ class _WhatsAppOtpBottomSheetState
       _errorMessage = null;
     });
 
+    final roleParam = widget.role.trim().isEmpty ? null : widget.role.trim();
+
     await ref.read(authNotifierProvider.notifier).sendFirebasePhoneOtp(
           phone: widget.phoneNumber,
-          role: widget.role,
+          role: roleParam,
           onCodeSent: (verificationId, resendToken) {
             if (!mounted) return;
             setState(() {
@@ -192,9 +194,11 @@ class _WhatsAppOtpBottomSheetState
       _errorMessage = null;
     });
 
+    final roleParam = widget.role.trim().isEmpty ? null : widget.role.trim();
+
     final success = await ref.read(authNotifierProvider.notifier).sendWhatsAppOtp(
           phone: widget.phoneNumber,
-          role: widget.role,
+          role: roleParam,
         );
 
     if (!mounted) return;
@@ -240,21 +244,25 @@ class _WhatsAppOtpBottomSheetState
           });
           return;
         }
+        final roleParam =
+            widget.role.trim().isEmpty ? null : widget.role.trim();
         success = await ref
             .read(authNotifierProvider.notifier)
             .verifyFirebasePhoneOtp(
               verificationId: _smsVerificationId!,
               smsCode: otp,
               phone: widget.phoneNumber,
-              role: widget.role,
+              role: roleParam,
             );
       } else {
+        final roleParam =
+            widget.role.trim().isEmpty ? null : widget.role.trim();
         success = await ref
             .read(authNotifierProvider.notifier)
             .verifyWhatsAppOtp(
               phone: widget.phoneNumber,
               otp: otp,
-              role: widget.role,
+              role: roleParam,
             );
       }
 

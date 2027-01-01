@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_colors.dart';
+import 'core/widgets/force_update_gate.dart';
 import 'core/widgets/start_job/mechanic_torque_header.dart';
 import 'core/widgets/start_job/seat_belt_ride_header.dart';
 import 'domain/entities/partner_type.dart';
@@ -70,11 +71,13 @@ class OBCrewApp extends StatelessWidget {
       title: 'OBCREW',
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
-        return Stack(
-          children: [
-            ?child,
-            const _GlobalStartJobHeaderOverlay(),
-          ],
+        return ForceUpdateGate(
+          child: Stack(
+            children: [
+              ?child,
+              const _GlobalStartJobHeaderOverlay(),
+            ],
+          ),
         );
       },
       theme: ThemeData(

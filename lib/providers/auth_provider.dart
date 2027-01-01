@@ -270,7 +270,7 @@ class AuthNotifier extends Notifier<AuthState> {
   /// Dispatches a 6-digit verification code to the partner's WhatsApp number.
   Future<bool> sendWhatsAppOtp({
     required String phone,
-    String role = 'DRIVER',
+    String? role,
   }) async {
     try {
       final repo = ref.read(authRepositoryProvider);
@@ -291,7 +291,7 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<bool> verifyWhatsAppOtp({
     required String phone,
     required String otp,
-    String role = 'DRIVER',
+    String? role,
   }) async {
     state = AuthState.loading();
     try {
@@ -316,7 +316,9 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   /// Authenticates with Google + Firebase and holds the token until the user
-  /// chooses Driver or Mechanic on the role selection screen.
+  /// chooses Driver or Mechanic on the role selection screen (never calling
+  /// POST /auth/login before a role is selected, so new users aren't defaulted
+  /// to DRIVER by the backend).
   Future<bool> startGoogleAuthForRoleSelection() async {
     state = AuthState.loading();
     try {
@@ -333,11 +335,13 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
-  /// Authenticates with Email + Password in Firebase and holds the token until
-  /// the user chooses Driver or Mechanic on the role selection screen.
+  /// Authenticates (and optionally registers when [allowRegistration] is true)
+  /// with Email + Password in Firebase and holds the token until role selection
+  /// and KYC onboarding (never calling POST /auth/login without targetRole).
   Future<bool> startEmailAuthForRoleSelection({
     required String email,
     required String password,
+    bool allowRegistration = false,
   }) async {
     state = AuthState.loading();
     try {
@@ -345,6 +349,7 @@ class AuthNotifier extends Notifier<AuthState> {
       final idToken = await repo.authenticateEmailWithFirebase(
         email: email,
         password: password,
+        allowRegistration: allowRegistration,
       );
       state = AuthState.unauthenticated(pendingFirebaseIdToken: idToken);
       return true;
@@ -436,7 +441,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required void Function(String verificationId, int? resendToken) onCodeSent,
     required void Function(String errorMessage) onError,
     void Function(AuthUser user)? onAutoVerified,
-    String role = 'DRIVER',
+    String? role,
   }) async {
     try {
       final repo = ref.read(authRepositoryProvider);
@@ -463,7 +468,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required String verificationId,
     required String smsCode,
     required String phone,
-    String role = 'DRIVER',
+    String? role,
   }) async {
     state = AuthState.loading();
     try {

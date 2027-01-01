@@ -6,15 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/obcrew_pressable.dart';
-import '../../domain/entities/partner_type.dart';
 import '../../providers/auth_provider.dart';
-import '../../providers/dashboard_provider.dart';
 import '../../providers/profile_provider.dart';
-import '../home/main_shell_screen.dart';
 import '../onboarding_kyc/choose_partner_type_screen.dart';
-import '../onboarding_kyc/verification_in_progress_screen.dart';
-import '../onboarding_kyc/verify_documents_screen.dart';
-import 'widgets/whatsapp_otp_bottom_sheet.dart';
 
 enum AuthInputMode {
   email,
@@ -60,146 +54,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _proceedToNextScreen() async {
-    Widget destination;
-
-    if (widget.nextScreen != null) {
-      destination = widget.nextScreen!;
-    } else {
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        // Remove legacy global key if it exists
-        await prefs.remove('obcrew_onboarding_completed');
-
-        final authUser = ref.read(authNotifierProvider).user;
-        final currentPhone = prefs.getString('obcrew_current_login_phone') ??
-            (authUser?.phoneNumber.replaceAll(RegExp(r'\D'), '') ??
-                _inputController.text.replaceAll(RegExp(r'\D'), ''));
-
-        // Determine if this is an EXISTING user who has already completed onboarding:
-        // 1. Cloud check: Name is configured (not backend's default placeholder 'User')
-        final hasCloudName = authUser != null &&
-            authUser.firstName.trim().isNotEmpty &&
-            authUser.firstName.trim().toLowerCase() != 'user';
-
-        // 2. Cloud check: KYC status has progressed beyond initial 'DRAFT'
-        final hasAdvancedKyc = authUser != null &&
-            authUser.kycStatus.trim().isNotEmpty &&
-            authUser.kycStatus.trim().toUpperCase() != 'DRAFT';
-
-        // 3. Check verification states (dashboard access requires admin verification)
-        final kycUpper = authUser?.kycStatus.trim().toUpperCase() ?? '';
-
-        final isKycVerified = kycUpper == 'VERIFIED' || kycUpper == 'APPROVED';
-        final isKycUnderReview = kycUpper == 'PENDING' ||
-            kycUpper == 'UNDER_REVIEW' ||
-            kycUpper == 'IN_PROGRESS' ||
-            (currentPhone.isNotEmpty &&
-                (prefs.getBool('obcrew_kyc_under_review_$currentPhone') ?? false));
-        final isAtDocVerification = kycUpper == 'DOCUMENTS_PENDING' ||
-            kycUpper == 'REJECTED' ||
-            kycUpper == 'ACTION_REQUIRED' ||
-            (currentPhone.isNotEmpty &&
-                (prefs.getBool('obcrew_at_verify_documents_$currentPhone') ?? false));
-
-        final isExistingUser = hasCloudName || hasAdvancedKyc;
-
-        if (isExistingUser) {
-          // Resolve role and partner name
-          final roleStr = authUser.role.trim().isNotEmpty
-              ? authUser.role.trim()
-              : (prefs.getString('obcrew_role_$currentPhone')?.trim() ?? 'DRIVER');
-
-          final partnerType = roleStr.toUpperCase() == 'MECHANIC'
-              ? PartnerType.mechanic
-              : PartnerType.driver;
-
-          String partnerName = '';
-          if (hasCloudName) {
-            partnerName = authUser.fullName.trim();
-          } else {
-            final savedLocalName = prefs.getString('obcrew_name_$currentPhone');
-            if (savedLocalName != null && savedLocalName.trim().isNotEmpty) {
-              partnerName = savedLocalName.trim();
-            } else {
-              partnerName = 'Partner';
-            }
-          }
-
-          final emailStr = authUser.email?.trim();
-          final cityStr = authUser.city?.trim();
-
-          // Cache to local device storage
-          if (currentPhone.isNotEmpty) {
-            await prefs.setString('obcrew_name_$currentPhone', partnerName);
-            await prefs.setString('obcrew_role_$currentPhone', roleStr);
-            if (cityStr != null && cityStr.isNotEmpty) {
-              await prefs.setString('obcrew_city_$currentPhone', cityStr);
-            }
-            if (emailStr != null && emailStr.isNotEmpty) {
-              await prefs.setString('obcrew_email_$currentPhone', emailStr);
-            }
-          }
-          await prefs.setString('obcrew_saved_partner_name', partnerName);
-
-          // Update active providers with real partner name and type
-          if (currentPhone.isNotEmpty) {
-            ref.read(profileProvider.notifier).setPhoneNumber(currentPhone);
-          }
-          ref.read(profileProvider.notifier).setPartnerName(partnerName);
-          if (emailStr != null && emailStr.isNotEmpty) {
-            ref.read(profileProvider.notifier).setEmail(emailStr);
-          }
-          ref.read(dashboardProvider.notifier).setPartner(
-                name: partnerName,
-                type: partnerType,
-              );
-
-          // Destination branching based on verification status:
-          if (isKycVerified) {
-            if (currentPhone.isNotEmpty) {
-              await prefs.setBool('obcrew_onboarding_completed_$currentPhone', true);
-              await prefs.remove('obcrew_at_verify_documents_$currentPhone');
-              await prefs.remove('obcrew_kyc_under_review_$currentPhone');
-            }
-            destination = MainShellScreen(
-              partnerType: partnerType,
-              partnerName: partnerName,
-            );
-          } else if (isKycUnderReview) {
-            destination = VerificationInProgressScreen(
-              partnerType: partnerType,
-              partnerName: partnerName,
-            );
-          } else if (isAtDocVerification) {
-            destination = VerifyDocumentsScreen(
-              partnerType: partnerType,
-              partnerName: partnerName,
-            );
-          } else {
-            destination = const ChoosePartnerTypeScreen();
-          }
-        } else {
-          // Brand NEW user -> Must select role and go through onboarding & KYC
-          destination = const ChoosePartnerTypeScreen();
-        }
-      } catch (_) {
-        destination = const ChoosePartnerTypeScreen();
-      }
-    }
-
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => destination,
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        transitionDuration: const Duration(milliseconds: 450),
-      ),
-    );
-  }
-
   Future<void> _handleSocialAuth(String provider) async {
     if (provider == 'Google') {
       setState(() {
@@ -233,25 +87,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
 
     setState(() {
-      _isLoading = true;
-      _errorMessage = null;
+      _errorMessage =
+          '$provider sign-in is not enabled yet. Please use Google, Email, or Mobile Number.';
     });
-
-    // Simulated short authentication delay for other providers
-    await Future.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
-
-    setState(() {
-      _isLoading = false;
-    });
-
-    await _proceedToNextScreen();
   }
 
   Future<void> _showEmailPasswordDialog(String email) async {
     final passwordController = TextEditingController();
+    final confirmPasswordController = TextEditingController();
     bool isObscured = true;
     bool isSubmitting = false;
+    bool isRegisterMode = false;
     String? dialogError;
 
     await showLiquidGlassBottomSheet(
@@ -269,155 +115,220 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             top: 24,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Email Authentication',
-                    style: TextStyle(
-                      fontFamily: 'HelveticaNeue',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF2A2720),
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Signing in as: $email',
-                style: const TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 12,
-                  color: Color(0xFF78857F),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Container(
-                decoration: AppColors.formCardDecoration(radius: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                child: TextField(
-                  controller: passwordController,
-                  obscureText: isObscured,
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    hintText: 'Enter account password',
-                    prefixIcon: const Icon(Icons.lock_outline_rounded,
-                        color: Color(0xFF2A2720)),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        isObscured ? Icons.visibility_off : Icons.visibility,
-                        color: const Color(0xFF78857F),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      isRegisterMode
+                          ? 'Register Partner Account'
+                          : 'Email Sign In',
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF2A2720),
                       ),
-                      onPressed: () =>
-                          setModalState(() => isObscured = !isObscured),
                     ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                  ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(ctx),
+                    ),
+                  ],
                 ),
-              ),
-              if (dialogError != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
                 Text(
-                  dialogError!,
+                  isRegisterMode
+                      ? 'Create credentials for $email, then select your role and complete KYC.'
+                      : 'Signing in as: $email',
                   style: const TextStyle(
                     fontFamily: 'HelveticaNeue',
-                    fontSize: 11.5,
-                    color: Color(0xFFD94B45),
+                    fontSize: 12,
+                    color: Color(0xFF78857F),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Container(
+                  decoration: AppColors.formCardDecoration(radius: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                  child: TextField(
+                    controller: passwordController,
+                    obscureText: isObscured,
+                    decoration: InputDecoration(
+                      labelText: 'Password',
+                      hintText: 'Enter account password',
+                      prefixIcon: const Icon(Icons.lock_outline_rounded,
+                          color: Color(0xFF2A2720)),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          isObscured ? Icons.visibility_off : Icons.visibility,
+                          color: const Color(0xFF78857F),
+                        ),
+                        onPressed: () =>
+                            setModalState(() => isObscured = !isObscured),
+                      ),
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
+                  ),
+                ),
+                if (isRegisterMode) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    decoration: AppColors.formCardDecoration(radius: 10),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                    child: TextField(
+                      controller: confirmPasswordController,
+                      obscureText: isObscured,
+                      decoration: const InputDecoration(
+                        labelText: 'Confirm Password',
+                        hintText: 'Re-enter password',
+                        prefixIcon: Icon(Icons.lock_reset_rounded,
+                            color: Color(0xFF2A2720)),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                ],
+                if (dialogError != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    dialogError!,
+                    style: const TextStyle(
+                      fontFamily: 'HelveticaNeue',
+                      fontSize: 11.5,
+                      color: Color(0xFFD94B45),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: isSubmitting
+                        ? null
+                        : () async {
+                            final pass = passwordController.text.trim();
+                            if (pass.length < 6) {
+                              setModalState(() {
+                                dialogError =
+                                    'Password must be at least 6 characters.';
+                              });
+                              return;
+                            }
+                            if (isRegisterMode &&
+                                confirmPasswordController.text.trim() != pass) {
+                              setModalState(() {
+                                dialogError = 'Passwords do not match.';
+                              });
+                              return;
+                            }
+                            setModalState(() {
+                              isSubmitting = true;
+                              dialogError = null;
+                            });
+
+                            // Only authenticates with Firebase first (no /auth/login
+                            // until partner role is selected on ChoosePartnerTypeScreen).
+                            final success = await ref
+                                .read(authNotifierProvider.notifier)
+                                .startEmailAuthForRoleSelection(
+                                  email: email,
+                                  password: pass,
+                                  allowRegistration: isRegisterMode,
+                                );
+
+                            if (!mounted) return;
+                            if (success) {
+                              if (ctx.mounted) Navigator.pop(ctx);
+                              Navigator.of(context).pushReplacement(
+                                PageRouteBuilder(
+                                  pageBuilder: (context, animation,
+                                          secondaryAnimation) =>
+                                      const ChoosePartnerTypeScreen(),
+                                  transitionsBuilder: (context, animation,
+                                      secondaryAnimation, child) {
+                                    return FadeTransition(
+                                      opacity: animation,
+                                      child: child,
+                                    );
+                                  },
+                                  transitionDuration:
+                                      const Duration(milliseconds: 450),
+                                ),
+                              );
+                            } else {
+                              final err =
+                                  ref.read(authNotifierProvider).errorMessage;
+                              setModalState(() {
+                                isSubmitting = false;
+                                dialogError = err ??
+                                    (isRegisterMode
+                                        ? 'Email registration failed.'
+                                        : 'Email sign-in failed.');
+                              });
+                            }
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFD5E24A),
+                      foregroundColor: const Color(0xFF2A2720),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: isSubmitting
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Color(0xFF2A2720), strokeWidth: 2),
+                          )
+                        : Text(
+                            isRegisterMode
+                                ? 'Register with Email'
+                                : 'Continue with Email',
+                            style: const TextStyle(
+                              fontFamily: 'HelveticaNeue',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF2A2720),
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: TextButton(
+                    onPressed: isSubmitting
+                        ? null
+                        : () => setModalState(() {
+                              isRegisterMode = !isRegisterMode;
+                              dialogError = null;
+                            }),
+                    child: Text(
+                      isRegisterMode
+                          ? 'Already registered? Sign In instead'
+                          : 'New partner? Register with Email',
+                      style: const TextStyle(
+                        fontFamily: 'HelveticaNeue',
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2A2720),
+                      ),
+                    ),
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: isSubmitting
-                      ? null
-                      : () async {
-                          final pass = passwordController.text.trim();
-                          if (pass.length < 6) {
-                            setModalState(() {
-                              dialogError =
-                                  'Password must be at least 6 characters.';
-                            });
-                            return;
-                          }
-                          setModalState(() {
-                            isSubmitting = true;
-                            dialogError = null;
-                          });
-
-                          final success = await ref
-                              .read(authNotifierProvider.notifier)
-                              .startEmailAuthForRoleSelection(
-                                email: email,
-                                password: pass,
-                              );
-
-                          if (!mounted) return;
-                          if (success) {
-                            if (ctx.mounted) Navigator.pop(ctx);
-                            Navigator.of(context).pushReplacement(
-                              PageRouteBuilder(
-                                pageBuilder:
-                                    (context, animation, secondaryAnimation) =>
-                                        const ChoosePartnerTypeScreen(),
-                                transitionsBuilder: (context, animation,
-                                    secondaryAnimation, child) {
-                                  return FadeTransition(
-                                    opacity: animation,
-                                    child: child,
-                                  );
-                                },
-                                transitionDuration:
-                                    const Duration(milliseconds: 450),
-                              ),
-                            );
-                          } else {
-                            final err =
-                                ref.read(authNotifierProvider).errorMessage;
-                            setModalState(() {
-                              isSubmitting = false;
-                              dialogError = err ?? 'Email sign-in failed.';
-                            });
-                          }
-                        },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD5E24A),
-                    foregroundColor: const Color(0xFF2A2720),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: isSubmitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                              color: Color(0xFF2A2720), strokeWidth: 2),
-                        )
-                      : const Text(
-                          'Continue with Email',
-                          style: TextStyle(
-                            fontFamily: 'HelveticaNeue',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF2A2720),
-                          ),
-                        ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -458,58 +369,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         _errorMessage = null;
       });
 
-      String? savedRole;
-      bool hasCompletedOnboarding = false;
+      // Clear any stale cached session/role flags so OTP is NEVER triggered
+      // before choosing the role and the backend receives the explicitly chosen role.
       try {
+        final currentUser = ref.read(authNotifierProvider).user;
+        if (currentUser != null) {
+          await ref.read(authNotifierProvider.notifier).logout();
+        }
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('obcrew_current_login_phone', digits);
         await prefs.setString('obcrew_saved_phone', digits);
+        await prefs.remove('obcrew_role_$digits');
+        await prefs.remove('obcrew_onboarding_completed_$digits');
         ref.read(profileProvider.notifier).setPhoneNumber(digits);
-        savedRole = prefs.getString('obcrew_role_$digits');
-        hasCompletedOnboarding =
-            prefs.getBool('obcrew_onboarding_completed_$digits') ?? false;
       } catch (_) {}
 
-      // If user already completed onboarding previously on this device with a known role:
-      if (hasCompletedOnboarding && savedRole != null && savedRole.isNotEmpty) {
-        final roleToUse = savedRole;
-        final sent = await ref.read(authNotifierProvider.notifier).sendWhatsAppOtp(
-              phone: digits,
-              role: roleToUse,
-            );
-
-        if (!mounted) return;
-        setState(() => _isLoading = false);
-
-        if (sent) {
-          await _openOtpBottomSheet(digits: digits, roleToUse: roleToUse);
-          return;
-        } else {
-          // Attempt developer fallback login if WhatsApp OTP could not be delivered
-          final fallbackSuccess = await ref
-              .read(authNotifierProvider.notifier)
-              .loginWithMobile(phone: digits, role: roleToUse);
-
-          if (!mounted) return;
-          if (fallbackSuccess) {
-            await _proceedToNextScreen();
-            return;
-          }
-
-          // Fall back to Firebase SMS OTP verification sheet
-          await _openOtpBottomSheet(
-            digits: digits,
-            roleToUse: roleToUse,
-            startInSmsMode: true,
-          );
-          return;
-        }
-      }
-
-      // First-time or new user: Proceed directly to Step 1 (ChoosePartnerTypeScreen)
-      // where the user selects Driver or Mechanic, and backend account is initialized with their chosen role!
       if (!mounted) return;
       setState(() => _isLoading = false);
+
+      // Always choose Driver / Mechanic role first on ChoosePartnerTypeScreen;
+      // OTP verification happens immediately after selecting the role and
+      // sends both mobile number and selected role to the backend.
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -517,42 +397,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ),
       );
     }
-  }
-
-  Future<void> _openOtpBottomSheet({
-    required String digits,
-    required String roleToUse,
-    bool startInSmsMode = false,
-  }) async {
-    await showLiquidGlassBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetCtx) => WhatsAppOtpBottomSheet(
-        phoneNumber: digits,
-        role: roleToUse,
-        startInSmsMode: startInSmsMode,
-        onVerified: (user) async {
-          Navigator.pop(sheetCtx);
-          try {
-            final prefs = await SharedPreferences.getInstance();
-            await prefs.setString('obcrew_role_$digits', user.role);
-            if (user.firstName.trim().isNotEmpty &&
-                user.firstName.trim().toLowerCase() != 'user') {
-              await prefs.setString('obcrew_name_$digits', user.fullName);
-              await prefs.setBool('obcrew_onboarding_completed_$digits', true);
-            }
-            if (user.city != null && user.city!.trim().isNotEmpty) {
-              await prefs.setString('obcrew_city_$digits', user.city!);
-            }
-            if (user.email != null && user.email!.trim().isNotEmpty) {
-              await prefs.setString('obcrew_email_$digits', user.email!);
-            }
-          } catch (_) {}
-          await _proceedToNextScreen();
-        },
-      ),
-    );
   }
 
   void _switchInputMode(AuthInputMode mode) {

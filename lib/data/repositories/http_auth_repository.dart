@@ -152,7 +152,7 @@ class HttpAuthRepository implements AuthRepository {
   @override
   Future<bool> sendWhatsAppOtp({
     required String phoneNumber,
-    required String targetRole,
+    String? targetRole,
   }) async {
     final cleanPhone = phoneNumber.replaceAll(RegExp(r'\D'), '');
     if (cleanPhone.length < 10) {
@@ -162,15 +162,20 @@ class HttpAuthRepository implements AuthRepository {
         ? '+$cleanPhone'
         : '+91${cleanPhone.substring(cleanPhone.length - 10)}';
 
-    final normalizedRole = targetRole.toUpperCase();
-    if (normalizedRole != 'DRIVER' &&
+    final rawRole = targetRole?.trim() ?? '';
+    final normalizedRole = rawRole.isNotEmpty ? rawRole.toUpperCase() : null;
+    if (normalizedRole != null &&
+        normalizedRole != 'DRIVER' &&
         normalizedRole != 'MECHANIC' &&
         normalizedRole != 'CUSTOMER') {
       throw AuthException('Invalid role specified: $targetRole');
     }
 
     final uri = Uri.parse('$_baseUrl/auth/whatsapp/send-otp');
-    final payload = {'phoneNumber': e164Phone, 'targetRole': normalizedRole};
+    final payload = <String, dynamic>{
+      'phoneNumber': e164Phone,
+      'targetRole': ?normalizedRole,
+    };
 
     final headers = {
       'Content-Type': 'application/json',
@@ -195,6 +200,7 @@ class HttpAuthRepository implements AuthRepository {
       }
 
       if (response.statusCode == 403 &&
+          normalizedRole != null &&
           (normalizedRole == 'DRIVER' || normalizedRole == 'MECHANIC')) {
         throw AuthException(
           _buildRoleConflictMessageForTarget(
@@ -234,7 +240,7 @@ class HttpAuthRepository implements AuthRepository {
   Future<LoginResponse> verifyWhatsAppOtp({
     required String phoneNumber,
     required String otp,
-    required String targetRole,
+    String? targetRole,
   }) async {
     final cleanPhone = phoneNumber.replaceAll(RegExp(r'\D'), '');
     if (cleanPhone.length < 10) {
@@ -251,18 +257,20 @@ class HttpAuthRepository implements AuthRepository {
       );
     }
 
-    final normalizedRole = targetRole.toUpperCase();
-    if (normalizedRole != 'DRIVER' &&
+    final rawRole = targetRole?.trim() ?? '';
+    final normalizedRole = rawRole.isNotEmpty ? rawRole.toUpperCase() : null;
+    if (normalizedRole != null &&
+        normalizedRole != 'DRIVER' &&
         normalizedRole != 'MECHANIC' &&
         normalizedRole != 'CUSTOMER') {
       throw AuthException('Invalid role specified: $targetRole');
     }
 
     final uri = Uri.parse('$_baseUrl/auth/whatsapp/verify-otp');
-    final payload = {
+    final payload = <String, dynamic>{
       'phoneNumber': e164Phone,
       'otp': cleanOtp,
-      'targetRole': normalizedRole,
+      'targetRole': ?normalizedRole,
     };
 
     final headers = {
@@ -285,11 +293,13 @@ class HttpAuthRepository implements AuthRepository {
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final loginResponse = LoginResponse.fromJson(responseJson);
-        await _assertTargetRoleAllowed(
-          loginResponse: loginResponse,
-          normalizedRole: normalizedRole,
-          isMobile: true,
-        );
+        if (normalizedRole != null) {
+          await _assertTargetRoleAllowed(
+            loginResponse: loginResponse,
+            normalizedRole: normalizedRole,
+            isMobile: true,
+          );
+        }
 
         await _saveSession(
           accessToken: loginResponse.tokens.accessToken,
@@ -302,6 +312,7 @@ class HttpAuthRepository implements AuthRepository {
 
       // Handle 403 Forbidden: Account role does not match targetRole
       if (response.statusCode == 403 &&
+          normalizedRole != null &&
           (normalizedRole == 'DRIVER' || normalizedRole == 'MECHANIC')) {
         throw AuthException(
           _buildRoleConflictMessageForTarget(
@@ -1217,6 +1228,7 @@ class HttpAuthRepository implements AuthRepository {
   Future<String> authenticateEmailWithFirebase({
     required String email,
     required String password,
+    bool allowRegistration = false,
   }) async {
     try {
       UserCredential userCredential;
@@ -1226,7 +1238,19 @@ class HttpAuthRepository implements AuthRepository {
           password: password,
         );
       } on FirebaseAuthException catch (e) {
-        if (e.code == 'user-not-found' || e.code == 'invalid-credential') {
+        if (e.code == 'user-not-found' ||
+            e.code == 'invalid-credential' ||
+            e.code == 'wrong-password') {
+          if (!allowRegistration) {
+            if (e.code == 'wrong-password') {
+              throw const AuthException(
+                'Incorrect password. Please try again.',
+              );
+            }
+            throw const AuthException(
+              'No account found with these credentials. New partners must register and complete verification first.',
+            );
+          }
           try {
             userCredential =
                 await FirebaseAuth.instance.createUserWithEmailAndPassword(
@@ -1236,7 +1260,7 @@ class HttpAuthRepository implements AuthRepository {
           } on FirebaseAuthException catch (createErr) {
             if (createErr.code == 'email-already-in-use') {
               throw const AuthException(
-                'Invalid password. Please check your credentials.',
+                'This email is already registered. Please switch to Sign In and enter your password.',
               );
             }
             throw AuthException(
@@ -1260,6 +1284,76 @@ class HttpAuthRepository implements AuthRepository {
     } catch (e) {
       if (e is AuthException) rethrow;
       throw AuthException('Email authentication error: $e');
+    }
+  }
+
+  @override
+  Future<AuthUser?> probeExistingCrewWithFirebaseToken({
+    required String firebaseIdToken,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/auth/login');
+    final headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    try {
+      final response = await _client
+          .post(
+            uri,
+            headers: headers,
+            body: jsonEncode({'firebaseIdToken': firebaseIdToken}),
+          )
+          .timeout(const Duration(seconds: 25));
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        await _clearSession();
+        return null;
+      }
+
+      final decoded = response.body.isNotEmpty
+          ? jsonDecode(response.body) as Map<String, dynamic>
+          : <String, dynamic>{};
+      final loginResponse = LoginResponse.fromJson(decoded);
+      final token = loginResponse.tokens.accessToken;
+      if (token.isEmpty) {
+        await _clearSession();
+        return null;
+      }
+
+      // Check GET /crew/profile/me strictly — only users with an existing
+      // registered OBCREW CrewProfile (DRIVER/MECHANIC) count as existing crew.
+      final profileRes = await _client
+          .get(
+            Uri.parse('$_baseUrl/crew/profile/me'),
+            headers: _authHeaders(token, withJson: false),
+          )
+          .timeout(const Duration(seconds: 20));
+
+      if (profileRes.statusCode >= 200 && profileRes.statusCode < 300) {
+        final profileMap =
+            jsonDecode(profileRes.body) as Map<String, dynamic>;
+        final crewUser = AuthUser.fromCrewProfileJson(
+          profileMap,
+          defaultPhone: loginResponse.user.phoneNumber,
+        );
+        final crewRole = crewUser.role.trim().toUpperCase();
+        if (crewRole == 'DRIVER' || crewRole == 'MECHANIC') {
+          await _saveSession(
+            accessToken: loginResponse.tokens.accessToken,
+            refreshToken: loginResponse.tokens.refreshToken,
+            user: crewUser,
+          );
+          return crewUser;
+        }
+      }
+
+      // No existing crew profile (404 / non-crew customer): do NOT persist an
+      // authenticated crew session; require registration + KYC verification.
+      await _clearSession();
+      return null;
+    } catch (_) {
+      await _clearSession();
+      return null;
     }
   }
 
@@ -1308,7 +1402,7 @@ class HttpAuthRepository implements AuthRepository {
     required void Function(String verificationId, int? resendToken) onCodeSent,
     required void Function(String errorMessage) onError,
     void Function(LoginResponse response)? onAutoVerified,
-    String targetRole = 'DRIVER',
+    String? targetRole,
   }) async {
     final cleanPhone = phoneNumber.replaceAll(RegExp(r'\D'), '');
     final e164Phone = cleanPhone.startsWith('91') && cleanPhone.length == 12
@@ -1347,7 +1441,7 @@ class HttpAuthRepository implements AuthRepository {
   Future<LoginResponse> verifyFirebasePhoneOtp({
     required String verificationId,
     required String smsCode,
-    required String targetRole,
+    String? targetRole,
     required String phoneNumber,
   }) async {
     try {

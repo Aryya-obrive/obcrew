@@ -12,11 +12,14 @@ import 'package:socket_io_client/socket_io_client.dart' as socket_io;
 import 'package:socket_io_client/src/manager.dart';
 
 import 'package:obcrew_app/data/repositories/http_auth_repository.dart';
+import 'package:obcrew_app/data/repositories/http_booking_repository.dart';
 import 'package:obcrew_app/data/services/crew_socket_service.dart';
 import 'package:obcrew_app/domain/entities/agency_invite.dart';
 import 'package:obcrew_app/domain/entities/auth/auth_models.dart';
 import 'package:obcrew_app/domain/entities/booking_models.dart';
 import 'package:obcrew_app/domain/entities/location_models.dart';
+import 'package:obcrew_app/domain/entities/partner_type.dart';
+import 'package:obcrew_app/domain/entities/trip_models.dart';
 import 'package:obcrew_app/domain/repositories/auth_repository.dart';
 import 'package:obcrew_app/domain/repositories/booking_repository.dart';
 import 'package:obcrew_app/domain/repositories/duty_repository.dart';
@@ -28,6 +31,7 @@ import 'package:obcrew_app/providers/location_provider.dart';
 import 'package:obcrew_app/providers/socket_provider.dart';
 import 'package:obcrew_app/screens/jobs/widgets/booking_otp_dialog.dart';
 import 'package:obcrew_app/screens/jobs/widgets/incoming_job_offer_dialog.dart';
+import 'package:obcrew_app/screens/my_trips/trip_completed_screen.dart';
 
 class _InMemoryStorage extends Fake implements FlutterSecureStorage {
   final Map<String, String> _store = {};
@@ -769,6 +773,148 @@ void main() {
 
       expect(locSocket!.connectCalls, greaterThan(prevLocConnects));
       expect(notifSocket!.connectCalls, greaterThan(prevNotifConnects));
+    });
+  });
+
+  group('Completion receipt earnings resolution', () {
+    test('HttpBookingRepository.completeBooking hydrates fare via sibling earning and GET /bookings/:id fallback', () async {
+      final client = MockClient((req) async {
+        if (req.url.path.endsWith('/complete')) {
+          return http.Response(
+            jsonEncode({
+              'booking': {
+                'id': 'bk-complete-1',
+                'bookingCode': 'OB-COMP-1',
+                'status': 'COMPLETED',
+                'serviceType': 'DRIVER',
+              },
+            }),
+            200,
+          );
+        }
+        if (req.url.path.endsWith('/bookings/bk-complete-1')) {
+          return http.Response(
+            jsonEncode({
+              'id': 'bk-complete-1',
+              'bookingCode': 'OB-COMP-1',
+              'status': 'COMPLETED',
+              'serviceType': 'DRIVER',
+              'finalFare': 800,
+              'crewEarning': 680,
+              'platformFee': 120,
+            }),
+            200,
+          );
+        }
+        return http.Response('{}', 404);
+      });
+
+      final repo = HttpBookingRepository(
+        client: client,
+        authRepository: _FakeAuthRepository(
+          user: const AuthUser(
+            id: 'crew-1',
+            phoneNumber: '+919999999999',
+            role: 'DRIVER',
+            kycStatus: 'APPROVED',
+          ),
+          token: 'a.b.c',
+        ),
+        baseUrl: 'https://api.obpark.in',
+      );
+
+      final item = await repo.completeBooking('bk-complete-1');
+      expect(item.fare.finalFare, 800);
+      expect(item.fare.crewEarning, 680);
+      expect(item.fare.platformFee, 120);
+    });
+
+    test('TripCompletedDetails.resolveFromBooking falls back to pre-completion fare when complete omits fare', () {
+      const incompleteResult = BookingItem(
+        id: 'bk-drv-99',
+        bookingCode: 'OB-DRV-99',
+        status: BookingStatus.completed,
+        serviceType: BookingServiceType.driver,
+        fare: BookingFare(),
+      );
+      const preComplete = BookingItem(
+        id: 'bk-drv-99',
+        bookingCode: 'OB-DRV-99',
+        status: BookingStatus.inProgress,
+        serviceType: BookingServiceType.driver,
+        fare: BookingFare(estimatedFare: 600),
+      );
+
+      final resolved = TripCompletedDetails.resolveFromBooking(
+        completed: incompleteResult,
+        fallback: preComplete,
+        partnerName: 'Nikhil',
+      );
+
+      expect(resolved.tripFare, 600);
+      expect(resolved.earnedAmount, 510);
+      expect(resolved.platformFee, 90);
+    });
+
+    testWidgets('TripCompletedScreen upgrades zero amount live once myBookingsProvider finishes loading settled fare', (tester) async {
+      final authRepo = _FakeAuthRepository(
+        user: const AuthUser(
+          id: 'crew-live-1',
+          phoneNumber: '+919876543210',
+          role: 'DRIVER',
+          kycStatus: 'APPROVED',
+        ),
+        token: 'a.b.c',
+      );
+      final bookingRepo = _FakeBookingRepository()
+        ..myBookings = const [
+          BookingItem(
+            id: 'bk-live-1',
+            bookingCode: 'OB-LIVE-1',
+            status: BookingStatus.completed,
+            serviceType: BookingServiceType.driver,
+            fare: BookingFare(
+              estimatedFare: 1000,
+              finalFare: 1000,
+              crewEarning: 850,
+              platformFee: 150,
+            ),
+          ),
+        ];
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(authRepo),
+            bookingRepositoryProvider.overrideWithValue(bookingRepo),
+          ],
+          child: const MaterialApp(
+            home: TripCompletedScreen(
+              partnerType: PartnerType.driver,
+              partnerName: 'Nikhil',
+              details: TripCompletedDetails(
+                tripId: 'OB-LIVE-1',
+                bookingId: 'bk-live-1',
+                partnerName: 'Nikhil',
+                earnedAmount: 0,
+                pickupLocation: 'Pickup A',
+                dropLocation: 'Drop B',
+                timestampText: 'Just now',
+                rideCategory: 'Driver Trip',
+                distanceKm: 10,
+                durationText: '20m',
+                tripFare: 0,
+                platformFee: 0,
+                paymentMethod: 'Wallet Transfer',
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+      expect(find.text('₹ 850.00'), findsWidgets);
+      expect(find.text('₹ 1,000.00'), findsWidgets);
     });
   });
 }

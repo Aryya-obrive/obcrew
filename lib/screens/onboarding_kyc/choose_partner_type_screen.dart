@@ -11,6 +11,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
 import '../../providers/partner_selection_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../auth/login_screen.dart';
 import '../auth/widgets/whatsapp_otp_bottom_sheet.dart';
 import '../home/main_shell_screen.dart';
 import 'partner_profile_details_screen.dart';
@@ -263,7 +264,9 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         }
       }
 
-      final resolvedUser = ref.read(authNotifierProvider).user;
+      final liveCrew =
+          await ref.read(authNotifierProvider.notifier).getCrewProfile();
+      final resolvedUser = liveCrew ?? ref.read(authNotifierProvider).user;
       final resolvedRole = resolvedUser?.role.trim().toUpperCase() ?? '';
       final effectiveType = resolvedRole == 'MECHANIC'
           ? PartnerType.mechanic
@@ -283,10 +286,16 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
       final hasCloudName = resolvedUser != null &&
           resolvedUser.firstName.trim().isNotEmpty &&
           resolvedUser.firstName.trim().toLowerCase() != 'user';
-      final hasAdvancedKyc =
-          kycUpper.isNotEmpty && kycUpper != 'DRAFT';
+      final isKycVerified =
+          kycUpper == 'VERIFIED' || kycUpper == 'APPROVED';
+      final isKycUnderReview = kycUpper == 'PENDING' ||
+          kycUpper == 'UNDER_REVIEW' ||
+          kycUpper == 'IN_PROGRESS';
+      final isAtDocVerification = kycUpper == 'DOCUMENTS_PENDING' ||
+          kycUpper == 'REJECTED' ||
+          kycUpper == 'ACTION_REQUIRED';
 
-      if (hasCloudName || hasAdvancedKyc) {
+      if (isKycVerified || isKycUnderReview || isAtDocVerification) {
         final partnerName = resolvedUser?.fullName.trim().isNotEmpty == true
             ? resolvedUser!.fullName.trim()
             : 'Partner';
@@ -300,33 +309,39 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
             );
 
         Widget destination;
-        if (kycUpper == 'VERIFIED' || kycUpper == 'APPROVED') {
+        if (isKycVerified) {
           destination = MainShellScreen(
             partnerType: effectiveType,
             partnerName: partnerName,
           );
-        } else if (kycUpper == 'PENDING' ||
-            kycUpper == 'UNDER_REVIEW' ||
-            kycUpper == 'IN_PROGRESS') {
+        } else if (isKycUnderReview) {
           destination = VerificationInProgressScreen(
             partnerType: effectiveType,
             partnerName: partnerName,
           );
-        } else if (kycUpper == 'DOCUMENTS_PENDING' ||
-            kycUpper == 'REJECTED' ||
-            kycUpper == 'ACTION_REQUIRED') {
+        } else {
           destination = VerifyDocumentsScreen(
             partnerType: effectiveType,
             partnerName: partnerName,
           );
-        } else {
-          destination = PartnerProfileDetailsScreen(partnerType: effectiveType);
         }
 
         Navigator.pushAndRemoveUntil(
           context,
           MaterialPageRoute(builder: (context) => destination),
           (route) => false,
+        );
+        return;
+      }
+
+      if (hasCloudName) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PartnerProfileDetailsScreen(
+              partnerType: effectiveType,
+            ),
+          ),
         );
         return;
       }
@@ -340,11 +355,20 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
       return;
     }
 
-    // If user is already authenticated (e.g. restored session),
-    // verify the account doesn't already belong to the opposite role before proceeding.
-    if (authState.user != null &&
-        (authState.isAuthenticated ||
-            authState.status == AuthStatus.error)) {
+    // Only reuse an already-authenticated session if it matches the phone
+    // entered on LoginScreen (never reuse stale or mismatched phone sessions).
+    bool samePhone(String a, String b) {
+      final da = a.replaceAll(RegExp(r'\D'), '');
+      final db = b.replaceAll(RegExp(r'\D'), '');
+      if (da.isEmpty || db.isEmpty) return false;
+      final la = da.length > 10 ? da.substring(da.length - 10) : da;
+      final lb = db.length > 10 ? db.substring(db.length - 10) : db;
+      return la == lb;
+    }
+
+    if (authState.isAuthenticated &&
+        authState.user != null &&
+        samePhone(authState.user!.phoneNumber, phone)) {
       final serverUser =
           await ref.read(authNotifierProvider.notifier).getCrewProfile() ??
               authState.user!;
@@ -379,14 +403,73 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
         }
       }
 
+      final postCrew =
+          await ref.read(authNotifierProvider.notifier).getCrewProfile() ??
+              serverUser;
+      final postKyc = postCrew.kycStatus.trim().toUpperCase();
+      final resolvedRole = postCrew.role.trim().toUpperCase();
+      final effectiveType = resolvedRole == 'MECHANIC'
+          ? PartnerType.mechanic
+          : (resolvedRole == 'DRIVER' ? PartnerType.driver : type);
+
       if (phone.isNotEmpty) {
-        await prefs.setString('obcrew_role_$phone', serviceType);
+        await prefs.setString(
+          'obcrew_role_$phone',
+          effectiveType == PartnerType.mechanic ? 'MECHANIC' : 'DRIVER',
+        );
       }
       if (!context.mounted) return;
+
+      final partnerName = postCrew.fullName.trim().isNotEmpty
+          ? postCrew.fullName.trim()
+          : 'Partner';
+      if (postKyc == 'VERIFIED' || postKyc == 'APPROVED') {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => MainShellScreen(
+              partnerType: effectiveType,
+              partnerName: partnerName,
+            ),
+          ),
+          (route) => false,
+        );
+        return;
+      }
+      if (postKyc == 'PENDING' ||
+          postKyc == 'UNDER_REVIEW' ||
+          postKyc == 'IN_PROGRESS') {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => VerificationInProgressScreen(
+              partnerType: effectiveType,
+              partnerName: partnerName,
+            ),
+          ),
+        );
+        return;
+      }
+      if (postKyc == 'DOCUMENTS_PENDING' ||
+          postKyc == 'REJECTED' ||
+          postKyc == 'ACTION_REQUIRED') {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => VerifyDocumentsScreen(
+              partnerType: effectiveType,
+              partnerName: partnerName,
+            ),
+          ),
+        );
+        return;
+      }
+
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => PartnerProfileDetailsScreen(partnerType: type),
+          builder: (context) =>
+              PartnerProfileDetailsScreen(partnerType: effectiveType),
         ),
       );
       return;
@@ -394,11 +477,17 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
 
     if (phone.isEmpty) {
       if (!context.mounted) return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => PartnerProfileDetailsScreen(partnerType: type),
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please verify your mobile number or email before registering.'),
+          backgroundColor: Color(0xFFD94B45),
+          behavior: SnackBarBehavior.floating,
         ),
+      );
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
       );
       return;
     }
@@ -520,7 +609,10 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
             }
           }
 
-          final resolvedUser = ref.read(authNotifierProvider).user ?? authUser;
+          final liveCrew =
+              await ref.read(authNotifierProvider.notifier).getCrewProfile();
+          final resolvedUser =
+              liveCrew ?? ref.read(authNotifierProvider).user ?? authUser;
           final resolvedRole = resolvedUser.role.trim().toUpperCase();
           if ((resolvedRole == 'DRIVER' || resolvedRole == 'MECHANIC') &&
               resolvedRole != serviceType &&
@@ -548,8 +640,13 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
           );
 
           if (!context.mounted) return;
-          if (hasCloudName || hasAdvancedKyc) {
-            final partnerName = resolvedUser.fullName;
+
+          final kycUpper = resolvedUser.kycStatus.trim().toUpperCase();
+          final partnerName = resolvedUser.fullName.trim().isNotEmpty
+              ? resolvedUser.fullName.trim()
+              : 'Partner';
+
+          if (kycUpper == 'VERIFIED' || kycUpper == 'APPROVED') {
             ref.read(profileProvider.notifier).setPartnerName(partnerName);
             ref.read(dashboardProvider.notifier).setPartner(
                   name: partnerName,
@@ -568,7 +665,39 @@ class ChoosePartnerTypeScreen extends ConsumerWidget {
             return;
           }
 
-          // New partner: advance to Step 2 (Profile Details)
+          if (kycUpper == 'PENDING' ||
+              kycUpper == 'UNDER_REVIEW' ||
+              kycUpper == 'IN_PROGRESS') {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) => VerificationInProgressScreen(
+                  partnerType: effectiveType,
+                  partnerName: partnerName,
+                ),
+              ),
+              (route) => false,
+            );
+            return;
+          }
+
+          if (kycUpper == 'DOCUMENTS_PENDING' ||
+              kycUpper == 'REJECTED' ||
+              kycUpper == 'ACTION_REQUIRED') {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) => VerifyDocumentsScreen(
+                  partnerType: effectiveType,
+                  partnerName: partnerName,
+                ),
+              ),
+              (route) => false,
+            );
+            return;
+          }
+
+          // New or DRAFT partner: advance strictly to Step 2 (Profile Details -> Docs -> Verification)
           Navigator.push(
             context,
             MaterialPageRoute(

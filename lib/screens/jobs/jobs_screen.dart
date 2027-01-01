@@ -7,11 +7,14 @@ import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../core/widgets/obcrew_loading_view.dart';
 import '../../core/utils/map_navigation_helper.dart';
 import '../../domain/entities/booking_models.dart';
+import '../../domain/entities/earnings_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../domain/entities/trip_models.dart';
 import '../../providers/booking_provider.dart';
+import '../../providers/earnings_provider.dart';
 import '../../providers/location_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../providers/profile_provider.dart';
 import '../my_trips/trip_completed_screen.dart';
 import '../notifications/notifications_screen.dart';
 import 'widgets/booking_cancel_bottom_sheet.dart';
@@ -37,6 +40,7 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   // ── Countdown Timer for Incoming Dispatched Booking ───────────────────────
   int _secondsRemaining = 45;
   Timer? _countdownTimer;
+  Timer? _refreshTimer;
   String? _lastDispatchedId;
 
   @override
@@ -49,15 +53,16 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
   @override
   void dispose() {
     _countdownTimer?.cancel();
+    _refreshTimer?.cancel();
     super.dispose();
   }
 
   void _scheduleRefresh() {
     // Refresh the booking list every 12 seconds while the screen is open
-    Future.delayed(const Duration(seconds: 12), () {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 12), (_) {
       if (mounted) {
         ref.read(myBookingsProvider.notifier).refresh();
-        _scheduleRefresh();
       }
     });
   }
@@ -166,6 +171,16 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
     if (mounted) {
       if (success) {
         final completed = ref.read(activeBookingProvider).booking ?? booking;
+        final walletHistory =
+            ref.read(earningsProvider).walletHistory ??
+                const <WalletEarningItem>[];
+        final partnerName = ref.read(profileProvider).fullName;
+        final resolvedDetails = TripCompletedDetails.resolveFromBooking(
+          completed: completed,
+          fallback: booking,
+          partnerName: partnerName,
+          walletHistory: walletHistory,
+        );
         ref
             .read(activeBookingProvider.notifier)
             .clearCompletedIfBooking(completed.id);
@@ -174,29 +189,8 @@ class _JobsScreenState extends ConsumerState<JobsScreen> {
           MaterialPageRoute(
             builder: (_) => TripCompletedScreen(
               partnerType: widget.partnerType,
-              partnerName: 'Crew Partner',
-              details: TripCompletedDetails(
-                tripId: completed.shortId,
-                bookingId: completed.id,
-                customerName: completed.customer?.fullName,
-                partnerName: 'Crew Partner',
-                earnedAmount: completed.fare.crewEarning ??
-                    (completed.fare.effectiveFare * 0.85),
-                pickupLocation: completed.displayPickup,
-                dropLocation: completed.displayDropoff,
-                timestampText: 'Just now',
-                rideCategory: completed.serviceType == BookingServiceType.driver
-                    ? 'Driver Trip'
-                    : 'Mechanic Service',
-                distanceKm: completed.distanceKm ?? 5.0,
-                durationText: completed.durationMinutes != null
-                    ? '${completed.durationMinutes}m'
-                    : 'Completed',
-                tripFare: completed.fare.effectiveFare,
-                platformFee: completed.fare.platformFee ??
-                    (completed.fare.effectiveFare * 0.15),
-                paymentMethod: completed.fare.paymentMethod ?? 'Wallet Transfer',
-              ),
+              partnerName: resolvedDetails.partnerName,
+              details: resolvedDetails,
             ),
           ),
         );

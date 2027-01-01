@@ -11,14 +11,14 @@ abstract class AuthRepository {
   /// Dispatches a 6-digit verification code to the partner's WhatsApp number.
   Future<bool> sendWhatsAppOtp({
     required String phoneNumber,
-    required String targetRole, // "DRIVER" or "MECHANIC"
+    String? targetRole, // Optional: "DRIVER" or "MECHANIC"
   });
 
   /// Verifies the 6-digit WhatsApp OTP and authenticates the partner session.
   Future<LoginResponse> verifyWhatsAppOtp({
     required String phoneNumber,
     required String otp,
-    required String targetRole, // "DRIVER" or "MECHANIC"
+    String? targetRole, // Optional: "DRIVER" or "MECHANIC"
   });
 
   /// Retrieves the currently persisted JWT access token from secure storage.
@@ -96,11 +96,20 @@ abstract class AuthRepository {
   /// exchanging it with the backend yet (allowing role selection first).
   Future<String> authenticateGoogleWithFirebase();
 
-  /// Signs in (or registers) with Email + Password in Firebase and returns the
-  /// Firebase ID token without exchanging it with the backend yet.
+  /// Signs in (or registers when [allowRegistration] is true) with Email + Password
+  /// in Firebase and returns the Firebase ID token without exchanging it with the backend yet.
   Future<String> authenticateEmailWithFirebase({
     required String email,
     required String password,
+    bool allowRegistration = false,
+  });
+
+  /// Checks whether an existing OBCREW partner (`CrewProfile`) already exists for
+  /// a verified [firebaseIdToken] without forcing a role or creating a crew profile.
+  /// Returns the existing [AuthUser] (persisting the session) if found, or `null`
+  /// if no crew profile exists yet.
+  Future<AuthUser?> probeExistingCrewWithFirebaseToken({
+    required String firebaseIdToken,
   });
 
   /// Exchanges a previously obtained Firebase ID token and selected role
@@ -128,14 +137,14 @@ abstract class AuthRepository {
     required void Function(String verificationId, int? resendToken) onCodeSent,
     required void Function(String errorMessage) onError,
     void Function(LoginResponse response)? onAutoVerified,
-    String targetRole = 'DRIVER',
+    String? targetRole,
   });
 
   /// Verifies the Firebase Phone SMS OTP code.
   Future<LoginResponse> verifyFirebasePhoneOtp({
     required String verificationId,
     required String smsCode,
-    required String targetRole,
+    String? targetRole,
     required String phoneNumber,
   });
 

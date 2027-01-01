@@ -801,46 +801,17 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                   if (ok) {
                     final completed =
                         ref.read(activeBookingProvider).booking ?? booking;
-                    final rawQuote =
-                        completed.activeQuote ?? booking.activeQuote;
-                    final approvedQuote =
-                        (rawQuote != null && rawQuote.isApproved)
-                            ? rawQuote
-                            : null;
-                    double? pos(double? v) => (v != null && v > 0) ? v : null;
                     final walletHistory =
                         ref.read(earningsProvider).walletHistory ??
                             const <WalletEarningItem>[];
-                    WalletEarningItem? matchedWallet;
-                    for (final item in walletHistory) {
-                      if (item.matchesBooking(
-                        id: completed.id,
-                        code: completed.bookingCode,
-                        shortId: completed.shortId,
-                      )) {
-                        matchedWallet = item;
-                        break;
-                      }
-                    }
-                    final totalFare = pos(completed.fare.finalFare) ??
-                        pos(approvedQuote?.totalQuoteAmount) ??
-                        pos(completed.fare.estimatedFare) ??
-                        pos(booking.fare.finalFare) ??
-                        pos(booking.fare.estimatedFare) ??
-                        pos(matchedWallet?.totalFare) ??
-                        0.0;
-                    final earned = pos(completed.fare.crewEarning) ??
-                        pos(booking.fare.crewEarning) ??
-                        pos(matchedWallet?.netEarnings) ??
-                        (totalFare * 0.85);
-                    final fee = pos(completed.fare.platformFee) ??
-                        pos(booking.fare.platformFee) ??
-                        pos(matchedWallet?.platformFee) ??
-                        (totalFare * 0.15);
                     final partnerName = ref.read(profileProvider).fullName;
-                    final durText = completed.durationMinutes != null
-                        ? '${completed.durationMinutes}m'
-                        : 'Completed';
+                    final resolvedDetails =
+                        TripCompletedDetails.resolveFromBooking(
+                      completed: completed,
+                      fallback: booking,
+                      partnerName: partnerName,
+                      walletHistory: walletHistory,
+                    );
 
                     ref
                         .read(activeBookingProvider.notifier)
@@ -851,36 +822,8 @@ class _MechanicJobsScreenState extends ConsumerState<MechanicJobsScreen> {
                       MaterialPageRoute(
                         builder: (_) => TripCompletedScreen(
                           partnerType: PartnerType.mechanic,
-                          partnerName: partnerName.isNotEmpty
-                              ? partnerName
-                              : 'Mechanic Partner',
-                          details: TripCompletedDetails(
-                            tripId: completed.shortId,
-                            bookingId: completed.id,
-                            customerName: completed.customer?.fullName,
-                            customerPhone: completed.customer?.phoneNumber,
-                            vehicleInfo: completed.vehicle?.licensePlate != null
-                                ? '${completed.vehicle!.displayName} • ${completed.vehicle!.licensePlate}'
-                                : completed.vehicle?.displayName,
-                            partnerName: partnerName.isNotEmpty
-                                ? partnerName
-                                : 'Mechanic Partner',
-                            earnedAmount: earned,
-                            pickupLocation: completed.displayPickup,
-                            dropLocation: completed.vehicle?.displayName ??
-                                'On-Site Breakdown Repair',
-                            timestampText: 'Just now',
-                            rideCategory: 'Mechanic Service',
-                            distanceKm: completed.distanceKm ?? 0.0,
-                            durationText: durText,
-                            tripFare: totalFare,
-                            platformFee: fee,
-                            paymentMethod: completed.fare.paymentMethod ??
-                                'Wallet Transfer',
-                            isMechanicService: true,
-                            partsCost: approvedQuote?.totalPartsCost,
-                            laborCost: approvedQuote?.totalLaborCost,
-                          ),
+                          partnerName: resolvedDetails.partnerName,
+                          details: resolvedDetails,
                         ),
                       ),
                     );

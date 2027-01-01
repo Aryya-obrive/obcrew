@@ -8,6 +8,7 @@ import '../../core/widgets/obcrew_bottom_nav.dart';
 import '../../data/services/job_alert_sound_service.dart';
 import '../../domain/entities/booking_models.dart';
 import '../../domain/entities/partner_type.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/booking_provider.dart';
 import '../../providers/duty_provider.dart';
 import '../../providers/socket_provider.dart';
@@ -19,6 +20,9 @@ import '../mechanic/billing/mechanic_billing_screen.dart';
 import '../mechanic/home/mechanic_home_screen.dart';
 import '../mechanic/jobs/mechanic_jobs_screen.dart';
 import '../my_trips/my_trips_screen.dart';
+import '../onboarding_kyc/choose_partner_type_screen.dart';
+import '../onboarding_kyc/verification_in_progress_screen.dart';
+import '../onboarding_kyc/verify_documents_screen.dart';
 import '../profile/profile_tab_screen.dart';
 import 'home_screen.dart';
 
@@ -124,6 +128,57 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen>
 
   Future<void> _initializeFreshSessionConnectivity() async {
     if (!mounted) return;
+
+    // Defense-in-depth KYC gate: wait for session restore if still initializing,
+    // then verify any authenticated session belongs to an approved/verified crew profile.
+    var authState = ref.read(authNotifierProvider);
+    if (authState.status == AuthStatus.initial ||
+        authState.status == AuthStatus.loading) {
+      authState =
+          await ref.read(authNotifierProvider.notifier).restoreSession();
+      if (!mounted) return;
+    }
+    final authUser = authState.user;
+    if (authUser != null) {
+      final liveCrew =
+          await ref.read(authNotifierProvider.notifier).getCrewProfile();
+      if (!mounted) return;
+      final effectiveUser = liveCrew ?? authUser;
+      final kycUpper = effectiveUser.kycStatus.trim().toUpperCase();
+      if (!effectiveUser.isKycVerified) {
+        final effectiveType = effectiveUser.isMechanic
+            ? PartnerType.mechanic
+            : PartnerType.driver;
+        final partnerName = effectiveUser.fullName.trim().isNotEmpty
+            ? effectiveUser.fullName.trim()
+            : widget.partnerName;
+        final Widget redirectScreen;
+        if (kycUpper == 'PENDING' ||
+            kycUpper == 'UNDER_REVIEW' ||
+            kycUpper == 'IN_PROGRESS') {
+          redirectScreen = VerificationInProgressScreen(
+            partnerType: effectiveType,
+            partnerName: partnerName,
+          );
+        } else if (kycUpper == 'DOCUMENTS_PENDING' ||
+            kycUpper == 'REJECTED' ||
+            kycUpper == 'ACTION_REQUIRED') {
+          redirectScreen = VerifyDocumentsScreen(
+            partnerType: effectiveType,
+            partnerName: partnerName,
+          );
+        } else {
+          redirectScreen = const ChoosePartnerTypeScreen();
+        }
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => redirectScreen),
+          (route) => false,
+        );
+        return;
+      }
+    }
+
     // Serialize Location and Notification OS permission dialogs so Android 13+
     // never suppresses one due to concurrent requests on fresh login/reinstall.
     await LocationPermissionHelper.ensureLocationReady(

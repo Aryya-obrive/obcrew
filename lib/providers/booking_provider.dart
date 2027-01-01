@@ -677,18 +677,75 @@ class ActiveBookingNotifier extends Notifier<ActiveBookingState> {
     }
   }
 
+  BookingItem _mergeWithPreviousBooking(
+    BookingItem? previous,
+    BookingItem updated,
+    RepairQuoteResult? preservedQuote,
+  ) {
+    if (previous == null || previous.id != updated.id) {
+      return updated.copyWith(activeQuote: preservedQuote);
+    }
+
+    double? pickPositive(double? primary, double? fallback) {
+      if (primary != null && primary > 0) return primary;
+      if (fallback != null && fallback > 0) return fallback;
+      return primary ?? fallback;
+    }
+
+    final mergedFare = BookingFare(
+      estimatedFare:
+          pickPositive(updated.fare.estimatedFare, previous.fare.estimatedFare),
+      finalFare: pickPositive(updated.fare.finalFare, previous.fare.finalFare),
+      crewEarning:
+          pickPositive(updated.fare.crewEarning, previous.fare.crewEarning),
+      platformFee:
+          pickPositive(updated.fare.platformFee, previous.fare.platformFee),
+      paymentMethod: updated.fare.paymentMethod ?? previous.fare.paymentMethod,
+    );
+
+    return updated.copyWith(
+      bookingCode: (updated.bookingCode?.isNotEmpty ?? false)
+          ? updated.bookingCode
+          : previous.bookingCode,
+      pickupAddress: (updated.pickupAddress?.isNotEmpty ?? false)
+          ? updated.pickupAddress
+          : previous.pickupAddress,
+      pickupLat: updated.pickupLat ?? previous.pickupLat,
+      pickupLng: updated.pickupLng ?? previous.pickupLng,
+      dropoffAddress: (updated.dropoffAddress?.isNotEmpty ?? false)
+          ? updated.dropoffAddress
+          : previous.dropoffAddress,
+      dropoffLat: updated.dropoffLat ?? previous.dropoffLat,
+      dropoffLng: updated.dropoffLng ?? previous.dropoffLng,
+      distanceKm: pickPositive(updated.distanceKm, previous.distanceKm),
+      durationMinutes: (updated.durationMinutes != null &&
+              updated.durationMinutes! > 0)
+          ? updated.durationMinutes
+          : previous.durationMinutes,
+      customer: updated.customer ?? previous.customer,
+      vehicle: updated.vehicle ?? previous.vehicle,
+      fare: mergedFare,
+      activeQuote: preservedQuote,
+    );
+  }
+
   Future<bool> _performAction(
     String bookingId,
     Future<BookingItem> Function(BookingRepository) action,
     String actionName,
   ) async {
+    final previousBooking = state.booking;
     state = state.copyWith(isLoading: true, clearError: true);
     final repo = ref.read(bookingRepositoryProvider);
     try {
       final updated = await action(repo);
       final preservedQuote = updated.activeQuote ??
           (state.booking?.id == updated.id ? state.activeQuote : null);
-      final merged = updated.copyWith(activeQuote: preservedQuote);
+      final merged = _mergeWithPreviousBooking(
+        previousBooking,
+        updated,
+        preservedQuote,
+      );
       state = ActiveBookingState(
         booking: merged,
         activeQuote: preservedQuote,

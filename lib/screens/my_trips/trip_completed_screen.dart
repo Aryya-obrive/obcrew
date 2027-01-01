@@ -5,8 +5,12 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/obcrew_pressable.dart';
 import '../../core/widgets/user_avatar.dart';
 import '../../data/services/receipt_service.dart';
+import '../../domain/entities/booking_models.dart';
+import '../../domain/entities/earnings_models.dart';
 import '../../domain/entities/partner_type.dart';
 import '../../domain/entities/trip_models.dart';
+import '../../providers/booking_provider.dart';
+import '../../providers/earnings_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../jobs/widgets/customer_rating_bottom_sheet.dart';
 import '../jobs/widgets/report_incident_bottom_sheet.dart';
@@ -24,8 +28,65 @@ class TripCompletedScreen extends ConsumerWidget {
     this.partnerName = 'Nikhil',
   });
 
+  TripCompletedDetails _resolveLiveDetails(WidgetRef ref) {
+    final bookings = ref.watch(myBookingsProvider).bookings;
+    final walletHistory =
+        ref.watch(earningsProvider).walletHistory ??
+            const <WalletEarningItem>[];
+
+    BookingItem? liveBooking;
+    for (final b in bookings) {
+      if ((details.bookingId != null && b.id == details.bookingId) ||
+          b.bookingCode == details.tripId ||
+          b.shortId == details.tripId) {
+        liveBooking = b;
+        break;
+      }
+    }
+
+    WalletEarningItem? matchedWallet;
+    for (final w in walletHistory) {
+      if (w.matchesBooking(
+        id: details.bookingId ?? '',
+        code: liveBooking?.bookingCode,
+        shortId: details.tripId,
+      )) {
+        matchedWallet = w;
+        break;
+      }
+    }
+
+    double? pos(double? v) => (v != null && v > 0) ? v : null;
+
+    final liveTotal = pos(liveBooking?.fare.finalFare) ??
+        pos(liveBooking?.fare.estimatedFare) ??
+        pos(matchedWallet?.totalFare) ??
+        pos(details.tripFare) ??
+        0.0;
+    final liveEarned = pos(liveBooking?.fare.crewEarning) ??
+        pos(matchedWallet?.netEarnings) ??
+        pos(details.earnedAmount) ??
+        (liveTotal * 0.85);
+    final liveFee = pos(liveBooking?.fare.platformFee) ??
+        pos(matchedWallet?.platformFee) ??
+        pos(details.platformFee) ??
+        (liveTotal * 0.15);
+    final liveDist =
+        pos(liveBooking?.distanceKm) ?? pos(details.distanceKm) ?? 0.0;
+
+    return details.copyWith(
+      tripFare: liveTotal,
+      earnedAmount: liveEarned,
+      platformFee: liveFee,
+      distanceKm: liveDist,
+      paymentMethod:
+          liveBooking?.fare.paymentMethod ?? details.paymentMethod,
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final liveDetails = _resolveLiveDetails(ref);
     return Scaffold(
       backgroundColor: AppColors.scaffoldCanvas,
       appBar: _buildAppBar(context, ref),
@@ -36,31 +97,31 @@ class TripCompletedScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Hero Header with 3D Car Graphic
-            _buildHeroHeader(),
+            _buildHeroHeader(liveDetails),
             const SizedBox(height: 16),
 
             // 2. Route & Trip ID Card with Map Thumbnail Placeholder
-            _buildRouteAndIdCard(context),
+            _buildRouteAndIdCard(context, liveDetails),
             const SizedBox(height: 18),
 
             // 3. Trip Summary (4-Column Metric Card)
-            _buildTripSummaryCard(),
+            _buildTripSummaryCard(liveDetails),
             const SizedBox(height: 18),
 
             // 4. Earnings Breakdown Card
-            _buildEarningsBreakdownCard(),
+            _buildEarningsBreakdownCard(liveDetails),
             const SizedBox(height: 16),
 
             // 5. Rate Your Experience Card
-            _buildRateExperienceCard(context),
+            _buildRateExperienceCard(context, liveDetails),
             const SizedBox(height: 18),
 
             // 6. Helpful Actions Section
-            _buildHelpfulActionsSection(context),
+            _buildHelpfulActionsSection(context, liveDetails),
             const SizedBox(height: 16),
 
             // 7. Bottom Incentive Banner
-            _buildIncentiveBanner(),
+            _buildIncentiveBanner(liveDetails),
             const SizedBox(height: 18),
 
             // 8. Return to Jobs / Next Request CTA
@@ -157,7 +218,7 @@ class TripCompletedScreen extends ConsumerWidget {
   }
 
   // ── 1. Hero Header with 3D Car Graphic ────────────────────────────────────
-  Widget _buildHeroHeader() {
+  Widget _buildHeroHeader(TripCompletedDetails details) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -277,7 +338,7 @@ class TripCompletedScreen extends ConsumerWidget {
   }
 
   // ── 2. Route & Trip ID Card with Map Thumbnail Placeholder ────────────────
-  Widget _buildRouteAndIdCard(BuildContext context) {
+  Widget _buildRouteAndIdCard(BuildContext context, TripCompletedDetails details) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -610,7 +671,7 @@ class TripCompletedScreen extends ConsumerWidget {
   }
 
   // ── 3. Trip Summary (4-Column Metric Card) ────────────────────────────────
-  Widget _buildTripSummaryCard() {
+  Widget _buildTripSummaryCard(TripCompletedDetails details) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -732,7 +793,7 @@ class TripCompletedScreen extends ConsumerWidget {
   }
 
   // ── 4. Earnings Breakdown Card ────────────────────────────────────────────
-  Widget _buildEarningsBreakdownCard() {
+  Widget _buildEarningsBreakdownCard(TripCompletedDetails details) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -840,7 +901,7 @@ class TripCompletedScreen extends ConsumerWidget {
   }
 
   // ── 5. Rate Your Experience Card ──────────────────────────────────────────
-  Widget _buildRateExperienceCard(BuildContext context) {
+  Widget _buildRateExperienceCard(BuildContext context, TripCompletedDetails details) {
     return InkWell(
       onTap: () {
         showCustomerRatingBottomSheet(
@@ -900,7 +961,7 @@ class TripCompletedScreen extends ConsumerWidget {
     );
   }
 
-  ReceiptData _buildReceiptData() {
+  ReceiptData _buildReceiptData(TripCompletedDetails details) {
     final typeLabel = _isMechanic ? 'Mechanic Service Receipt' : 'Driver Trip Receipt';
     final totalBill = details.tripFare > 0 ? details.tripFare : details.earnedAmount;
     final rows = <ReceiptRow>[
@@ -939,7 +1000,7 @@ class TripCompletedScreen extends ConsumerWidget {
   }
 
   // ── 6. Helpful Actions Section (4 Buttons) ────────────────────────────────
-  Widget _buildHelpfulActionsSection(BuildContext context) {
+  Widget _buildHelpfulActionsSection(BuildContext context, TripCompletedDetails details) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -962,7 +1023,7 @@ class TripCompletedScreen extends ConsumerWidget {
               label: 'Invoice\nDownload',
               onTap: () => ReceiptService.downloadReceipt(
                 context,
-                _buildReceiptData(),
+                _buildReceiptData(details),
               ),
             ),
             _buildActionButton(
@@ -970,7 +1031,7 @@ class TripCompletedScreen extends ConsumerWidget {
               label: 'Share\nReceipt',
               onTap: () => ReceiptService.shareReceipt(
                 context,
-                _buildReceiptData(),
+                _buildReceiptData(details),
               ),
             ),
             _buildActionButton(
@@ -1029,7 +1090,7 @@ class TripCompletedScreen extends ConsumerWidget {
   }
 
   // ── 7. Bottom Incentive Banner ────────────────────────────────────────────
-  Widget _buildIncentiveBanner() {
+  Widget _buildIncentiveBanner(TripCompletedDetails details) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
