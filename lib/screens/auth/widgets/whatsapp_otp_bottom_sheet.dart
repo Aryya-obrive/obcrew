@@ -370,25 +370,6 @@ class _WhatsAppOtpBottomSheetState
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: 10),
-
-            // Dev helper chip
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2A2720).withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Text(
-                'Test OTP: 123456',
-                style: TextStyle(
-                  fontFamily: 'HelveticaNeue',
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF2A2720),
-                ),
-              ),
-            ),
             const SizedBox(height: 18),
 
             // 6-digit PIN Boxes

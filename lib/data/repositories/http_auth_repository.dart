@@ -258,21 +258,6 @@ class HttpAuthRepository implements AuthRepository {
       throw AuthException('Invalid role specified: $targetRole');
     }
 
-    // Developer Universal Test OTP (123456)
-    // Allows immediate verification while ObPark Meta WhatsApp Business approvals are pending
-    if (cleanOtp == '123456') {
-      try {
-        final devLoginResponse = await loginWithMobile(
-          phoneNumber: cleanPhone,
-          targetRole: normalizedRole,
-        );
-        return devLoginResponse;
-      } catch (e) {
-        if (e is AuthException && e.statusCode == 403) rethrow;
-        // Fall through to live backend verification if needed
-      }
-    }
-
     final uri = Uri.parse('$_baseUrl/auth/whatsapp/verify-otp');
     final payload = {
       'phoneNumber': e164Phone,
