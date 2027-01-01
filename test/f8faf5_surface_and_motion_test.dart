@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:obcrew_app/core/theme/app_colors.dart';
+import 'package:obcrew_app/core/widgets/liquid_glass_bottom_sheet.dart';
 import 'package:obcrew_app/screens/profile/profile_tab_screen.dart';
 import 'package:obcrew_app/screens/service_area/service_area_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,18 +73,20 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final logoutText = find.text('Logout');
+        final logoutText = find.text('Log Out');
         await tester.ensureVisible(logoutText);
+        expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsNothing);
         await tester.tap(logoutText);
         await tester.pumpAndSettle();
 
         expect(find.byType(AlertDialog), findsNothing);
-        expect(find.text('Confirm Logout'), findsOneWidget);
+        expect(find.text('Are you sure you want to logout?'), findsOneWidget);
+        expect(find.text('Yes Logout'), findsOneWidget);
         expect(find.text('Cancel'), findsOneWidget);
 
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
-        expect(find.text('Confirm Logout'), findsNothing);
+        expect(find.text('Are you sure you want to logout?'), findsNothing);
       },
     );
 
@@ -105,6 +108,67 @@ void main() {
 
         // Inline list should contain Bangalore & check_circle icon without opening a ModalBottomSheet
         expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'showLiquidGlassBottomSheet removes bottom viewInsets for children so keyboard never double-pads',
+      (tester) async {
+        double? observedChildBottomInset;
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(400, 800),
+              viewInsets: EdgeInsets.only(bottom: 320),
+            ),
+            child: MaterialApp(
+              home: Builder(
+                builder: (ctx) => Scaffold(
+                  body: ElevatedButton(
+                    onPressed: () {
+                      showLiquidGlassBottomSheet(
+                        context: ctx,
+                        isScrollControlled: true,
+                        builder: (sheetCtx) {
+                          observedChildBottomInset =
+                              MediaQuery.of(sheetCtx).viewInsets.bottom;
+                          return SingleChildScrollView(
+                            padding: EdgeInsets.only(
+                              left: 20,
+                              right: 20,
+                              top: 20,
+                              bottom:
+                                  MediaQuery.of(sheetCtx).viewInsets.bottom +
+                                      24,
+                            ),
+                            child: const Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Edit Partner Profile'),
+                                SizedBox(height: 180),
+                                Text('Save Changes'),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    child: const Text('Open Sheet'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('Open Sheet'));
+        await tester.pumpAndSettle();
+
+        expect(observedChildBottomInset, 0.0);
+        expect(find.text('Edit Partner Profile'), findsOneWidget);
+        expect(find.text('Save Changes'), findsOneWidget);
+        expect(tester.takeException(), isNull);
       },
     );
   });

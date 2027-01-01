@@ -110,15 +110,9 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
       ),
       backgroundColor: Colors.white,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
+        builder: (ctx, setModalState) => SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -312,7 +306,6 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                 ),
               ],
             ),
-          ),
         ),
       ),
     );
@@ -1591,38 +1584,29 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                 },
                 borderRadius: BorderRadius.circular(22),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 14,
+                  padding: EdgeInsets.fromLTRB(
+                    18,
+                    16,
+                    18,
+                    _isLogoutExpanded ? 10 : 16,
                   ),
-                  child: Row(
+                  child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.logout_rounded,
-                        size: 18,
+                        size: 19,
                         color: AppColors.error,
                       ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Logout',
+                      SizedBox(width: 8),
+                      Text(
+                        'Log Out',
                         style: TextStyle(
                           fontFamily: 'HelveticaNeue',
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: AppColors.error,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      AnimatedRotation(
-                        turns: _isLogoutExpanded ? 0.5 : 0.0,
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOutCubic,
-                        child: const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          size: 18,
-                          color: AppColors.error,
+                          letterSpacing: 0.2,
                         ),
                       ),
                     ],
@@ -1630,24 +1614,23 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                 ),
               ),
               if (_isLogoutExpanded)
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                  padding: const EdgeInsets.all(14),
-                  decoration: AppColors.formCardDecoration(radius: 12),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'Are you sure you want to log out of your OBCREW partner account?',
+                        'Are you sure you want to logout?',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontFamily: 'HelveticaNeue',
-                          fontSize: 12.5,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
-                          height: 1.4,
+                          height: 1.35,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Row(
                         children: [
                           Expanded(
@@ -1658,29 +1641,30 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                                         () => _isLogoutExpanded = false,
                                       ),
                               style: OutlinedButton.styleFrom(
-                                backgroundColor: Colors.white,
+                                backgroundColor: AppColors.formCard,
                                 foregroundColor: AppColors.textPrimary,
                                 side: const BorderSide(
-                                  color: AppColors.formBorder,
+                                  color: AppColors.border,
+                                  width: 1.0,
                                 ),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 padding: const EdgeInsets.symmetric(
-                                  vertical: 11,
+                                  vertical: 12,
                                 ),
                               ),
                               child: const Text(
                                 'Cancel',
                                 style: TextStyle(
                                   fontFamily: 'HelveticaNeue',
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: ElevatedButton(
                               onPressed: _isLoggingOut ? null : _performLogout,
@@ -1692,7 +1676,7 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 padding: const EdgeInsets.symmetric(
-                                  vertical: 11,
+                                  vertical: 12,
                                 ),
                               ),
                               child: _isLoggingOut
@@ -1705,10 +1689,10 @@ class _ProfileTabScreenState extends ConsumerState<ProfileTabScreen> {
                                       ),
                                     )
                                   : const Text(
-                                      'Confirm Logout',
+                                      'Yes Logout',
                                       style: TextStyle(
                                         fontFamily: 'HelveticaNeue',
-                                        fontSize: 13,
+                                        fontSize: 13.5,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),

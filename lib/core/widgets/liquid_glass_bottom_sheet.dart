@@ -126,7 +126,7 @@ class _LiquidGlassSheetRoute<T> extends PopupRoute<T> {
           Navigator.of(context).maybePop();
         }
       },
-      child: builder(context),
+      builder: builder,
     );
   }
 }
@@ -138,7 +138,7 @@ class _LiquidGlassSheetContainer extends StatefulWidget {
   final bool hasBottomNav;
   final BoxConstraints? constraints;
   final VoidCallback onDismiss;
-  final Widget child;
+  final WidgetBuilder builder;
 
   const _LiquidGlassSheetContainer({
     required this.animation,
@@ -146,7 +146,7 @@ class _LiquidGlassSheetContainer extends StatefulWidget {
     required this.enableDrag,
     required this.hasBottomNav,
     required this.onDismiss,
-    required this.child,
+    required this.builder,
     this.constraints,
   });
 
@@ -269,7 +269,14 @@ class _LiquidGlassSheetContainerState extends State<_LiquidGlassSheetContainer>
         child: RepaintBoundary(
           child: Material(
             type: MaterialType.transparency,
-            child: widget.child,
+            // Consume bottom viewInsets at the outer sheet container so child
+            // forms using MediaQuery.of(ctx).viewInsets.bottom never double-pad
+            // above the keyboard and crush their scroll viewport.
+            child: MediaQuery.removeViewInsets(
+              context: context,
+              removeBottom: true,
+              child: Builder(builder: widget.builder),
+            ),
           ),
         ),
       ),
